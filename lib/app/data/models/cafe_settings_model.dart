@@ -10,6 +10,10 @@ class CafeSettingsModel {
   final String wifiName;
   final String wifiPassword;
   final int printerPaperWidth;
+  final bool taxEnabled;
+  final String taxName;
+  final double taxRate;
+  final String taxMode;
 
   CafeSettingsModel({
     this.shopName = 'POS Cafe',
@@ -23,6 +27,10 @@ class CafeSettingsModel {
     this.wifiName = '',
     this.wifiPassword = '',
     this.printerPaperWidth = 58,
+    this.taxEnabled = false,
+    this.taxName = 'Pajak',
+    this.taxRate = 0.0,
+    this.taxMode = 'exclude',
   });
 
   factory CafeSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -40,6 +48,10 @@ class CafeSettingsModel {
       printerPaperWidth: json['printer_paper_width'] is int
           ? json['printer_paper_width']
           : int.tryParse(json['printer_paper_width']?.toString() ?? '58') ?? 58,
+      taxEnabled: json['tax_enabled'] == 1 || json['tax_enabled'] == true,
+      taxName: (json['tax_name']?.toString().isNotEmpty == true) ? json['tax_name'].toString() : 'Pajak',
+      taxRate: (json['tax_rate'] as num?)?.toDouble() ?? double.tryParse(json['tax_rate']?.toString() ?? '0') ?? 0.0,
+      taxMode: (json['tax_mode']?.toString().isNotEmpty == true) ? json['tax_mode'].toString() : 'exclude',
     );
   }
 
@@ -56,6 +68,10 @@ class CafeSettingsModel {
       'wifi_name': wifiName,
       'wifi_password': wifiPassword,
       'printer_paper_width': printerPaperWidth,
+      'tax_enabled': taxEnabled,
+      'tax_name': taxName,
+      'tax_rate': taxRate,
+      'tax_mode': taxMode,
     };
   }
 }

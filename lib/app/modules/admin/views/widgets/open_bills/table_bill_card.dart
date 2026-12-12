@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/data/models/admin_open_bill_model.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_open_bill_model.dart';
 
 class TableBillCard extends StatelessWidget {
   final AdminOpenBillModel bill;

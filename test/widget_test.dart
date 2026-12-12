@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/core/utils/date_formatter.dart';
-import 'package:noli_apps/app/data/models/cart_item_model.dart';
-import 'package:noli_apps/app/data/models/product_model.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/core/utils/date_formatter.dart';
+import 'package:cemara_sore_mobile/app/data/models/cart_item_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/product_model.dart';
 
 void main() {
   group('Unit Tests POS Utilities & Models', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 import 'ingredient_skeleton.dart';
 
 class IngredientMetricsStrip extends StatelessWidget {

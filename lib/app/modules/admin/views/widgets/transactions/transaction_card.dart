@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/data/models/admin_transaction_model.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_transaction_model.dart';
 
 class TransactionCard extends StatelessWidget {
   final AdminTransactionModel tx;

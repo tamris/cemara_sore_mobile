@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/data/models/admin_ingredient_model.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_ingredient_model.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 import '../widgets/common/admin_load_more_footer.dart';
 import '../widgets/ingredients/ingredient_metrics_strip.dart';
 import '../widgets/ingredients/ingredient_filter_bar.dart';

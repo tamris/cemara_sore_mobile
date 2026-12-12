@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/core/widgets/app_cached_image.dart';
-import 'package:noli_apps/app/data/models/admin_product_model.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/app_cached_image.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_product_model.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 import 'admin_product_form_dialog.dart';
 import 'admin_product_detail_dialog.dart';
 

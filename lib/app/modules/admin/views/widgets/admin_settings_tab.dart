@@ -26,7 +26,7 @@ class _AdminSettingsTabState extends State<AdminSettingsTab> {
   String? _errorMessage;
 
   // General Settings
-  String _shopName = 'Noli Coffe & Space';
+  String _shopName = 'Cemara Sore';
   String _address = 'Jl. Kh Wahid Hasyim, Slawi Kulon Kec. Slawi, Kab. Tegal Slawi';
   String _phone = '-';
   String _wifiName = '';

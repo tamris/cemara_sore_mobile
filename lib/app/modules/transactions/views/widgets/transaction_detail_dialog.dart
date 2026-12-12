@@ -448,6 +448,28 @@ class TransactionDetailDialog {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: AppColors.sandSoft,
+                    side: BorderSide(color: AppColors.primary.withAlpha(90)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.soup_kitchen_rounded, size: 18),
+                  label: const Text(
+                    'Cetak Struk Dapur',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    controller.printKitchenReceipt(tx.id);
+                  },
+                ),
+              ),
             ],
           ),
         ),

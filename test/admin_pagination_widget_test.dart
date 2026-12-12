@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/common/admin_load_more_footer.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/common/admin_load_more_footer.dart';
 
 
 void main() {

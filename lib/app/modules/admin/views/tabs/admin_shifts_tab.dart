@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/widgets/skeletons/list_item_skeleton.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_shift_detail_dialog.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/common/admin_load_more_footer.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/shifts/shift_card.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/shifts/shifts_empty_state.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/shifts/shifts_filter_bar.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/shifts/shifts_metrics_strip.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/skeletons/list_item_skeleton.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_shift_detail_dialog.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/common/admin_load_more_footer.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/shifts/shift_card.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/shifts/shifts_empty_state.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/shifts/shifts_filter_bar.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/shifts/shifts_metrics_strip.dart';
 
 class AdminShiftsTab extends GetView<AdminController> {
   const AdminShiftsTab({super.key});

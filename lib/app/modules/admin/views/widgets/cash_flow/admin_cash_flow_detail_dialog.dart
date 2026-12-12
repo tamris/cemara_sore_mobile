@@ -1,10 +1,10 @@
-import 'package:noli_apps/app/core/widgets/app_cached_image.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/core/constants/api_constants.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/data/models/cash_movement_model.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/constants/api_constants.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/data/models/cash_movement_model.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 
 class AdminCashFlowDetailDialog {
   static Future<void> show(BuildContext context, {required CashMovementModel movement}) async {

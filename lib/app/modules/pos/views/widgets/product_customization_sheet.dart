@@ -384,7 +384,6 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   _buildEqualWidthSelector(
                     options: _spicyOptions,
                     selectedValue: _spicyLevel,
-                    allowDeselect: true,
                     onChanged: (val) {
                       setState(() {
                         _spicyLevel = (_spicyLevel == val) ? '' : val;
@@ -549,7 +548,6 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
     required List<String> options,
     required String selectedValue,
     required ValueChanged<String> onChanged,
-    bool allowDeselect = false,
   }) {
     return Row(
       children: options.map((opt) {

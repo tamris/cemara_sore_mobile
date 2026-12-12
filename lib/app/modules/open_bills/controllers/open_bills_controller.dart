@@ -344,7 +344,7 @@ class OpenBillsController extends GetxController {
     final cafeSettings = posCtrl?.cafeSettings.value;
     final shopName = (cafeSettings?.shopName.isNotEmpty == true)
         ? cafeSettings!.shopName
-        : 'NOLI COFFEE & SPACE';
+        : 'CEMARA SORE';
     final address = (cafeSettings?.address.isNotEmpty == true) ? cafeSettings!.address : '';
     final phone = cafeSettings?.phone ?? '';
     final cashierName = _storageService.user?.name ?? 'Kasir';

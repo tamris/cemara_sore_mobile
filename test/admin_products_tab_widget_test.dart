@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/data/models/admin_product_model.dart';
-import 'package:noli_apps/app/data/providers/api_provider.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
-import 'package:noli_apps/app/modules/admin/views/admin_view.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_product_model.dart';
+import 'package:cemara_sore_mobile/app/data/providers/api_provider.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/admin_view.dart';
 
-import 'package:noli_apps/app/data/models/user_model.dart';
-import 'package:noli_apps/app/data/services/storage_service.dart';
+import 'package:cemara_sore_mobile/app/data/models/user_model.dart';
+import 'package:cemara_sore_mobile/app/data/services/storage_service.dart';
 
 class MockApiProvider extends GetxService implements ApiProvider {
   @override
@@ -107,7 +107,7 @@ void main() {
     controller.switchTab(0);
     await tester.pumpAndSettle();
 
-    expect(find.text('Noli Coffee'), findsOneWidget);
+    expect(find.text('Cemara Sore'), findsOneWidget);
   });
 
   testWidgets('Pumps AdminView on small mobile (360x640) and switches tabs', (tester) async {
@@ -160,6 +160,6 @@ void main() {
     controller.switchTab(0);
     await tester.pumpAndSettle();
 
-    expect(find.text('Noli Coffee'), findsOneWidget);
+    expect(find.text('Cemara Sore'), findsOneWidget);
   });
 }

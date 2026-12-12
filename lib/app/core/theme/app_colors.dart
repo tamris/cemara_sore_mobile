@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Primary - Emerald Tone (Fresh, Modern POS)
-  static const Color primary = Color(0xFF059669);
-  static const Color primaryLight = Color(0xFF10B981);
-  static const Color primaryDark = Color(0xFF047857);
-  static const Color primarySoft = Color(0xFFECFDF5);
+  // Primary - Cemara Sore Deep Pine (#102F15) & Warm Sand (#D8CBB7)
+  static const Color primary = Color(0xFF102F15);
+  static const Color primaryLight = Color(0xFF1E4D26);
+  static const Color primaryDark = Color(0xFF0A1F0E);
+  static const Color primarySoft = Color(0xFFEAF2EC);
+
+  // Brand Accent - Warm Sand
+  static const Color sand = Color(0xFFD8CBB7);
+  static const Color sandSoft = Color(0xFFF5F0E8);
 
   // Secondary - Indigo & Violet
   static const Color secondary = Color(0xFF4F46E5);

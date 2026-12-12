@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
 
 /// Reusable load more footer indicator for Admin tabs,
 /// matching the exact visual aesthetics and behavior of POS "Riwayat Transaksi Hari Ini".

@@ -1,8 +1,8 @@
 class ApiConstants {
   // Default Base URL for Android Emulator (10.0.2.2) or Physical Device via LAN
   // This can be modified dynamically at runtime in Settings
-  static const String defaultBaseUrl = 'https://nolicoffee.appslab.my.id/api';
-  static const String defaultStorageUrl = 'https://nolicoffee.appslab.my.id/storage';
+  static const String defaultBaseUrl = 'https://cemarasore.com/api';
+  static const String defaultStorageUrl = 'https://cemarasore.com/storage';
 
   // Auth Endpoints
   static const String cashiers = '/auth/cashiers';
@@ -23,12 +23,21 @@ class ApiConstants {
   static const String checkout = '/pos/checkout';
   static const String todayTransactions = '/pos/transactions/today';
   static String receiptData(int transactionId) => '/pos/transactions/$transactionId/receipt';
+  static String kitchenTickets(int transactionId) => '/pos/transactions/$transactionId/kitchen-tickets';
   static String updatePaymentMethod(int transactionId) => '/pos/transactions/$transactionId/payment-method';
 
   // Customers & Loyalty Membership
   static const String customerSearch = '/pos/customers/search';
   static const String customers = '/pos/customers';
   static String customerDetail(int id) => '/pos/customers/$id';
+
+  // Digital Voucher Validation (Spin Wheel Rewards)
+  static const String validateVoucher = '/pos/vouchers/validate';
+
+  // Cashier-Authorized 5-Minute Spin Wheel Session Codes
+  static String activeSpinSession(int customerId) => '/pos/spin-sessions/active/$customerId';
+  static const String generateSpinSession = '/pos/spin-sessions/generate';
+  static const String revokeSpinSession = '/pos/spin-sessions/revoke';
 
   // Open Bills
   static const String openBills = '/pos/open-bills';

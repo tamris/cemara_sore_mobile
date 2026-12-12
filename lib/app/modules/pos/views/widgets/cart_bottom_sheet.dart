@@ -7,7 +7,7 @@ import '../../controllers/cart_controller.dart';
 import 'payment_modal_view.dart';
 import 'product_customization_sheet.dart';
 import 'order_header_card.dart';
-import 'redeem_points_dialog.dart';
+import 'voucher_validation_dialog.dart';
 
 class CartBottomSheet extends StatelessWidget {
   const CartBottomSheet({super.key});
@@ -386,11 +386,7 @@ class CartBottomSheet extends StatelessWidget {
                     children: [
                       Expanded(child: _buildDiscountButton(context)),
                       const SizedBox(width: 8),
-                      Expanded(child: _buildTaxButton(context)),
-                      if (cartController.selectedCustomer.value != null && (cartController.selectedCustomer.value!.canRedeem || cartController.redeemPoints.value > 0)) ...[
-                        const SizedBox(width: 8),
-                        Expanded(child: _buildRedeemPointsButton(context)),
-                      ],
+                      Expanded(child: _buildVoucherButton(context)),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -406,15 +402,15 @@ class CartBottomSheet extends StatelessWidget {
                       '-${CurrencyFormatter.format(cartController.discountAmount)}',
                       color: AppColors.danger,
                     ),
-                  if (cartController.pointsDiscountAmount > 0)
+                  if (cartController.voucherDiscountAmount > 0)
                     _buildSummaryRow(
-                      'Tukar Poin (${cartController.redeemPoints.value} Poin)',
-                      '-${CurrencyFormatter.format(cartController.pointsDiscountAmount)}',
+                      'Voucher (${cartController.appliedVoucherCode.value})',
+                      '-${CurrencyFormatter.format(cartController.voucherDiscountAmount)}',
                       color: AppColors.primaryDark,
                     ),
-                  if (cartController.taxAmount > 0)
+                  if (cartController.taxAmount > 0 && cartController.taxMode.value != 'include')
                     _buildSummaryRow(
-                      'Pajak (${cartController.taxPercent.value.toInt()}%)',
+                      '${cartController.taxName.value} (${cartController.taxPercent.value.toInt()}%)',
                       '+${CurrencyFormatter.format(cartController.taxAmount)}',
                       color: AppColors.info,
                     ),
@@ -625,42 +621,45 @@ class CartBottomSheet extends StatelessWidget {
     });
   }
 
-  Widget _buildRedeemPointsButton(BuildContext context) {
+  Widget _buildVoucherButton(BuildContext context) {
     final cartController = Get.find<CartController>();
     return Obx(() {
-      final currentPoints = cartController.redeemPoints.value;
-      final hasRedeemed = currentPoints > 0;
+      final hasVoucher = cartController.hasVoucher;
+      final code = cartController.appliedVoucherCode.value;
 
       return InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: () => RedeemPointsDialog.show(context),
+        onTap: () => VoucherValidationDialog.show(
+          context,
+          customer: cartController.selectedCustomer.value,
+        ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasRedeemed ? AppColors.primarySoft : AppColors.lightBackground,
+            color: hasVoucher ? AppColors.primarySoft : AppColors.lightBackground,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasRedeemed ? AppColors.primary : AppColors.lightBorder,
+              color: hasVoucher ? AppColors.primary : AppColors.lightBorder,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                hasRedeemed ? Icons.stars_rounded : Icons.redeem_rounded,
+                Icons.confirmation_number_rounded,
                 size: 15,
-                color: hasRedeemed ? AppColors.primary : AppColors.textSecondary,
+                color: hasVoucher ? AppColors.primary : AppColors.textSecondary,
               ),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  hasRedeemed ? '$currentPoints Poin' : 'Tukar Poin',
+                  hasVoucher ? code : 'Voucher',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: hasRedeemed ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: hasVoucher ? AppColors.primaryDark : AppColors.textPrimary,
                   ),
                 ),
               ),

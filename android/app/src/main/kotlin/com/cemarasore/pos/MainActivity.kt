@@ -1,4 +1,4 @@
-package com.example.noli_apps
+package com.cemarasore.pos
 
 import io.flutter.embedding.android.FlutterActivity
 

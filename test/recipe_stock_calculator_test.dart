@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noli_apps/app/core/utils/recipe_stock_calculator.dart';
-import 'package:noli_apps/app/data/models/admin_ingredient_model.dart';
-import 'package:noli_apps/app/data/models/product_ingredient_model.dart';
+import 'package:cemara_sore_mobile/app/core/utils/recipe_stock_calculator.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_ingredient_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/product_ingredient_model.dart';
 
 void main() {
   group('RecipeStockCalculator Tests', () {

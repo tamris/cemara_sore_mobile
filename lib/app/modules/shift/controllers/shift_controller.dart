@@ -532,7 +532,7 @@ class ShiftController extends GetxController {
     // 2. Cetak Struk Rekapitulasi Shift Kasir
     final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
     final cafeSettings = posCtrl?.cafeSettings.value;
-    final shopName = (cafeSettings?.shopName.isNotEmpty == true) ? cafeSettings!.shopName : 'NOLI COFFEE & SPACE';
+    final shopName = (cafeSettings?.shopName.isNotEmpty == true) ? cafeSettings!.shopName : 'CEMARA SORE';
     final address = (cafeSettings?.address.isNotEmpty == true) ? cafeSettings!.address : '';
     final phone = cafeSettings?.phone ?? '';
 

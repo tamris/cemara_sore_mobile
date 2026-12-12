@@ -162,6 +162,11 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
       return;
     }
 
+    if (name.isEmpty) {
+      AppSnackbar.warning('Nama Wajib Diisi', 'Masukkan nama pelanggan terlebih dahulu.');
+      return;
+    }
+
     setState(() {
       _isRegistering = true;
     });
@@ -711,28 +716,6 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primaryLight.withAlpha(100)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.flash_on_rounded, color: AppColors.primary, size: 20),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Pendaftaran instan di kasir: Cukup isi Nomor WhatsApp. Pelanggan langsung mendapatkan poin dari pesanan ini!',
-                    style: TextStyle(fontSize: 12, color: AppColors.primaryDark, height: 1.3),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // No WhatsApp (Wajib)
           const Text(
             'Nomor WhatsApp Pelanggan *',
@@ -757,9 +740,9 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
           ),
           const SizedBox(height: 14),
 
-          // Nama Pelanggan (Opsional)
+          // Nama Pelanggan (Wajib)
           const Text(
-            'Nama Pelanggan (Opsional)',
+            'Nama Pelanggan *',
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 6),

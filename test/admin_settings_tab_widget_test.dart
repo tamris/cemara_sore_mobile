@@ -3,13 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
-import 'package:noli_apps/app/core/constants/api_constants.dart';
-import 'package:noli_apps/app/core/widgets/app_shimmer.dart';
-import 'package:noli_apps/app/data/providers/api_provider.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_settings_tab.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_edit_store_dialog.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_loyalty_settings_dialog.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_telegram_settings_dialog.dart';
+import 'package:cemara_sore_mobile/app/core/constants/api_constants.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/app_shimmer.dart';
+import 'package:cemara_sore_mobile/app/data/providers/api_provider.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_settings_tab.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_edit_store_dialog.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_loyalty_settings_dialog.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_telegram_settings_dialog.dart';
 
 class PendingSettingsApiProvider extends GetxService implements ApiProvider {
   @override
@@ -41,11 +41,11 @@ class MockSettingsApiProvider extends GetxService implements ApiProvider {
         data: {
           'success': true,
           'data': {
-            'shop_name': 'Noli Coffe & Space',
+            'shop_name': 'Cemara Sore',
             'address': 'Jl. Kh Wahid Hasyim, Slawi Kulon Kec. Slawi, Kab. Tegal Slawi',
             'phone': '08123456789',
-            'wifi_name': 'Noli Coffee Free WiFi',
-            'wifi_password': 'kopinoliindonesia',
+            'wifi_name': 'CemaraSore_Guest',
+            'wifi_password': 'cemarasore2026',
             'receipt_footer': 'Terima Kasih Atas Kunjungannya!',
             'auto_print_receipt': false,
             'auto_print_kitchen': false,
@@ -119,13 +119,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Hero Header
-    expect(find.text('Noli Coffe & Space'), findsWidgets);
+    expect(find.text('Cemara Sore'), findsWidgets);
     expect(find.text('Pusat Kontrol Utama'), findsOneWidget);
     expect(find.text('Edit Profil Toko'), findsOneWidget);
 
     // Verify 4 Bento Cards
     expect(find.text('Akses WiFi Pengunjung'), findsWidgets);
-    expect(find.text('Noli Coffee Free WiFi'), findsOneWidget);
+    expect(find.text('CemaraSore_Guest'), findsOneWidget);
     expect(find.text('Program Poin Member'), findsWidgets);
     expect(find.text('Loyalitas Aktif'), findsOneWidget);
     expect(find.text('Printer Struk Kasir'), findsOneWidget);
@@ -140,8 +140,8 @@ void main() {
     expect(find.text('Notifikasi & Bot Telegram Owner'), findsOneWidget);
 
     // Verify Sleek Minimalist System Version Footer Strip
-    await tester.scrollUntilVisible(find.text('Noli POS v1.1.3 (Stabil)'), 200);
-    expect(find.text('Noli POS v1.1.3 (Stabil)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Cemara Sore POS v1.0.0 (Stabil)'), 200);
+    expect(find.text('Cemara Sore POS v1.0.0 (Stabil)'), findsOneWidget);
     expect(find.text('Terhubung ke Cloud (Cloudflare)'), findsOneWidget);
     expect(find.text('Cek Update'), findsOneWidget);
 
@@ -173,7 +173,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Noli Coffe & Space'), findsWidgets);
+    expect(find.text('Cemara Sore'), findsWidgets);
     expect(find.text('Pusat Kontrol Utama'), findsOneWidget);
     expect(find.text('Segarkan'), findsNothing);
     expect(find.text('Edit Profil Toko'), findsOneWidget);
@@ -272,7 +272,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Noli Coffe & Space'), findsWidgets);
+    expect(find.text('Cemara Sore'), findsWidgets);
     expect(find.text('Pusat Kontrol Utama'), findsOneWidget);
   });
 
@@ -293,7 +293,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Noli Coffe & Space'), findsWidgets);
+    expect(find.text('Cemara Sore'), findsWidgets);
     expect(find.text('Pusat Kontrol Utama'), findsOneWidget);
     expect(find.text('Edit Profil Toko'), findsOneWidget);
   });

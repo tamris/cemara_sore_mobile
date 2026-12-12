@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/data/models/open_bill_model.dart';
-import 'package:noli_apps/app/data/providers/api_provider.dart';
-import 'package:noli_apps/app/data/services/esc_pos_printer_service.dart';
-import 'package:noli_apps/app/data/services/storage_service.dart';
-import 'package:noli_apps/app/modules/open_bills/controllers/open_bills_controller.dart';
-import 'package:noli_apps/app/modules/open_bills/views/open_bills_view.dart';
+import 'package:cemara_sore_mobile/app/data/models/open_bill_model.dart';
+import 'package:cemara_sore_mobile/app/data/providers/api_provider.dart';
+import 'package:cemara_sore_mobile/app/data/services/esc_pos_printer_service.dart';
+import 'package:cemara_sore_mobile/app/data/services/storage_service.dart';
+import 'package:cemara_sore_mobile/app/modules/open_bills/controllers/open_bills_controller.dart';
+import 'package:cemara_sore_mobile/app/modules/open_bills/views/open_bills_view.dart';
 
 class MockApiProvider extends GetxService implements ApiProvider {
   @override

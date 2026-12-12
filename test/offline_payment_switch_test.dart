@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noli_apps/app/data/models/shift_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/shift_model.dart';
 
 void main() {
   group('ShiftModel switchSalePaymentMethod Tests', () {

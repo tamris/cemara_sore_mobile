@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/utils/currency_formatter.dart';
-import 'package:noli_apps/app/core/widgets/app_cached_image.dart';
-import 'package:noli_apps/app/data/models/admin_menu_sales_model.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/utils/currency_formatter.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/app_cached_image.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_menu_sales_model.dart';
 import '../admin_menu_sales_detail_dialog.dart';
 
 class MenuSalesCard extends StatelessWidget {

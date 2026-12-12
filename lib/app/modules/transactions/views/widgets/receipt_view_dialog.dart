@@ -492,7 +492,7 @@ class ReceiptViewDialog {
     final printerService = Get.find<EscPosPrinterService>();
 
     final header = payload['header'] ?? {};
-    final shopName = (header['shop_name'] ?? 'NOLI COFFEE & SPACE')
+    final shopName = (header['shop_name'] ?? 'CEMARA SORE')
         .toString()
         .toUpperCase();
 

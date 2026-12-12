@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
 
 class AdminDateRangeDialog extends StatefulWidget {
   final DateTime initialStartDate;

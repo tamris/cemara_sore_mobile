@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noli_apps/app/data/models/admin_dashboard_model.dart';
-import 'package:noli_apps/app/data/models/admin_shift_model.dart';
-import 'package:noli_apps/app/data/models/admin_transaction_model.dart';
-import 'package:noli_apps/app/data/models/admin_open_bill_model.dart';
-import 'package:noli_apps/app/data/models/admin_ingredient_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_dashboard_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_shift_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_transaction_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_open_bill_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_ingredient_model.dart';
 
 void main() {
   group('Admin Models Parsing & Business Logic', () {

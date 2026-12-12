@@ -337,7 +337,7 @@ class TransactionsController extends GetxController {
   Map<String, dynamic> _buildOfflineReceiptPayload(TransactionModel tx) {
     final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
     final cafeSettings = posCtrl?.cafeSettings.value;
-    final shopName = (cafeSettings?.shopName.isNotEmpty == true) ? cafeSettings!.shopName : 'NOLI COFFEE & SPACE';
+    final shopName = (cafeSettings?.shopName.isNotEmpty == true) ? cafeSettings!.shopName : 'CEMARA SORE';
     final address = (cafeSettings?.address.isNotEmpty == true) ? cafeSettings!.address : '';
     final phone = cafeSettings?.phone ?? '';
 
@@ -663,6 +663,36 @@ class TransactionsController extends GetxController {
   }
 
   /// Ambil data struk dan cetak ulang / tampilkan preview (Offline & Online)
+  /// Cetak ulang struk dapur (Barista/Kitchen) dari riwayat transaksi
+  Future<void> printKitchenReceipt(int transactionId) async {
+    final localTx = transactions.firstWhereOrNull((t) => t.id == transactionId);
+    if (localTx == null) {
+      AppSnackbar.warning('Gagal', 'Data transaksi tidak ditemukan.');
+      return;
+    }
+
+    final kitchenPayload = <String, dynamic>{
+      'invoice_number': localTx.invoiceNumber,
+      'date': '${localTx.date} ${localTx.time}'.trim(),
+      'cashier_name': _storageService.user?.name ?? 'Kasir',
+      'order_type': localTx.orderType.replaceAll('_', ' ').toUpperCase(),
+      'table_number': localTx.tableNumber != null && localTx.tableNumber!.isNotEmpty
+          ? 'Meja ${localTx.tableNumber}'
+          : null,
+      'customer_name': localTx.customerName,
+      'items': localTx.details
+          .map((item) => {
+                'name': item.name,
+                'quantity': item.quantity,
+                'notes': item.notes ?? '',
+                'addons': item.addons.map((a) => a.toJson()).toList(),
+              })
+          .toList(),
+    };
+
+    await _printerService.printKitchenReceipt(kitchenPayload);
+  }
+
   Future<void> printOrPreviewReceipt(int transactionId) async {
     // 1. Jika transaksi offline (ID < 0) atau saat sedang mode offline
     if (transactionId < 0 || _storageService.isOfflineToken) {

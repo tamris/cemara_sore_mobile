@@ -1,6 +1,6 @@
 {
-    "name": "noli_apps",
-    "short_name": "noli_apps",
+    "name": "Cemara Sore POS",
+    "short_name": "Cemara Sore",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

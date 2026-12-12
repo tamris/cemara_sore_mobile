@@ -103,7 +103,7 @@ class PinLoginView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Noli POS Kasir',
+          'Cemara Sore POS',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,

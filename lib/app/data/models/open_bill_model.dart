@@ -2,6 +2,7 @@ import 'dart:convert';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import 'addon_model.dart';
+import 'customer_model.dart';
 
 
 class OpenBillDetailItem {
@@ -113,6 +114,7 @@ class OpenBillModel {
   final String orderType;
   final String? tableNumber;
   final String? customerName;
+  final CustomerModel? customer;
   final double total;
   final double subtotal;
   final double discount;
@@ -131,6 +133,7 @@ class OpenBillModel {
     this.orderType = 'dine_in',
     this.tableNumber,
     this.customerName,
+    this.customer,
     required this.total,
     this.subtotal = 0.0,
     this.discount = 0.0,
@@ -235,8 +238,11 @@ class OpenBillModel {
           '',
       orderType: json['order_type']?.toString() ?? 'dine_in',
       tableNumber: json['table_number']?.toString() ?? json['table']?.toString(),
-      customerName:
-          json['customer_name']?.toString() ?? json['customer']?.toString(),
+      customerName: json['customer_name']?.toString() ??
+          (json['customer'] is Map ? json['customer']['name']?.toString() : json['customer']?.toString()),
+      customer: json['customer'] is Map
+          ? CustomerModel.fromJson(Map<String, dynamic>.from(json['customer']))
+          : null,
       total: tot,
       subtotal: sub,
       discount: disc,

@@ -296,7 +296,7 @@ class PaymentSuccessDialog {
                             }
                           } else {
                             final fallbackReceipt = {
-                              'header': {'shop_name': 'NOLI COFFE & SPACE', 'address': 'POS Kasir'},
+                              'header': {'shop_name': 'CEMARA SORE', 'address': 'POS Kasir'},
                               'invoice_number': invoiceNumber,
                               'date': DateTime.now().toString().substring(0, 16),
                               'cashier_name': 'Kasir',

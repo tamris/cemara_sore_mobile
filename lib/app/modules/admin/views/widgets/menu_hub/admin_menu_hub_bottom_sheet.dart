@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/data/services/storage_service.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/data/services/storage_service.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 
 class AdminMenuHubBottomSheet extends StatelessWidget {
   final AdminController controller;

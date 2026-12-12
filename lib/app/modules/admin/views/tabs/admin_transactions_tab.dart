@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/core/widgets/skeletons/list_item_skeleton.dart';
-import 'package:noli_apps/app/data/models/admin_transaction_model.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/skeletons/list_item_skeleton.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_transaction_model.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
 import '../widgets/admin_transaction_detail_dialog.dart';
 import '../widgets/admin_void_dialog.dart';
 import '../widgets/transactions/transactions_metrics_strip.dart';

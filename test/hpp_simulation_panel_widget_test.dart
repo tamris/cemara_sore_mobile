@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/data/models/hpp_calculation_model.dart';
-import 'package:noli_apps/app/data/models/product_ingredient_model.dart';
-import 'package:noli_apps/app/data/providers/api_provider.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/hpp/hpp_simulation_panel.dart';
+import 'package:cemara_sore_mobile/app/data/models/hpp_calculation_model.dart';
+import 'package:cemara_sore_mobile/app/data/models/product_ingredient_model.dart';
+import 'package:cemara_sore_mobile/app/data/providers/api_provider.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/hpp/hpp_simulation_panel.dart';
 
 class MockApiProvider extends GetxService implements ApiProvider {
   @override

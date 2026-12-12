@@ -135,34 +135,23 @@ class AdminView extends GetView<AdminController> {
                             ? Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.secondarySoft,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: AppColors.secondaryLight.withValues(
-                                          alpha: 0.3,
-                                        ),
-                                      ),
-                                    ),
-                                    child: ClipOval(
-                                      child: Image.asset(
-                                        'assets/icons/app_icon.png',
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (_, __, ___) => const Icon(
-                                          Icons.point_of_sale_rounded,
-                                          color: AppColors.secondary,
-                                          size: 15,
-                                        ),
+                                  SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: Image.asset(
+                                      'assets/icons/app_icon.png',
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, __, ___) => const Icon(
+                                        Icons.point_of_sale_rounded,
+                                        color: AppColors.primary,
+                                        size: 18,
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   const Flexible(
                                     child: Text(
-                                      'Noli Coffee',
+                                      'Cemara Sore',
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
@@ -432,7 +421,7 @@ class AdminView extends GetView<AdminController> {
                         children: [
                           const Flexible(
                             child: Text(
-                              'Noli Coffee',
+                              'Cemara Sore',
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,

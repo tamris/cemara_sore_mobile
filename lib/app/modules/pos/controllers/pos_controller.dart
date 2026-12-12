@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'cart_controller.dart';
 import '../../../data/models/addon_model.dart';
 import '../../../data/models/category_model.dart';
 import '../../../data/models/product_model.dart';
@@ -13,7 +14,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../shift/controllers/shift_controller.dart';
 
-class PosController extends GetxController {
+class PosController extends GetxController with WidgetsBindingObserver {
   final ApiProvider _apiProvider = Get.find<ApiProvider>();
   final StorageService _storageService = Get.find<StorageService>();
 
@@ -38,20 +39,35 @@ class PosController extends GetxController {
   final RxBool showCupCapacity = true.obs;
   final TextEditingController searchController = TextEditingController();
   Timer? _searchDebounce;
+  Timer? _autoSyncTimer;
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     showCupCapacity.value = _storageService.showCupCapacity;
     // 1. Muat cache lokal terlebih dahulu agar UI instan dan siap offline
     _loadCachedBootstrap();
     // 2. Ambil data terbaru dari backend
     fetchBootstrap();
     fetchOpenBillsCount();
+    // 3. Silent background sync setiap 30 detik agar perubahan pajak/harga dari Admin Web langsung sinkron
+    _autoSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      fetchBootstrap(isSilent: true);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      fetchBootstrap(isSilent: true);
+    }
   }
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autoSyncTimer?.cancel();
     _searchDebounce?.cancel();
     searchController.dispose();
     super.onClose();
@@ -104,6 +120,15 @@ class PosController extends GetxController {
     // 5. Cafe Settings
     if (data['settings'] != null) {
       cafeSettings.value = CafeSettingsModel.fromJson(data['settings']);
+      if (Get.isRegistered<CartController>()) {
+        final s = cafeSettings.value;
+        Get.find<CartController>().applyTaxSettings(
+          enabled: s.taxEnabled,
+          name: s.taxName,
+          rate: s.taxRate,
+          mode: s.taxMode,
+        );
+      }
     }
 
     // 6. Presets

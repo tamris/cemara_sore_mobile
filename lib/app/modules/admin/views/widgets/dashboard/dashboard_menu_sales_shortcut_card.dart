@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/theme/app_colors.dart';
-import 'package:noli_apps/app/data/models/admin_menu_sales_model.dart';
+import 'package:cemara_sore_mobile/app/core/theme/app_colors.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_menu_sales_model.dart';
 
 class DashboardMenuSalesShortcutCard extends StatelessWidget {
   final AdminMenuSalesSummaryModel summary;

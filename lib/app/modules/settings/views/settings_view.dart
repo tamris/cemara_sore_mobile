@@ -31,9 +31,11 @@ class SettingsView extends GetView<SettingsController> {
           _buildPosDisplaySection(context),
           const SizedBox(height: 16),
 
-          // Section 4: Suara Notifikasi Pesanan (Audio Kustom / Bawaan)
-          _buildSoundSection(context),
-          const SizedBox(height: 16),
+          // Section 4: Suara Notifikasi Pesanan Online (HIDDEN)
+          // NOTE: Fitur Suara Notifikasi Pesanan Online sementara di-hide karena Self Order belum diperlukan sekarang.
+          // Uncomment 2 baris di bawah ini jika Self Order sudah aktif.
+          // _buildSoundSection(context),
+          // const SizedBox(height: 16),
 
           // Section 5: URL Server Backend
           _buildServerConfigSection(context),
@@ -1236,6 +1238,7 @@ class SettingsView extends GetView<SettingsController> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildSoundSection(BuildContext context) {
     return Card(
       elevation: 0,

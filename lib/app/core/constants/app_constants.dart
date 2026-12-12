@@ -1,7 +1,7 @@
 class AppConstants {
-  static const String appName = 'Noli POS';
-  static const String appVersion = '1.1.3';
-  static const String appBuild = '8';
+  static const String appName = 'Cemara Sore POS';
+  static const String appVersion = '1.0.0';
+  static const String appBuild = '1';
   static const String appReleaseType = 'Stabil';
 
   static String get fullVersion => 'v$appVersion+$appBuild';

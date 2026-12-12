@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:noli_apps/app/core/widgets/app_shimmer.dart';
+import 'package:cemara_sore_mobile/app/core/widgets/app_shimmer.dart';
 
 /// Skeleton shimmer untuk kartu bahan baku individual
 class IngredientCardSkeleton extends StatelessWidget {

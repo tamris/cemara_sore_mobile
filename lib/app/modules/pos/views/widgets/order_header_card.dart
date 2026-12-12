@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../controllers/cart_controller.dart';
 import 'member_selector_modal.dart';
+import 'spin_session_dialog.dart';
 import 'table_selector_sheet.dart';
 
 class OrderHeaderCard extends StatelessWidget {
@@ -394,6 +395,33 @@ class OrderHeaderCard extends StatelessWidget {
                   ],
                 ],
               ),
+              if (hasMember) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      SpinSessionDialog.show(context, customer: customer);
+                    },
+                    icon: const Icon(Icons.casino_rounded, size: 14),
+                    label: const Text(
+                      'Buka Sesi Spin Wheel',
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      backgroundColor: Colors.white,
+                      side: BorderSide(color: AppColors.primary.withAlpha(110)),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                      minimumSize: const Size(0, 32),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

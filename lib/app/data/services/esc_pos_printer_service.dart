@@ -701,7 +701,7 @@ class EscPosPrinterService extends GetxService {
 
       final String finalClaimUrl = (claimUrl != null && claimUrl.isNotEmpty)
           ? claimUrl
-          : 'https://noli.cafe/claim/$claimToken';
+          : 'https://cemarasore.com/claim/$claimToken';
       outBytes.addAll(buildEscPosQrCode(finalClaimUrl, moduleSize: 5));
 
       buffer.write(alignLeft);
@@ -1122,7 +1122,7 @@ class EscPosPrinterService extends GetxService {
     Map<String, dynamic> payload,
   ) async {
     final header = payload['header'] ?? {};
-    final shopName = (header['shop_name'] ?? 'NOLI POS CAFE')
+    final shopName = (header['shop_name'] ?? 'CEMARA SORE')
         .toString()
         .toUpperCase();
     final isOut = (payload['type']?.toString().toLowerCase() == 'out');
@@ -1254,7 +1254,7 @@ class EscPosPrinterService extends GetxService {
 
     final testPayload = {
       'header': {
-        'shop_name': 'NOLI COFFEE & SPACE',
+        'shop_name': 'CEMARA SORE',
         'address':
             'Jl. Kh Wahid Hasyim, Slawi Kulon Kec. Slawi, Kab. Tegal Slawi',
         'phone': '081234567890',
@@ -1297,11 +1297,11 @@ class EscPosPrinterService extends GetxService {
       'loyalty': {
         'points_earned': 10,
         'claim_token': 'DEMO-CLAIM-123',
-        'claim_url': 'https://noli.cafe/claim/DEMO-CLAIM-123',
+        'claim_url': 'https://cemarasore.com/claim/DEMO-CLAIM-123',
       },
       'footer': {
         'message': 'Terima kasih atas kunjungannya!',
-        'wifi_name': 'Noli Cafe Guest',
+        'wifi_name': 'CemaraSore_Guest',
         'wifi_password': 'kopienakbanget',
       },
     };

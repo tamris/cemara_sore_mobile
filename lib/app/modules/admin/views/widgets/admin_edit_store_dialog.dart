@@ -68,7 +68,7 @@ class _AdminEditStoreDialogState extends State<AdminEditStoreDialog> {
       if (response.data != null && response.data['success'] == true) {
         final data = response.data['data'] as Map<String, dynamic>;
         setState(() {
-          _nameController.text = data['shop_name']?.toString() ?? 'Noli Coffe & Space';
+          _nameController.text = data['shop_name']?.toString() ?? 'Cemara Sore';
           _addressController.text = data['address']?.toString() ?? '';
           _phoneController.text = data['phone']?.toString() ?? '';
           _wifiNameController.text = data['wifi_name']?.toString() ?? '';
@@ -258,7 +258,7 @@ class _AdminEditStoreDialogState extends State<AdminEditStoreDialog> {
                                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
                                 decoration: _buildInputDecoration(
                                   label: 'Nama Toko / Outlet',
-                                  hint: 'Contoh: Noli Coffee & Space',
+                                  hint: 'Contoh: Cemara Sore',
                                   icon: Icons.business_rounded,
                                 ),
                               ),
@@ -299,7 +299,7 @@ class _AdminEditStoreDialogState extends State<AdminEditStoreDialog> {
                                     style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
                                     decoration: _buildInputDecoration(
                                       label: 'Nama WiFi (SSID)',
-                                      hint: 'Contoh: Noli_FreeWiFi',
+                                      hint: 'Contoh: CemaraSore_Guest',
                                       icon: Icons.wifi_rounded,
                                     ),
                                   );

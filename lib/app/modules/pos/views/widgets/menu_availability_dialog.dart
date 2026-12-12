@@ -150,9 +150,9 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                         children: [
                           _buildStatusTab('all', 'Semua ($total)'),
                           const SizedBox(width: 6),
-                          _buildStatusTab('active', 'Tersedia ($activeCount)', color: AppColors.primary),
+                          _buildStatusTab('active', 'Tersedia ($activeCount)'),
                           const SizedBox(width: 6),
-                          _buildStatusTab('inactive', 'Habis ($inactiveCount)', color: AppColors.danger),
+                          _buildStatusTab('inactive', 'Habis ($inactiveCount)'),
                         ],
                       );
                     }),
@@ -404,7 +404,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
     );
   }
 
-  Widget _buildStatusTab(String status, String label, {Color color = AppColors.textPrimary}) {
+  Widget _buildStatusTab(String status, String label) {
     final isSelected = _statusFilter == status;
     return Expanded(
       child: Material(

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/data/models/admin_shift_model.dart';
-import 'package:noli_apps/app/data/providers/api_provider.dart';
-import 'package:noli_apps/app/modules/admin/controllers/admin_controller.dart';
-import 'package:noli_apps/app/modules/admin/views/tabs/admin_shifts_tab.dart';
-import 'package:noli_apps/app/modules/admin/views/widgets/admin_shift_detail_dialog.dart';
+import 'package:cemara_sore_mobile/app/data/models/admin_shift_model.dart';
+import 'package:cemara_sore_mobile/app/data/providers/api_provider.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/controllers/admin_controller.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/tabs/admin_shifts_tab.dart';
+import 'package:cemara_sore_mobile/app/modules/admin/views/widgets/admin_shift_detail_dialog.dart';
 
 class MockApiProvider extends GetxService implements ApiProvider {
   @override

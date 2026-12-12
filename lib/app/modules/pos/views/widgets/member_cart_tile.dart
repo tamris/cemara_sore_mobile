@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../controllers/cart_controller.dart';
 import 'member_selector_modal.dart';
+import 'spin_session_dialog.dart';
 
 class MemberCartTile extends StatelessWidget {
   final bool isCompact;
@@ -276,6 +277,33 @@ class MemberCartTile extends StatelessWidget {
                       },
                     ),
                   ],
+                ),
+              ),
+
+              // Aksi Loyalty Cemara Sore: Sesi Spin Wheel Member
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    SpinSessionDialog.show(context, customer: customer);
+                  },
+                  icon: const Icon(Icons.casino_rounded, size: 14),
+                  label: const Text(
+                    'Buka Sesi Spin Wheel',
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: Colors.white,
+                    side: BorderSide(color: AppColors.primary.withAlpha(110)),
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                    minimumSize: const Size(0, 32),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                 ),
               ),
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:noli_apps/app/data/services/esc_pos_printer_service.dart';
-import 'package:noli_apps/app/data/services/storage_service.dart';
+import 'package:cemara_sore_mobile/app/data/services/esc_pos_printer_service.dart';
+import 'package:cemara_sore_mobile/app/data/services/storage_service.dart';
 
 class MockStorageService extends GetxService implements StorageService {
   @override
@@ -31,7 +31,7 @@ void main() {
     test(
       'buildEscPosQrCode generates correct ESC/POS Model 2 QR byte stream',
       () {
-        const url = 'https://noli.cafe/claim/ABC123XYZ';
+        const url = 'https://cemarasore.com/claim/ABC123XYZ';
         final bytes = EscPosPrinterService.buildEscPosQrCode(
           url,
           moduleSize: 5,
@@ -106,7 +106,7 @@ void main() {
     test('generateCustomerReceiptBytes does not include member status and points for member transactions', () async {
       final service = EscPosPrinterService();
       final payload = {
-        'header': {'shop_name': 'NOLI COFFEE'},
+        'header': {'shop_name': 'CEMARA SORE'},
         'invoice_number': 'INV-001',
         'date': '2026-10-16 10:00',
         'cashier_name': 'Kasir',

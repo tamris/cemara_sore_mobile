@@ -442,7 +442,7 @@ class StorageService extends GetxService {
 
   // --- SHA-256 Helper ---
   String hashPin(String pin) {
-    final bytes = utf8.encode('noli_pos_salt_$pin');
+    final bytes = utf8.encode('cemara_sore_pos_salt_$pin');
     return sha256.convert(bytes).toString();
   }
 

@@ -71,6 +71,50 @@ class CartController extends GetxController {
   }
 
   // --- Loyalty & Membership Getters ---
+  final RxString appliedVoucherCode = ''.obs;
+  final RxString appliedVoucherTitle = ''.obs;
+  final RxString appliedVoucherType = ''.obs;
+  final RxnInt appliedVoucherProductId = RxnInt();
+  final RxDouble appliedVoucherDiscountRaw = 0.0.obs;
+
+  bool get hasVoucher => appliedVoucherCode.value.isNotEmpty;
+  double get voucherDiscountAmount {
+    if (!hasVoucher) return 0.0;
+    final billBeforeVoucher = max(0.0, subtotal - discountAmount);
+    if (billBeforeVoucher <= 0) return 0.0;
+
+    // Untuk voucher free_product, potongan hanya berlaku jika produk target ada di keranjang
+    if (appliedVoucherType.value == 'free_product' && appliedVoucherProductId.value != null) {
+      final matched = items.where((item) => item.product.id == appliedVoucherProductId.value);
+      if (matched.isEmpty) return 0.0;
+      return min(matched.first.product.price, billBeforeVoucher);
+    }
+
+    return min(appliedVoucherDiscountRaw.value, billBeforeVoucher);
+  }
+
+  void applyVoucher({
+    required String code,
+    required String title,
+    required double discountAmount,
+    String type = 'discount_nominal',
+    int? productId,
+  }) {
+    appliedVoucherCode.value = code.trim().toUpperCase();
+    appliedVoucherTitle.value = title;
+    appliedVoucherType.value = type;
+    appliedVoucherProductId.value = productId;
+    appliedVoucherDiscountRaw.value = discountAmount;
+  }
+
+  void clearVoucher() {
+    appliedVoucherCode.value = '';
+    appliedVoucherTitle.value = '';
+    appliedVoucherType.value = '';
+    appliedVoucherProductId.value = null;
+    appliedVoucherDiscountRaw.value = 0.0;
+  }
+
   bool get hasCustomer => selectedCustomer.value != null;
   int get customerExchangeRate => selectedCustomer.value?.exchangeRate ?? 1000;
   double get pointsDiscountAmount {
@@ -93,11 +137,35 @@ class CartController extends GetxController {
     return min(cust.pointsBalance, maxPointsCoveringTotal);
   }
 
+  final RxString taxName = 'Pajak'.obs;
+  final RxString taxMode = 'exclude'.obs;
+
+  void applyTaxSettings({
+    required bool enabled,
+    required String name,
+    required double rate,
+    required String mode,
+  }) {
+    taxPercent.value = enabled ? rate : 0.0;
+    taxName.value = name.isNotEmpty ? name : 'Pajak';
+    taxMode.value = mode.isNotEmpty ? mode : 'exclude';
+  }
+
   // --- Kalkulasi Realtime ---
   double get subtotal => items.fold(0.0, (sum, item) => sum + item.subtotal);
   double get discountAmount => (subtotal * discountPercent.value) / 100.0;
-  double get taxAmount => (max(0.0, subtotal - discountAmount - pointsDiscountAmount) * taxPercent.value) / 100.0;
-  double get grandTotal => max(0.0, subtotal - discountAmount - pointsDiscountAmount + taxAmount);
+  double get taxAmount {
+    final taxableBase = max(0.0, subtotal - discountAmount - pointsDiscountAmount - voucherDiscountAmount);
+    if (taxPercent.value <= 0 || taxableBase <= 0) return 0.0;
+    if (taxMode.value == 'include') {
+      return (taxableBase - (taxableBase / (1.0 + taxPercent.value / 100.0))).roundToDouble();
+    }
+    return ((taxableBase * taxPercent.value) / 100.0).roundToDouble();
+  }
+  double get grandTotal {
+    final base = max(0.0, subtotal - discountAmount - pointsDiscountAmount - voucherDiscountAmount);
+    return taxMode.value == 'include' ? base : base + taxAmount;
+  }
   double get changeAmount => (paymentMethod.value == 'cash') ? max(0.0, paidAmount.value - grandTotal) : 0.0;
   int get totalItemsCount => items.fold(0, (sum, item) => sum + item.quantity);
   bool get isCartEmpty => items.isEmpty;
@@ -170,12 +238,23 @@ class CartController extends GetxController {
     items.clear();
     items.refresh();
     discountPercent.value = 0.0;
-    taxPercent.value = 0.0;
+    if (Get.isRegistered<PosController>()) {
+      final s = Get.find<PosController>().cafeSettings.value;
+      applyTaxSettings(
+        enabled: s.taxEnabled,
+        name: s.taxName,
+        rate: s.taxRate,
+        mode: s.taxMode,
+      );
+    } else {
+      taxPercent.value = 0.0;
+    }
     paidAmount.value = 0.0;
     tableNumber.value = '';
     customerName.value = '';
     selectedCustomer.value = null;
     redeemPoints.value = 0;
+    clearVoucher();
     activeOpenBillId.value = null;
     activeOpenBillInvoice.value = '';
     orderType.value = 'dine_in';
@@ -193,7 +272,9 @@ class CartController extends GetxController {
   /// Lepaskan member dari transaksi kasir
   void removeCustomer() {
     selectedCustomer.value = null;
+    customerName.value = '';
     redeemPoints.value = 0;
+    clearVoucher();
   }
 
   /// Atur jumlah poin yang ingin ditukarkan untuk diskon
@@ -242,6 +323,9 @@ class CartController extends GetxController {
     orderType.value = bill.orderType;
     tableNumber.value = bill.tableNumber ?? '';
     customerName.value = bill.customerName ?? '';
+    if (bill.customer != null) {
+      selectCustomer(bill.customer!);
+    }
     discountPercent.value = bill.discount > 0 && bill.subtotal > 0
         ? ((bill.discount / bill.subtotal) * 100).roundToDouble()
         : 0.0;
@@ -375,6 +459,8 @@ class CartController extends GetxController {
         'order_type': orderType.value,
         'table_number': tableNumber.value.isNotEmpty ? tableNumber.value : null,
         'customer_name': customerName.value.isNotEmpty ? customerName.value : null,
+        if (selectedCustomer.value != null) 'customer_id': selectedCustomer.value!.id,
+        if (selectedCustomer.value != null) 'customer_phone': selectedCustomer.value!.phone,
         'discount_percent': discountPercent.value,
         'tax_percent': taxPercent.value,
         'items': items.map((e) => e.toApiJson()).toList(),
@@ -475,6 +561,7 @@ class CartController extends GetxController {
         'tax_percent': taxPercent.value,
         'paid': currentPaid,
         'items': itemsPayload,
+        if (hasVoucher) 'voucher_code': appliedVoucherCode.value,
         if (activeOpenBillId.value != null) 'open_bill_id': activeOpenBillId.value,
       };
 
@@ -534,7 +621,7 @@ class CartController extends GetxController {
         final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
         final cafeName = (posCtrl?.cafeSettings.value.shopName.isNotEmpty == true)
             ? posCtrl!.cafeSettings.value.shopName
-            : 'NOLI COFFEE & SPACE';
+            : 'CEMARA SORE';
         final cashierName = _storageService.user?.name ?? 'Kasir';
 
         // Kitchen Payload untuk cetak struk dapur
@@ -602,7 +689,7 @@ class CartController extends GetxController {
       final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
       final cafeName = (posCtrl?.cafeSettings.value.shopName.isNotEmpty == true)
           ? posCtrl!.cafeSettings.value.shopName
-          : 'NOLI COFFEE & SPACE';
+          : 'CEMARA SORE';
       final cafeAddress = (posCtrl?.cafeSettings.value.address.isNotEmpty == true)
           ? posCtrl!.cafeSettings.value.address
           : '';

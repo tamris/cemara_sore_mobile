@@ -7,7 +7,8 @@ import '../../shift/controllers/shift_controller.dart';
 import '../../shift/views/shift_dialogs.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
-import '../../../data/services/online_order_polling_service.dart';
+// NOTE: Sementara di-comment karena fitur Self Order di-hide.
+// import '../../../data/services/online_order_polling_service.dart';
 import '../../../routes/app_routes.dart';
 import 'widgets/category_selector.dart';
 import 'widgets/product_card.dart';
@@ -23,7 +24,8 @@ class PosView extends GetView<PosController> {
   Widget build(BuildContext context) {
     final cartController = Get.find<CartController>();
     final shiftController = Get.find<ShiftController>();
-    final onlineOrderPollingService = Get.find<OnlineOrderPollingService>();
+    // NOTE: Sementara di-comment karena tombol Self Order di-hide.
+    // final onlineOrderPollingService = Get.find<OnlineOrderPollingService>();
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -35,37 +37,23 @@ class PosView extends GetView<PosController> {
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.lightBorder, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(8),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/icons/app_icon.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.point_of_sale_rounded,
-                      size: 18,
-                      color: AppColors.primary,
-                    ),
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: Image.asset(
+                  'assets/icons/app_icon.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.point_of_sale_rounded,
+                    size: 20,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  cafeName.isNotEmpty ? cafeName : 'Noli POS Kasir',
+                  cafeName.isNotEmpty ? cafeName : 'Cemara Sore POS',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -170,7 +158,10 @@ class PosView extends GetView<PosController> {
             );
           }),
 
-          // 2. Pesanan Online Status & Badge Icon Button
+          // 2. Pesanan Online / Self Order (HIDDEN)
+          // NOTE: Fitur Self Order / Pesanan Online sementara di-hide karena belum dipakai sekarang.
+          // Uncomment blok di bawah ini jika fitur Self Order sudah siap diaktifkan kembali.
+          /*
           Obx(() {
             final isActive = onlineOrderPollingService.isOnlineOrderActive.value;
             final count = onlineOrderPollingService.activeOrdersCount.value;
@@ -217,6 +208,7 @@ class PosView extends GetView<PosController> {
               ),
             );
           }),
+          */
 
           // 3. Open Bills Icon (dengan badge jumlah bill aktif)
           Obx(() {
