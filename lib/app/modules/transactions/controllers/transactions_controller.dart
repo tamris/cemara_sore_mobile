@@ -663,8 +663,47 @@ class TransactionsController extends GetxController {
   }
 
   /// Ambil data struk dan cetak ulang / tampilkan preview (Offline & Online)
-  /// Cetak ulang struk dapur (Barista/Kitchen) dari riwayat transaksi
+  /// Cetak ulang tiket terpisah Barista & Dapur dari backend (/pos/transactions/{id}/kitchen-tickets)
   Future<void> printKitchenReceipt(int transactionId) async {
+    if (!_printerService.isConnected.value) {
+      AppSnackbar.warning(
+        'Printer Belum Terhubung',
+        'Hubungkan printer thermal Bluetooth di Pengaturan untuk mencetak struk dapur.',
+      );
+      return;
+    }
+
+    // 1. Online: gunakan endpoint kitchen-tickets agar Barista & Dapur tercetak terpisah sesuai Web
+    if (transactionId > 0 && !_storageService.isOfflineToken) {
+      try {
+        final response = await _apiProvider.get(ApiConstants.kitchenTickets(transactionId));
+        if (response.statusCode == 200 && response.data['success'] == true) {
+          final data = response.data['data'] as Map<String, dynamic>;
+          final barista = data['barista'] as Map<String, dynamic>?;
+          final kitchen = data['kitchen'] as Map<String, dynamic>?;
+          int printed = 0;
+
+          if (barista != null && barista['has_items'] == true && barista['escpos_base64'] != null) {
+            await _printerService.printRawBase64(barista['escpos_base64'].toString(), label: 'Tiket Barista');
+            printed++;
+          }
+          if (kitchen != null && kitchen['has_items'] == true && kitchen['escpos_base64'] != null) {
+            if (printed > 0) await Future.delayed(const Duration(milliseconds: 500));
+            await _printerService.printRawBase64(kitchen['escpos_base64'].toString(), label: 'Tiket Dapur');
+            printed++;
+          }
+
+          if (printed > 0) {
+            AppSnackbar.success('Berhasil', 'Tiket Barista & Dapur berhasil dicetak terpisah.');
+            return;
+          }
+        }
+      } catch (_) {
+        // Fallback ke cetak lokal di bawah jika gagal mengambil dari server
+      }
+    }
+
+    // 2. Fallback offline / lokal
     final localTx = transactions.firstWhereOrNull((t) => t.id == transactionId);
     if (localTx == null) {
       AppSnackbar.warning('Gagal', 'Data transaksi tidak ditemukan.');

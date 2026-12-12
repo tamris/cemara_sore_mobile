@@ -574,9 +574,43 @@ class CartController extends GetxController {
         final txData = response.data['data'];
         final receiptPayload = response.data['receipt_payload'];
 
-        // Auto print jika printer bluetooth terhubung
+        // Auto print mengikuti pengaturan cetak struk dari Admin Web
+        final cafeSettings = Get.isRegistered<PosController>()
+            ? Get.find<PosController>().cafeSettings.value
+            : null;
+        final shouldAutoPrintReceipt = cafeSettings?.autoPrintReceipt ?? true;
+        final shouldAutoPrintKitchen = cafeSettings?.autoPrintKitchen ?? false;
+
         if (_printerService.isConnected.value && receiptPayload != null) {
-          _printerService.printReceipt(receiptPayload);
+          if (shouldAutoPrintReceipt) {
+            await _printerService.printReceipt(receiptPayload);
+          }
+          if (shouldAutoPrintKitchen) {
+            final txId = (txData is Map) ? int.tryParse(txData['id']?.toString() ?? '') : null;
+            if (txId != null && txId > 0) {
+              try {
+                final kRes = await _apiProvider.get(ApiConstants.kitchenTickets(txId));
+                if (kRes.statusCode == 200 && kRes.data['success'] == true) {
+                  final kData = kRes.data['data'] as Map<String, dynamic>;
+                  final barista = kData['barista'] as Map<String, dynamic>?;
+                  final kitchen = kData['kitchen'] as Map<String, dynamic>?;
+                  int printed = 0;
+                  if (barista != null && barista['has_items'] == true && barista['escpos_base64'] != null) {
+                    await _printerService.printRawBase64(barista['escpos_base64'].toString(), label: 'Tiket Barista');
+                    printed++;
+                  }
+                  if (kitchen != null && kitchen['has_items'] == true && kitchen['escpos_base64'] != null) {
+                    if (printed > 0) await Future.delayed(const Duration(milliseconds: 500));
+                    await _printerService.printRawBase64(kitchen['escpos_base64'].toString(), label: 'Tiket Dapur');
+                  }
+                }
+              } catch (_) {
+                await _printerService.printKitchenReceipt(receiptPayload);
+              }
+            } else {
+              await _printerService.printKitchenReceipt(receiptPayload);
+            }
+          }
         }
 
         // Bebaskan meja jika sebelumnya open bill / dine in

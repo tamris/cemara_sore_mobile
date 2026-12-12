@@ -254,26 +254,40 @@ class SettingsView extends GetView<SettingsController> {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 6),
-                  ...devices.map((d) {
-                    final isThisConnected = controller.printerService.connectedMacAddress.value == d.macAdress;
-                    return ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.print_outlined, color: AppColors.primary),
-                      title: Text(d.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      subtitle: Text(d.macAdress, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                      trailing: isThisConnected
-                          ? const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
-                          : ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                textStyle: const TextStyle(fontSize: 11),
+                  ...(() {
+                    final printerKeywords = [
+                      'rpp', 'printer', 'pos', 'thermal', 'mpt', 'mtp',
+                      'xp-', '58', '80', 'epson', 'panda', 'vsc',
+                      'kassen', 'iware', 'gprinter', 'sunmi', 'bt-',
+                    ];
+                    final filtered = devices.where((d) {
+                      final lower = d.name.toLowerCase();
+                      return printerKeywords.any((kw) => lower.contains(kw)) ||
+                          controller.printerService.connectedMacAddress.value == d.macAdress;
+                    }).toList();
+                    final displayList = filtered.isNotEmpty ? filtered : devices;
+                    return displayList.map((d) {
+                      final isThisConnected = controller.printerService.isConnected.value &&
+                          controller.printerService.connectedMacAddress.value == d.macAdress;
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.print_outlined, color: AppColors.primary),
+                        title: Text(d.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        subtitle: Text(d.macAdress, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                        trailing: isThisConnected
+                            ? const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
+                            : ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  textStyle: const TextStyle(fontSize: 11),
+                                ),
+                                onPressed: () => controller.connectPrinter(d),
+                                child: const Text('Hubungkan'),
                               ),
-                              onPressed: () => controller.connectPrinter(d),
-                              child: const Text('Hubungkan'),
-                            ),
-                    );
-                  }),
+                      );
+                    });
+                  })(),
                 ],
               );
             }),

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/models/shift_model.dart';
@@ -8,7 +10,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 
-class AuthController extends GetxController {
+class AuthController extends GetxController with WidgetsBindingObserver {
   final ApiProvider _apiProvider = Get.find<ApiProvider>();
   final StorageService _storageService = Get.find<StorageService>();
 
@@ -19,21 +21,43 @@ class AuthController extends GetxController {
   final RxBool isFetchingCashiers = false.obs;
   final RxString errorMessage = ''.obs;
   final RxBool isOfflineMode = false.obs;
+  Timer? _connectivityTimer;
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     // Load cached cashiers first so avatars appear immediately
     final cached = _storageService.getCachedCashiers();
     if (cached.isNotEmpty) {
       cashiers.assignAll(cached);
     }
     fetchCashiers();
+    // Auto-deteksi status online/offline setiap 6 detik selama di halaman login
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      fetchCashiers(isSilent: true);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      fetchCashiers(isSilent: true);
+    }
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _connectivityTimer?.cancel();
+    super.onClose();
   }
 
   /// Ambil daftar kasir aktif dari backend untuk pilihan cepat
-  Future<void> fetchCashiers() async {
-    isFetchingCashiers.value = true;
+  Future<void> fetchCashiers({bool isSilent = false}) async {
+    if (!isSilent) {
+      isFetchingCashiers.value = true;
+    }
     try {
       final response = await _apiProvider.get(ApiConstants.cashiers);
       if (response.data != null && response.data['success'] == true) {

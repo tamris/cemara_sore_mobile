@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../../../core/constants/api_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../data/providers/api_provider.dart';
 import '../../../../data/services/esc_pos_printer_service.dart';
 import '../../../transactions/views/widgets/receipt_view_dialog.dart';
 import '../../controllers/cart_controller.dart';
@@ -19,6 +21,7 @@ class PaymentSuccessDialog {
     Map<String, dynamic>? kitchenPayload,
     Map<String, dynamic>? customerData,
     Map<String, dynamic>? loyaltyData,
+    int? transactionId,
   }) {
     final printerService = Get.find<EscPosPrinterService>();
 
@@ -334,7 +337,33 @@ class PaymentSuccessDialog {
                           HapticFeedback.lightImpact();
                           if (kitchenPayload != null) {
                             if (printerService.isConnected.value) {
-                              await printerService.printKitchenReceipt(kitchenPayload);
+                              final txId = transactionId ??
+                                  int.tryParse((receiptPayload?['transaction_id'] ?? receiptPayload?['id'])?.toString() ?? '');
+                              bool printedSplit = false;
+                              if (txId != null && txId > 0 && Get.isRegistered<ApiProvider>()) {
+                                try {
+                                  final kRes = await Get.find<ApiProvider>().get(ApiConstants.kitchenTickets(txId));
+                                  if (kRes.statusCode == 200 && kRes.data['success'] == true) {
+                                    final kData = kRes.data['data'] as Map<String, dynamic>;
+                                    final barista = kData['barista'] as Map<String, dynamic>?;
+                                    final kitchen = kData['kitchen'] as Map<String, dynamic>?;
+                                    int printed = 0;
+                                    if (barista != null && barista['has_items'] == true && barista['escpos_base64'] != null) {
+                                      await printerService.printRawBase64(barista['escpos_base64'].toString(), label: 'Tiket Barista');
+                                      printed++;
+                                    }
+                                    if (kitchen != null && kitchen['has_items'] == true && kitchen['escpos_base64'] != null) {
+                                      if (printed > 0) await Future.delayed(const Duration(milliseconds: 500));
+                                      await printerService.printRawBase64(kitchen['escpos_base64'].toString(), label: 'Tiket Dapur');
+                                      printed++;
+                                    }
+                                    if (printed > 0) printedSplit = true;
+                                  }
+                                } catch (_) {}
+                              }
+                              if (!printedSplit) {
+                                await printerService.printKitchenReceipt(kitchenPayload);
+                              }
                             } else {
                               ReceiptViewDialog.showKitchen(kitchenPayload);
                             }

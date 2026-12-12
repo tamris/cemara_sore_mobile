@@ -176,6 +176,21 @@ class ReceiptViewDialog {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        ...(() {
+                          String orderNum = payload['order_number']?.toString().trim() ?? '';
+                          if (orderNum.isEmpty && invoice.toString().contains('-')) {
+                            final lastPart = invoice.toString().split('-').last.trim();
+                            if (RegExp(r'^\d+$').hasMatch(lastPart)) {
+                              orderNum = '#${lastPart.padLeft(3, '0')}';
+                            }
+                          } else if (orderNum.isNotEmpty && !orderNum.startsWith('#')) {
+                            orderNum = '#$orderNum';
+                          }
+                          if (orderNum.isEmpty) return <Widget>[];
+                          return [
+                            _buildReceiptRow('No. Order', orderNum, isBold: true),
+                          ];
+                        })(),
                         _buildReceiptRow('No. Inv', invoice, isBold: true),
                         _buildReceiptRow('Waktu', date),
                         _buildReceiptRow('Kasir', cashier),

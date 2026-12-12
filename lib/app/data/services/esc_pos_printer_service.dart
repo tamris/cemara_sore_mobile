@@ -58,9 +58,20 @@ class EscPosPrinterService extends GetxService {
   /// Hubungkan ke Printer Bluetooth berdasarkan MAC Address
   Future<bool> connect(String macAddress, String deviceName) async {
     try {
-      final bool result = await PrintBluetoothThermal.connect(
+      // Pastikan socket Bluetooth lama bersih sebelum koneksi baru (mencegah gagal saat putus-sambung cepat)
+      await PrintBluetoothThermal.disconnect;
+      await Future.delayed(const Duration(milliseconds: 350));
+
+      bool result = await PrintBluetoothThermal.connect(
         macPrinterAddress: macAddress,
       );
+      if (!result) {
+        // Retry otomatis 1x setelah jeda singkat (umum di printer RPP02N saat reconnect)
+        await Future.delayed(const Duration(milliseconds: 650));
+        result = await PrintBluetoothThermal.connect(
+          macPrinterAddress: macAddress,
+        );
+      }
       if (result) {
         isConnected.value = true;
         connectedDeviceName.value = deviceName;
@@ -447,12 +458,13 @@ class EscPosPrinterService extends GetxService {
     outBytes.addAll(safeEncodeEscPos(init + resetBold + fontNormal));
 
     // 0. LOGO CAFE ESC/POS (JIKA ADA)
+    final bool showLogo = header['show_logo'] != false && header['show_logo_receipt'] != false;
     bool hasLogo = false;
-    if (header['logo_raster'] != null && header['logo_raster'] is List<int>) {
+    if (showLogo && header['logo_raster'] != null && header['logo_raster'] is List<int>) {
       outBytes.addAll(header['logo_raster'] as List<int>);
       outBytes.addAll(safeEncodeEscPos(resetBold + fontNormal));
       hasLogo = true;
-    } else {
+    } else if (showLogo) {
       // Fallback otomatis muat logo lokal cafe jika tidak ada raster di payload
       try {
         final ByteData byteData = await rootBundle.load(
@@ -481,7 +493,24 @@ class EscPosPrinterService extends GetxService {
     }
     buffer.write('$shopName\n');
     if (address.isNotEmpty) {
-      buffer.write('$address\n');
+      // Word-wrap alamat pada 32 karakter agar kata tidak terpotong di tengah (misal: B/rebes)
+      final words = address.split(RegExp(r'\s+'));
+      final lines = <String>[];
+      String current = '';
+      for (final word in words) {
+        if (current.isEmpty) {
+          current = word;
+        } else if (current.length + 1 + word.length <= 32) {
+          current = '$current $word';
+        } else {
+          lines.add(current);
+          current = word;
+        }
+      }
+      if (current.isNotEmpty) lines.add(current);
+      for (final l in lines) {
+        buffer.write('$l\n');
+      }
     }
     if (phone.isNotEmpty) {
       buffer.write('Telp: $phone\n');
@@ -489,6 +518,22 @@ class EscPosPrinterService extends GetxService {
     buffer.write('--------------------------------\n');
 
     // 2. METADATA TRANSAKSI (LEFT)
+    String orderNumber = payload['order_number']?.toString().trim() ?? '';
+    if (orderNumber.isEmpty && invoice.contains('-')) {
+      final lastPart = invoice.split('-').last.trim();
+      if (RegExp(r'^\d+$').hasMatch(lastPart)) {
+        orderNumber = '#${lastPart.padLeft(3, '0')}';
+      }
+    } else if (orderNumber.isNotEmpty && !orderNumber.startsWith('#')) {
+      orderNumber = '#$orderNumber';
+    }
+    if (orderNumber.isNotEmpty) {
+      buffer.write(alignCenter);
+      buffer.write('NO. ORDER\n');
+      // \x1b!\x38 = Double Width + Double Height + Bold (lebar & tegas seperti preview)
+      buffer.write('\x1b!\x38$orderNumber$fontNormal$resetBold\n');
+      buffer.write('--------------------------------\n');
+    }
     buffer.write(alignLeft);
     buffer.write('${line32("No. Inv", invoice)}\n');
     buffer.write('${line32("Waktu", date)}\n');
@@ -1045,6 +1090,25 @@ class EscPosPrinterService extends GetxService {
   }
 
   /// Eksekusi cetak struk dapur ke printer Bluetooth
+  /// Cetak langsung raw ESC/POS base64 dari backend (misal: Tiket Barista & Tiket Dapur terpisah)
+  Future<bool> printRawBase64(String base64Str, {String label = 'Tiket'}) async {
+    if (!isConnected.value) {
+      AppSnackbar.warning(
+        'Printer Belum Terhubung',
+        'Hubungkan printer thermal Bluetooth terlebih dahulu di Pengaturan.',
+      );
+      return false;
+    }
+    try {
+      final bytes = base64Decode(base64Str);
+      final bool result = await PrintBluetoothThermal.writeBytes(bytes.toList());
+      return result;
+    } catch (e) {
+      AppSnackbar.warning('Gagal Cetak $label', 'Terjadi kesalahan saat mengirim data ke printer.');
+      return false;
+    }
+  }
+
   Future<bool> printKitchenReceipt(Map<String, dynamic> kitchenPayload) async {
     if (!isConnected.value) {
       AppSnackbar.warning(
