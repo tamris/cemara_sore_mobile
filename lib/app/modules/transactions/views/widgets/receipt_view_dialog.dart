@@ -37,6 +37,8 @@ class ReceiptViewDialog {
     final double discount = (summary['discount'] != null)
         ? double.tryParse(summary['discount'].toString()) ?? 0
         : 0;
+    final String? voucherCode = summary['voucher_code']?.toString();
+    final String? voucherLabel = summary['voucher_label']?.toString();
     final double pointsDiscount = (summary['points_discount'] != null)
         ? double.tryParse(summary['points_discount'].toString()) ?? 0
         : (summary['points_discount_amount'] != null)
@@ -346,7 +348,9 @@ class ReceiptViewDialog {
                   ),
                   if (discount > 0)
                     _buildReceiptRow(
-                      'Diskon',
+                      (voucherCode != null && voucherCode.isNotEmpty)
+                          ? (voucherLabel?.isNotEmpty == true ? voucherLabel! : 'Voucher')
+                          : 'Diskon',
                       '-${CurrencyFormatter.formatWithoutSymbol(discount)}',
                     ),
                   if (pointsDiscount > 0)

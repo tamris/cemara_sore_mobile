@@ -148,7 +148,7 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
                       mainAxisSpacing: 8,
                       childAspectRatio: 1.2,
                     ),
-                    itemCount: 20,
+                    itemCount: 10,
                     itemBuilder: (context, index) {
                       final tableNum = (index + 1).toString().padLeft(2, '0');
                       final isOccupied = occupied.contains(tableNum) || occupied.contains('${index + 1}');

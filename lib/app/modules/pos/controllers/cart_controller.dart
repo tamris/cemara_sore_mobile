@@ -76,8 +76,15 @@ class CartController extends GetxController {
   final RxString appliedVoucherType = ''.obs;
   final RxnInt appliedVoucherProductId = RxnInt();
   final RxDouble appliedVoucherDiscountRaw = 0.0.obs;
+  final RxDouble appliedVoucherPercent = 0.0.obs;
 
   bool get hasVoucher => appliedVoucherCode.value.isNotEmpty;
+  String get appliedVoucherSummaryLabel {
+    if (!hasVoucher) return '';
+    return appliedVoucherType.value == 'free_product'
+        ? 'Voucher Produk'
+        : 'Voucher Diskon';
+  }
   double get voucherDiscountAmount {
     if (!hasVoucher) return 0.0;
     final billBeforeVoucher = max(0.0, subtotal - discountAmount);
@@ -90,6 +97,12 @@ class CartController extends GetxController {
       return min(matched.first.product.price, billBeforeVoucher);
     }
 
+    // Untuk voucher discount_percent, hitung ulang dinamis mengikuti subtotal keranjang saat ini
+    if (appliedVoucherType.value == 'discount_percent' && appliedVoucherPercent.value > 0) {
+      final pct = appliedVoucherPercent.value.clamp(0.0, 100.0);
+      return (billBeforeVoucher * (pct / 100.0)).roundToDouble();
+    }
+
     return min(appliedVoucherDiscountRaw.value, billBeforeVoucher);
   }
 
@@ -99,12 +112,14 @@ class CartController extends GetxController {
     required double discountAmount,
     String type = 'discount_nominal',
     int? productId,
+    double percent = 0.0,
   }) {
     appliedVoucherCode.value = code.trim().toUpperCase();
     appliedVoucherTitle.value = title;
     appliedVoucherType.value = type;
     appliedVoucherProductId.value = productId;
     appliedVoucherDiscountRaw.value = discountAmount;
+    appliedVoucherPercent.value = type == 'discount_percent' ? percent : 0.0;
   }
 
   void clearVoucher() {
@@ -113,6 +128,7 @@ class CartController extends GetxController {
     appliedVoucherType.value = '';
     appliedVoucherProductId.value = null;
     appliedVoucherDiscountRaw.value = 0.0;
+    appliedVoucherPercent.value = 0.0;
   }
 
   bool get hasCustomer => selectedCustomer.value != null;
@@ -772,7 +788,14 @@ class CartController extends GetxController {
         }).toList(),
         'summary': {
           'subtotal': subtotal,
-          'discount': discountAmount,
+          'discount': discountAmount + voucherDiscountAmount,
+          if (hasVoucher) 'voucher_code': appliedVoucherCode.value,
+          if (hasVoucher) 'voucher_title': appliedVoucherTitle.value,
+          if (hasVoucher) 'voucher_type': appliedVoucherType.value,
+          if (hasVoucher)
+            'voucher_label': appliedVoucherType.value == 'free_product'
+                ? 'Voucher Produk'
+                : 'Voucher Diskon',
           'tax': taxAmount,
           'total': grandTotal,
           'payment_method': cleanPaymentMethod,

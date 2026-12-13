@@ -48,8 +48,10 @@ class _PaymentModalViewState extends State<PaymentModalView> {
   @override
   void initState() {
     super.initState();
-    // Jangan pre-select metode pembayaran agar kasir wajib memilih (mencegah salah input Tunai vs QRIS)
-    cartController.paymentMethod.value = '';
+    // Jika total tagihan Rp 0 (misal penukaran voucher produk gratis tanpa menu lain), langsung set 'cash'
+    // agar kasir bisa menyelesaikan transaksi Rp 0 dalam 1 klik.
+    // Jika total > 0, jangan pre-select agar kasir wajib memilih (mencegah salah input Tunai vs QRIS).
+    cartController.paymentMethod.value = cartController.grandTotal <= 0 ? 'cash' : '';
     // Default selalu uang pas saat membuka modal pembayaran
     cartController.setPaidAmount(cartController.grandTotal);
     _paidInputController = TextEditingController(

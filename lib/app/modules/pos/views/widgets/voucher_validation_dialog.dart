@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/customer_model.dart';
 import '../../../../data/providers/api_provider.dart';
@@ -38,6 +39,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
   final TextEditingController _codeController = TextEditingController();
 
   bool _isLoading = false;
+  bool _isRedeemingMerch = false;
   String? _errorMessage;
   Map<String, dynamic>? _validatedVoucher;
 
@@ -104,6 +106,52 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
       setState(() {
         _errorMessage = 'Terjadi kesalahan: $e';
         _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _redeemMerchandise(Map<String, dynamic> v) async {
+    final code = v['code']?.toString() ?? '';
+    if (code.isEmpty) return;
+
+    setState(() {
+      _isRedeemingMerch = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await _apiService.post(
+        ApiConstants.redeemMerchandiseVoucher,
+        data: {
+          'code': code,
+          if (widget.customer != null) 'customer_id': widget.customer!.id,
+        },
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        HapticFeedback.heavyImpact();
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        AppSnackbar.success(
+          'Hadiah Diserahkan',
+          response.data['message']?.toString() ??
+              'Hadiah ${v['title'] ?? ''} berhasil diserahkan & voucher ditandai terpakai.',
+        );
+      } else {
+        setState(() {
+          _errorMessage = response.data['message']?.toString() ?? 'Gagal mengklaim hadiah.';
+          _isRedeemingMerch = false;
+        });
+      }
+    } on DioException catch (e) {
+      setState(() {
+        _errorMessage = e.response?.data?['message']?.toString() ?? 'Gagal memproses klaim hadiah.';
+        _isRedeemingMerch = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Terjadi kesalahan: $e';
+        _isRedeemingMerch = false;
       });
     }
   }
@@ -282,7 +330,15 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.verified_rounded, size: 18, color: AppColors.accent(context)),
+                          Icon(
+                            v['type'] == 'merchandise'
+                                ? Icons.card_giftcard_rounded
+                                : v['type'] == 'free_product'
+                                    ? Icons.local_cafe_rounded
+                                    : Icons.verified_rounded,
+                            size: 18,
+                            color: AppColors.accent(context),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -290,6 +346,26 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
+                                color: AppColors.accent(context),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                            decoration: BoxDecoration(
+                              color: AppColors.card(context),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.accent(context).withAlpha(80)),
+                            ),
+                            child: Text(
+                              v['type'] == 'merchandise'
+                                  ? 'Hadiah Fisik'
+                                  : v['type'] == 'free_product'
+                                      ? 'Gratis Produk'
+                                      : 'Diskon',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
                                 color: AppColors.accent(context),
                               ),
                             ),
@@ -302,61 +378,100 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                         _infoRow('Pemilik', '${v['owner_name']} (${v['owner_phone'] ?? '-'})'),
                       if (v['product_name'] != null)
                         _infoRow('Produk Gratis', v['product_name'].toString()),
-                      if (discountAmount > 0)
+                      if (v['type'] != 'merchandise' && discountAmount > 0)
                         _infoRow('Nilai Potongan', CurrencyFormatter.format(discountAmount)),
                       if (v['expires_at_formatted'] != null)
                         _infoRow('Berlaku s/d', v['expires_at_formatted'].toString()),
+                      if (v['type'] == 'merchandise') ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Serahkan hadiah fisik ke pelanggan lalu tekan tombol di bawah. Tidak perlu membuat transaksi kasir.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.textSub(context),
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
                         height: 44,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            final code = v['code']?.toString() ?? _codeController.text.trim().toUpperCase();
-                            final title = v['title']?.toString() ?? 'Voucher Digital';
-                            final type = v['type']?.toString() ?? 'discount_nominal';
-                            final productId = (v['product_id'] as num?)?.toInt();
-                            final productPrice = (v['product_price'] as num?)?.toDouble() ?? 0;
+                        child: v['type'] == 'merchandise'
+                            ? ElevatedButton.icon(
+                                onPressed: _isRedeemingMerch ? null : () => _redeemMerchandise(v),
+                                icon: _isRedeemingMerch
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(Icons.card_giftcard_rounded, size: 18),
+                                label: Text(
+                                  _isRedeemingMerch
+                                      ? 'Memproses Klaim...'
+                                      : 'Serahkan Hadiah & Tandai Terpakai',
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.accentFill(context),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              )
+                            : ElevatedButton.icon(
+                                onPressed: () {
+                                  final code = v['code']?.toString() ?? _codeController.text.trim().toUpperCase();
+                                  final title = v['title']?.toString() ?? 'Voucher Digital';
+                                  final type = v['type']?.toString() ?? 'discount_nominal';
+                                  final productId = (v['product_id'] as num?)?.toInt();
+                                  final productPrice = (v['product_price'] as num?)?.toDouble() ?? 0;
 
-                            // Jika voucher free_product & produknya belum ada di keranjang, otomatis tambahkan 1x
-                            if (type == 'free_product' && productId != null) {
-                              final alreadyInCart = _cartController.items.any((i) => i.product.id == productId);
-                              if (!alreadyInCart && Get.isRegistered<PosController>()) {
-                                final posController = Get.find<PosController>();
-                                final targetProduct = posController.products.firstWhereOrNull((p) => p.id == productId);
-                                if (targetProduct != null) {
-                                  _cartController.addItem(targetProduct, quantity: 1);
-                                }
-                              }
-                            }
+                                  // Jika voucher free_product & produknya belum ada di keranjang, otomatis tambahkan 1x
+                                  if (type == 'free_product' && productId != null) {
+                                    final alreadyInCart = _cartController.items.any((i) => i.product.id == productId);
+                                    if (!alreadyInCart && Get.isRegistered<PosController>()) {
+                                      final posController = Get.find<PosController>();
+                                      final targetProduct = posController.products.firstWhereOrNull((p) => p.id == productId);
+                                      if (targetProduct != null) {
+                                        _cartController.addItem(targetProduct, quantity: 1);
+                                      }
+                                    }
+                                  }
 
-                            final effectiveDiscount = discountAmount > 0 ? discountAmount : productPrice;
-                            _cartController.applyVoucher(
-                              code: code,
-                              title: title,
-                              discountAmount: effectiveDiscount,
-                              type: type,
-                              productId: productId,
-                            );
-                            HapticFeedback.mediumImpact();
-                            Navigator.of(context).pop();
-                          },
-                          icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                          label: Text(
-                            (v['type'] == 'free_product' &&
-                                    v['product_id'] != null &&
-                                    !_cartController.items.any((i) => i.product.id == (v['product_id'] as num).toInt()))
-                                ? 'Tambah ${v['product_name'] ?? 'Produk'} (Gratis)'
-                                : 'Gunakan Voucher',
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.accentFill(context),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
+                                  final effectiveDiscount = discountAmount > 0 ? discountAmount : productPrice;
+                                  final voucherValue = (v['value'] as num?)?.toDouble() ?? 0.0;
+                                  _cartController.applyVoucher(
+                                    code: code,
+                                    title: title,
+                                    discountAmount: effectiveDiscount,
+                                    type: type,
+                                    productId: productId,
+                                    percent: type == 'discount_percent' ? voucherValue : 0.0,
+                                  );
+                                  HapticFeedback.mediumImpact();
+                                  Navigator.of(context).pop();
+                                },
+                                icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                                label: Text(
+                                  (v['type'] == 'free_product' &&
+                                          v['product_id'] != null &&
+                                          !_cartController.items.any((i) => i.product.id == (v['product_id'] as num).toInt()))
+                                      ? 'Tambah ${v['product_name'] ?? 'Produk'} (Gratis)'
+                                      : 'Gunakan Voucher',
+                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.accentFill(context),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              ),
                       ),
                     ],
                   ),

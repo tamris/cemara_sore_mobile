@@ -421,6 +421,8 @@ class EscPosPrinterService extends GetxService {
     final double discount = (summary['discount'] != null)
         ? double.tryParse(summary['discount'].toString()) ?? 0
         : 0;
+    final String? voucherCode = summary['voucher_code']?.toString();
+    final String? voucherLabel = summary['voucher_label']?.toString();
     final double pointsDiscount = (summary['points_discount'] != null)
         ? double.tryParse(summary['points_discount'].toString()) ?? 0
         : (summary['points_discount_amount'] != null)
@@ -661,11 +663,12 @@ class EscPosPrinterService extends GetxService {
     buffer.write('${line32("Subtotal", formatNumber(subtotal))}\n');
 
     if (discount > 0) {
-      final double discNominal = (discount <= 100)
+      final double discNominal = (discount <= 100 && (voucherCode == null || voucherCode.isEmpty))
           ? (subtotal * discount / 100)
           : discount;
-      final String discLabel =
-          'Diskon${discount <= 100 ? " (${discount.toInt()}%)" : ""}';
+      final String discLabel = (voucherCode != null && voucherCode.isNotEmpty)
+          ? (voucherLabel?.isNotEmpty == true ? voucherLabel! : 'Voucher')
+          : 'Diskon${discount <= 100 ? " (${discount.toInt()}%)" : ""}';
       buffer.write('${line32(discLabel, "-${formatNumber(discNominal)}")}\n');
     }
 

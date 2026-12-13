@@ -404,7 +404,7 @@ class CartBottomSheet extends StatelessWidget {
                     ),
                   if (cartController.voucherDiscountAmount > 0)
                     _buildSummaryRow(
-                      'Voucher (${cartController.appliedVoucherCode.value})',
+                      cartController.appliedVoucherSummaryLabel,
                       '-${CurrencyFormatter.format(cartController.voucherDiscountAmount)}',
                       color: AppColors.accentDark(context),
                     ),

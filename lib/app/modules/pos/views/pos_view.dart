@@ -15,6 +15,7 @@ import 'widgets/product_card.dart';
 import 'widgets/cart_bottom_sheet.dart';
 import 'widgets/tablet_cart_panel.dart';
 import 'widgets/menu_availability_dialog.dart';
+import 'widgets/spin_session_dialog.dart';
 import '../../../core/widgets/skeletons/product_grid_skeleton.dart';
 
 class PosView extends GetView<PosController> {
@@ -210,6 +211,13 @@ class PosView extends GetView<PosController> {
             );
           }),
           */
+
+          // 2.5. Sesi Spin Wheel Mandiri (bisa dibuka kapan saja tanpa ganggu keranjang)
+          IconButton(
+            tooltip: 'Buka Sesi Spin Wheel',
+            icon: const Icon(Icons.key_rounded),
+            onPressed: () => SpinSessionDialog.show(context),
+          ),
 
           // 3. Open Bills Icon (dengan badge jumlah bill aktif)
           Obx(() {

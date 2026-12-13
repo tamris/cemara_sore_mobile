@@ -10,16 +10,16 @@ import '../../../../data/models/customer_model.dart';
 import '../../../../data/providers/api_provider.dart';
 
 class SpinSessionDialog extends StatefulWidget {
-  final CustomerModel customer;
+  final CustomerModel? customer;
 
   const SpinSessionDialog({
     super.key,
-    required this.customer,
+    this.customer,
   });
 
   static Future<void> show(
     BuildContext context, {
-    required CustomerModel customer,
+    CustomerModel? customer,
   }) {
     return showDialog(
       context: context,
@@ -33,8 +33,14 @@ class SpinSessionDialog extends StatefulWidget {
 
 class _SpinSessionDialogState extends State<SpinSessionDialog> {
   final ApiProvider _apiService = Get.find<ApiProvider>();
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
 
-  bool _isLoading = true;
+  CustomerModel? _selectedCustomer;
+  List<CustomerModel> _members = [];
+  bool _isSearchingMembers = false;
+
+  bool _isLoading = false;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -49,14 +55,70 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
   @override
   void initState() {
     super.initState();
-    _pointsBalance = widget.customer.pointsBalance;
-    _fetchActiveSession();
+    _selectedCustomer = widget.customer;
+    if (_selectedCustomer != null) {
+      _pointsBalance = _selectedCustomer!.pointsBalance;
+      _fetchActiveSession();
+    } else {
+      _loadMembers();
+    }
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _searchDebounce?.cancel();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadMembers([String query = '']) async {
+    setState(() {
+      _isSearchingMembers = true;
+      _errorMessage = null;
+    });
+    try {
+      final clean = query.trim();
+      final response = clean.length >= 2
+          ? await _apiService.get(
+              ApiConstants.customerSearch,
+              queryParameters: {'query': clean},
+            )
+          : await _apiService.get(ApiConstants.customers);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final raw = response.data['data'] as List? ?? [];
+        setState(() {
+          _members = raw
+              .map((e) => CustomerModel.fromJson(e as Map<String, dynamic>))
+              .toList();
+          _isSearchingMembers = false;
+        });
+      } else {
+        setState(() => _isSearchingMembers = false);
+      }
+    } catch (_) {
+      setState(() => _isSearchingMembers = false);
+    }
+  }
+
+  void _onSearchChanged(String val) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _loadMembers(val);
+    });
+  }
+
+  void _selectCustomer(CustomerModel member) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _selectedCustomer = member;
+      _pointsBalance = member.pointsBalance;
+      _activeSession = null;
+      _remainingSeconds = 0;
+      _errorMessage = null;
+    });
+    _fetchActiveSession();
   }
 
   void _startCountdown(int seconds) {
@@ -90,13 +152,15 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
   }
 
   Future<void> _fetchActiveSession() async {
+    final customer = _selectedCustomer;
+    if (customer == null) return;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
       final response = await _apiService.get(
-        ApiConstants.activeSpinSession(widget.customer.id),
+        ApiConstants.activeSpinSession(customer.id),
       );
       if (response.statusCode == 200 && response.data['success'] == true) {
         final data = response.data['data'] as Map<String, dynamic>;
@@ -139,6 +203,8 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
   }
 
   Future<void> _generateSession() async {
+    final customer = _selectedCustomer;
+    if (customer == null) return;
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -146,7 +212,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
     try {
       final response = await _apiService.post(
         ApiConstants.generateSpinSession,
-        data: {'customer_id': widget.customer.id},
+        data: {'customer_id': customer.id},
       );
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           response.data['success'] == true) {
@@ -189,6 +255,8 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
   }
 
   Future<void> _revokeSession() async {
+    final customer = _selectedCustomer;
+    if (customer == null) return;
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -196,7 +264,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
     try {
       final response = await _apiService.post(
         ApiConstants.revokeSpinSession,
-        data: {'customer_id': widget.customer.id},
+        data: {'customer_id': customer.id},
       );
       if (response.statusCode == 200 && response.data['success'] == true) {
         _countdownTimer?.cancel();
@@ -256,7 +324,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Icons.casino_rounded,
+                      Icons.key_rounded,
                       color: AppColors.accent(context),
                       size: 22,
                     ),
@@ -275,7 +343,9 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                           ),
                         ),
                         Text(
-                          '${widget.customer.displayName} • $_pointsBalance Poin',
+                          _selectedCustomer != null
+                              ? '${_selectedCustomer!.displayName} • $_pointsBalance Poin'
+                              : 'Pilih member untuk buat kode 6 digit',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSub(context),
@@ -284,6 +354,28 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                       ],
                     ),
                   ),
+                  if (widget.customer == null && _selectedCustomer != null)
+                    TextButton(
+                      onPressed: () {
+                        _countdownTimer?.cancel();
+                        setState(() {
+                          _selectedCustomer = null;
+                          _activeSession = null;
+                          _errorMessage = null;
+                        });
+                        if (_members.isEmpty) _loadMembers();
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.accent(context),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'Ganti',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   IconButton(
                     icon: Icon(Icons.close_rounded, color: AppColors.textSub(context)),
                     onPressed: () => Navigator.of(context).pop(),
@@ -292,7 +384,120 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
               ),
               const SizedBox(height: 16),
 
-              if (_isLoading)
+              if (_selectedCustomer == null) ...[
+                TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  onChanged: _onSearchChanged,
+                  decoration: InputDecoration(
+                    hintText: 'Cari nama atau nomor WA member...',
+                    prefixIcon: Icon(Icons.search_rounded, size: 18, color: AppColors.textSub(context)),
+                    filled: true,
+                    fillColor: AppColors.surface(context),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: AppColors.border(context)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: AppColors.border(context)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: AppColors.accent(context), width: 1.4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  child: _isSearchingMembers
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.accent(context),
+                            ),
+                          ),
+                        )
+                      : _members.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Text(
+                                  'Member tidak ditemukan.',
+                                  style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              itemCount: _members.length,
+                              separatorBuilder: (_, __) => const SizedBox(height: 6),
+                              itemBuilder: (context, index) {
+                                final m = _members[index];
+                                return Material(
+                                  color: AppColors.surface(context),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () => _selectCustomer(m),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: AppColors.border(context)),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  m.displayName,
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.textMain(context),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  m.formattedPhone,
+                                                  style: TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: AppColors.textSub(context),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.accentSoft(context),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              '${m.pointsBalance} Poin',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.accent(context),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                ),
+              ] else if (_isLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 28),
                   child: Center(child: CircularProgressIndicator()),

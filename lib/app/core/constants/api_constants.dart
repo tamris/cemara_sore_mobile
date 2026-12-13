@@ -33,6 +33,7 @@ class ApiConstants {
 
   // Digital Voucher Validation (Spin Wheel Rewards)
   static const String validateVoucher = '/pos/vouchers/validate';
+  static const String redeemMerchandiseVoucher = '/pos/vouchers/redeem-merchandise';
 
   // Cashier-Authorized 5-Minute Spin Wheel Session Codes
   static String activeSpinSession(int customerId) => '/pos/spin-sessions/active/$customerId';
