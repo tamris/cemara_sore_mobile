@@ -62,61 +62,11 @@ class ApiConstants {
   static String onlineOrderReceipt(int id) => '/pos/online-orders/$id/receipt';
   static String onlineOrderKitchen(int id) => '/pos/online-orders/$id/kitchen';
 
-  // Admin & Owner Endpoints
-  static const String adminDashboard = '/admin/dashboard';
-  static const String adminShiftHistory = '/admin/shifts/history';
-  static String adminShiftDetail(int id) => '/admin/shifts/$id';
-  static const String adminTransactions = '/admin/transactions';
-  static String adminTransactionDetail(int id) => '/admin/transactions/$id';
-  static String adminVoidTransaction(int id) => '/admin/transactions/$id/void';
-  static const String adminOpenBills = '/admin/open-bills';
-  static const String adminLoyaltySettings = '/admin/settings/loyalty';
-  static const String adminGeneralSettings = '/admin/settings/general';
-  static const String adminTelegramSettings = '/admin/settings/telegram';
-  static const String adminTelegramTest = '/admin/settings/telegram/test';
-
   // POS Cash Flow & Drawer Management
   static const String posCashFlowCategories = '/pos/cash-flow/categories';
   static const String posCashFlowCurrent = '/pos/cash-flow/current';
   static const String posCashFlowStore = '/pos/cash-flow';
   static String posCashFlowReceipt(int id) => '/pos/cash-flow/$id/receipt';
-
-  // Admin Menu Sales Analytics
-  static const String adminMenuSales = '/admin/menu-sales';
-  static const String adminMenuSalesTop = '/admin/menu-sales/top';
-  static const String adminMenuSalesCategories = '/admin/menu-sales/categories';
-  static String adminMenuSalesDetail(int id) => '/admin/menu-sales/$id';
-
-  // Admin Cash Flow & Expense Management
-  static const String adminCashFlow = '/admin/cash-flow';
-  static const String adminCashFlowSummary = '/admin/cash-flow/summary';
-  static String adminCashFlowDetail(int id) => '/admin/cash-flow/$id';
-  static const String adminExpenseCategories = '/admin/expense-categories';
-  static String adminExpenseCategoryDetail(int id) => '/admin/expense-categories/$id';
-
-  // Admin Products & Recipe Management
-  static const String adminProducts = '/admin/products';
-  static String adminProductDetail(int id) => '/admin/products/$id';
-  static String adminProductRestore(int id) => '/admin/products/$id/restore';
-  static const String adminCategories = '/admin/categories';
-
-  // Admin HPP, Recipe AI & Pricing Strategy
-  static const String adminHppSummary = '/admin/hpp/summary';
-  static const String adminHppCalculate = '/admin/hpp/calculate';
-  static const String adminHppAiRecipe = '/admin/hpp/ai-recipe';
-
-  // Admin Ingredients & Stock Inventory Management
-  static const String adminIngredients = '/admin/ingredients';
-  static String adminIngredientDetail(int id) => '/admin/ingredients/$id';
-  static String adminIngredientRestock(int id) => '/admin/ingredients/$id/restock';
-  static const String adminIngredientOpname = '/admin/ingredients/opname';
-  static const String adminIngredientMutations = '/admin/ingredients/mutations';
-  static String adminIngredientAttachProduct(int id) => '/admin/ingredients/$id/attach-product';
-  static String adminIngredientDetachProduct(int id, int productId) => '/admin/ingredients/$id/detach-product/$productId';
-  static String adminIngredientDetachAllProducts(int id) => '/admin/ingredients/$id/detach-all-products';
-  static String adminIngredientToggleActive(int id) => '/admin/ingredients/$id/toggle-active';
-  static String adminIngredientRestore(int id) => '/admin/ingredients/$id/restore';
-  static String adminIngredientForceDelete(int id) => '/admin/ingredients/$id/force-delete';
 }
 
 

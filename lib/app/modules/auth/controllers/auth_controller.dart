@@ -157,7 +157,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
 
         pin.value = '';
         if (userData.isAdmin) {
-          Get.offAllNamed(AppRoutes.admin);
+          Get.offAllNamed(AppRoutes.pos);
         } else {
           Get.offAllNamed(AppRoutes.pos);
         }
@@ -186,7 +186,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
 
           pin.value = '';
           if (matchedUser.isAdmin) {
-            Get.offAllNamed(AppRoutes.admin);
+            Get.offAllNamed(AppRoutes.pos);
           } else {
             Get.offAllNamed(AppRoutes.pos);
           }
