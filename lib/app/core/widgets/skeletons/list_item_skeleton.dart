@@ -21,9 +21,9 @@ class ListItemSkeleton extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card(context),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.lightBorder),
+              border: Border.all(color: AppColors.border(context)),
             ),
             child: const Row(
               children: [

@@ -33,8 +33,8 @@ class TransactionDetailDialog {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: tx.isCompleted
-                          ? AppColors.primarySoft
-                          : (tx.isPending ? AppColors.warningSoft : AppColors.dangerSoft),
+                          ? AppColors.accentSoft(context)
+                          : (tx.isPending ? AppColors.warningBg(context) : AppColors.dangerBg(context)),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -42,7 +42,7 @@ class TransactionDetailDialog {
                           ? Icons.receipt_long_rounded
                           : (tx.isPending ? Icons.pending_actions_rounded : Icons.cancel_outlined),
                       color: tx.isCompleted
-                          ? AppColors.primary
+                          ? AppColors.accent(context)
                           : (tx.isPending ? AppColors.warning : AppColors.danger),
                       size: 22,
                     ),
@@ -66,8 +66,8 @@ class TransactionDetailDialog {
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                               decoration: BoxDecoration(
                                 color: tx.isCompleted
-                                    ? AppColors.primarySoft
-                                    : (tx.isPending ? AppColors.warningSoft : AppColors.dangerSoft),
+                                    ? AppColors.accentSoft(context)
+                                    : (tx.isPending ? AppColors.warningBg(context) : AppColors.dangerBg(context)),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -76,7 +76,7 @@ class TransactionDetailDialog {
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: tx.isCompleted
-                                      ? AppColors.primaryDark
+                                      ? AppColors.accentDark(context)
                                       : (tx.isPending ? AppColors.warning : AppColors.danger),
                                 ),
                               ),
@@ -86,7 +86,7 @@ class TransactionDetailDialog {
                         const SizedBox(height: 2),
                         Text(
                           '${tx.time} • ${tx.date}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                         ),
                       ],
                     ),
@@ -108,7 +108,7 @@ class TransactionDetailDialog {
                   _buildBadge(
                     tx.isDineIn ? Icons.restaurant_rounded : Icons.shopping_bag_outlined,
                     tx.isDineIn ? 'Dine In' : 'Take Away',
-                    tx.isDineIn ? AppColors.primary : const Color(0xFFD97706),
+                    tx.isDineIn ? AppColors.accent(context) : const Color(0xFFD97706),
                   ),
                   if (tx.hasTable)
                     _buildBadge(
@@ -142,21 +142,21 @@ class TransactionDetailDialog {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: AppColors.primaryLight.withAlpha(120)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.swap_horiz_rounded, size: 13, color: AppColors.primaryDark),
+                            Icon(Icons.swap_horiz_rounded, size: 13, color: AppColors.accentDark(context)),
                             SizedBox(width: 4),
                             Text(
                               'Ubah Metode',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -171,13 +171,13 @@ class TransactionDetailDialog {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Rincian Menu',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   Text(
                     '${tx.itemsCount > 0 ? tx.itemsCount : tx.details.length} Item',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                   ),
                 ],
               ),
@@ -186,9 +186,9 @@ class TransactionDetailDialog {
               Flexible(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: tx.details.isEmpty
                       ? const Center(
@@ -229,15 +229,15 @@ class TransactionDetailDialog {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySoft,
+                                    color: AppColors.accentSoft(context),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     '${item.quantity}x',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.accentDark(context),
                                     ),
                                   ),
                                 ),
@@ -248,10 +248,10 @@ class TransactionDetailDialog {
                                     children: [
                                       Text(
                                         item.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.textMain(context),
                                         ),
                                       ),
                                        if (item.addons.isNotEmpty)
@@ -264,15 +264,15 @@ class TransactionDetailDialog {
                                                return Container(
                                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                                  decoration: BoxDecoration(
-                                                   color: AppColors.primarySoft,
+                                                   color: AppColors.accentSoft(context),
                                                    borderRadius: BorderRadius.circular(4),
                                                  ),
                                                  child: Text(
                                                    '+ ${a.name}',
-                                                   style: const TextStyle(
+                                                   style: TextStyle(
                                                      fontSize: 10.5,
                                                      fontWeight: FontWeight.w600,
-                                                     color: AppColors.primaryDark,
+                                                     color: AppColors.accentDark(context),
                                                    ),
                                                  ),
                                                );
@@ -284,10 +284,10 @@ class TransactionDetailDialog {
                                            padding: const EdgeInsets.only(top: 2),
                                            child: Text(
                                              cleanNotes.startsWith('+') ? cleanNotes : 'Catatan: $cleanNotes',
-                                             style: const TextStyle(
+                                             style: TextStyle(
                                                fontSize: 11,
                                                fontStyle: FontStyle.italic,
-                                               color: AppColors.textSecondary,
+                                               color: AppColors.textSub(context),
                                              ),
                                            ),
                                          ),
@@ -304,10 +304,10 @@ class TransactionDetailDialog {
                                 ),
                                 Text(
                                   CurrencyFormatter.format(item.subtotal),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.textMain(context),
                                   ),
                                 ),
                               ],
@@ -322,9 +322,9 @@ class TransactionDetailDialog {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.lightBorder),
+                  border: Border.all(color: AppColors.border(context)),
                 ),
                 child: Column(
                   children: [
@@ -334,10 +334,10 @@ class TransactionDetailDialog {
                         const Text('Total Transaksi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         Text(
                           CurrencyFormatter.format(tx.total),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                           ),
                         ),
                       ],
@@ -346,10 +346,10 @@ class TransactionDetailDialog {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Metode Bayar', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text('Metode Bayar', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
                         Text(
                           tx.paymentMethod.toUpperCase(),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                         ),
                       ],
                     ),
@@ -358,7 +358,7 @@ class TransactionDetailDialog {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Nominal Dibayar', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text('Nominal Dibayar', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
                           Text(CurrencyFormatter.format(tx.paid), style: const TextStyle(fontSize: 12)),
                         ],
                       ),
@@ -368,7 +368,7 @@ class TransactionDetailDialog {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Kembalian', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text('Kembalian', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
                           Text(
                             CurrencyFormatter.format(tx.change),
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success),
@@ -381,7 +381,7 @@ class TransactionDetailDialog {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.warningSoft,
+                          color: AppColors.warningBg(context),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: AppColors.warning.withAlpha(60)),
                         ),
@@ -411,7 +411,7 @@ class TransactionDetailDialog {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: AppColors.lightBorder),
+                        side: BorderSide(color: AppColors.border(context)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.receipt_outlined, size: 18),
@@ -429,7 +429,7 @@ class TransactionDetailDialog {
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: tx.isPending ? AppColors.warning : AppColors.primary,
+                        backgroundColor: tx.isPending ? AppColors.warning : AppColors.accentFill(context),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -453,9 +453,9 @@ class TransactionDetailDialog {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    backgroundColor: AppColors.sandSoft,
-                    side: BorderSide(color: AppColors.primary.withAlpha(90)),
+                    foregroundColor: AppColors.accent(context),
+                    backgroundColor: AppColors.sandBg(context),
+                    side: BorderSide(color: AppColors.accent(context).withAlpha(90)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

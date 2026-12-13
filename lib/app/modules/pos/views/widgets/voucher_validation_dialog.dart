@@ -115,7 +115,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card(context),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Padding(
@@ -130,28 +130,28 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(context),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.confirmation_number_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                       size: 22,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Validasi Voucher',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: Icon(Icons.close_rounded, color: AppColors.textSub(context)),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -187,10 +187,10 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                         ),
                         decoration: InputDecoration(
                           prefixText: 'VCR - ',
-                          prefixStyle: const TextStyle(
+                          prefixStyle: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                             letterSpacing: 0.8,
                           ),
                           hintText: 'DXAAPB',
@@ -201,19 +201,19 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                             color: AppColors.textMuted,
                           ),
                           filled: true,
-                          fillColor: AppColors.lightBackground,
+                          fillColor: AppColors.surface(context),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 18),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppColors.lightBorder),
+                            borderSide: BorderSide(color: AppColors.border(context)),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppColors.lightBorder),
+                            borderSide: BorderSide(color: AppColors.border(context)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: BorderSide(color: AppColors.accent(context), width: 1.5),
                           ),
                         ),
                         onSubmitted: (_) => _validateVoucher(),
@@ -225,7 +225,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _validateVoucher,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.accentFill(context),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           minimumSize: const Size(76, 48),
@@ -253,7 +253,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.dangerSoft,
+                    color: AppColors.dangerBg(context),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.danger.withAlpha(80)),
                   ),
@@ -273,24 +273,24 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: AppColors.accentSoft(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primary.withAlpha(100)),
+                    border: Border.all(color: AppColors.accent(context).withAlpha(100)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.verified_rounded, size: 18, color: AppColors.primary),
+                          Icon(Icons.verified_rounded, size: 18, color: AppColors.accent(context)),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               v['title']?.toString() ?? 'Voucher Valid',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
+                                color: AppColors.accent(context),
                               ),
                             ),
                           ),
@@ -351,7 +351,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                             style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: AppColors.accentFill(context),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -367,9 +367,9 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.sandSoft,
+                    color: AppColors.sandBg(context),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.primary.withAlpha(80)),
+                    border: Border.all(color: AppColors.accent(context).withAlpha(80)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -377,10 +377,10 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                       Expanded(
                         child: Text(
                           'Terpasang: ${_cartController.appliedVoucherCode.value}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                         ),
                       ),
@@ -419,17 +419,17 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.textMain(context),
               ),
             ),
           ),

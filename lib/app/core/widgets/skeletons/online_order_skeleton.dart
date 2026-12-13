@@ -26,7 +26,7 @@ class OnlineOrderSkeleton extends StatelessWidget {
               itemBuilder: (context, index) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 14.0),
-                  child: _buildCardSkeleton(),
+                  child: _buildCardSkeleton(context),
                 );
               },
             ),
@@ -44,7 +44,7 @@ class OnlineOrderSkeleton extends StatelessWidget {
             ),
             itemCount: itemCount,
             itemBuilder: (context, index) {
-              return _buildCardSkeleton();
+              return _buildCardSkeleton(context);
             },
           ),
         );
@@ -52,14 +52,14 @@ class OnlineOrderSkeleton extends StatelessWidget {
     );
   }
 
-  Widget _buildCardSkeleton() {
+  Widget _buildCardSkeleton(BuildContext context) {
     return Container(
       height: 330,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: AppColors.border(context)),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,

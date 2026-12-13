@@ -78,10 +78,10 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
         opacity: isAvailable ? 1.0 : 0.6,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isAvailable ? AppColors.lightBorder : AppColors.lightBorder.withAlpha(120),
+              color: isAvailable ? AppColors.border(context) : AppColors.border(context).withAlpha(120),
               width: 1.2,
             ),
             boxShadow: [
@@ -131,7 +131,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                           Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              color: isAvailable ? AppColors.primarySoft : AppColors.lightBackground,
+                              color: isAvailable ? AppColors.accentSoft(context) : AppColors.surface(context),
                             ),
                             child: (widget.product.imageUrl != null && widget.product.imageUrl!.isNotEmpty)
                                 ? AppCachedImage(
@@ -216,16 +216,16 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [AppColors.primaryLight, AppColors.primaryDark],
+                                      gradient: LinearGradient(
+                                        colors: [AppColors.primaryLight, AppColors.accentDark(context)],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
                                       ),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: Colors.white, width: 1.5),
+                                      border: Border.all(color: AppColors.card(context), width: 1.5),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppColors.primaryDark.withAlpha(120),
+                                          color: AppColors.accentDark(context).withAlpha(120),
                                           blurRadius: 6,
                                           offset: const Offset(0, 2),
                                         ),
@@ -255,10 +255,10 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                     // Detail Menu & Harga
                     Container(
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: AppColors.card(context),
                         border: Border(
-                          top: BorderSide(color: AppColors.lightBorder, width: 0.8),
+                          top: BorderSide(color: AppColors.border(context), width: 0.8),
                         ),
                       ),
                       child: Column(
@@ -271,7 +271,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: isAvailable ? AppColors.textPrimary : AppColors.textMuted,
+                              color: isAvailable ? AppColors.textMain(context) : AppColors.textMuted,
                               height: 1.15,
                             ),
                           ),
@@ -286,7 +286,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
-                                    color: isAvailable ? AppColors.primaryDark : AppColors.textMuted,
+                                    color: isAvailable ? AppColors.accentDark(context) : AppColors.textMuted,
                                     letterSpacing: -0.2,
                                   ),
                                 ),
@@ -295,18 +295,18 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                                 width: 24,
                                 height: 24,
                                 decoration: BoxDecoration(
-                                  color: isAvailable ? AppColors.primarySoft : AppColors.lightBackground,
+                                  color: isAvailable ? AppColors.accentSoft(context) : AppColors.surface(context),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isAvailable
-                                        ? AppColors.primary.withAlpha(60)
-                                        : AppColors.lightBorder,
+                                        ? AppColors.accent(context).withAlpha(60)
+                                        : AppColors.border(context),
                                     width: 1,
                                   ),
                                 ),
                                 child: Icon(
                                   isAvailable ? Icons.add_rounded : Icons.block_rounded,
-                                  color: isAvailable ? AppColors.primary : AppColors.textMuted,
+                                  color: isAvailable ? AppColors.accent(context) : AppColors.textMuted,
                                   size: 16,
                                 ),
                               ),
@@ -332,7 +332,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: widget.product.isActive ? AppColors.primarySoft : AppColors.lightBackground,
+        color: widget.product.isActive ? AppColors.accentSoft(context) : AppColors.surface(context),
       ),
       child: Center(
         child: Text(
@@ -341,7 +341,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
             fontSize: initials.length > 1 ? 28 : 34,
             fontWeight: FontWeight.w900,
             color: widget.product.isActive
-                ? AppColors.primary.withAlpha(190)
+                ? AppColors.accent(context).withAlpha(190)
                 : AppColors.textMuted.withAlpha(150),
             letterSpacing: 1.0,
           ),

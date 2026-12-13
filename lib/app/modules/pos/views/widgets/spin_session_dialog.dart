@@ -237,7 +237,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card(context),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Padding(
@@ -252,12 +252,12 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(context),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.casino_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                       size: 22,
                     ),
                   ),
@@ -266,26 +266,26 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Sesi Spin Wheel',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                         ),
                         Text(
                           '${widget.customer.displayName} • $_pointsBalance Poin',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSub(context),
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: Icon(Icons.close_rounded, color: AppColors.textSub(context)),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -302,7 +302,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.dangerSoft,
+                      color: AppColors.dangerBg(context),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.danger.withAlpha(80)),
                     ),
@@ -323,52 +323,52 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.sandSoft,
+                      color: AppColors.sandBg(context),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.primary.withAlpha(60), width: 1.5),
+                      border: Border.all(color: AppColors.accent(context).withAlpha(60), width: 1.5),
                     ),
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           'KODE SESI SPIN (5 MENIT)',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.0,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                         ),
                         const SizedBox(height: 8),
                         SelectableText(
                           code,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 6,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.timer_outlined, size: 15, color: AppColors.primaryDark),
+                            Icon(Icons.timer_outlined, size: 15, color: AppColors.accentDark(context)),
                             const SizedBox(width: 4),
                             Text(
                               _formatCountdown(_remainingSeconds),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                             if (isUnlocked) ...[
                               const SizedBox(width: 8),
                               Text(
                                 '• ${spinsCount}x spin',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                 ),
                               ),
                             ],
@@ -390,8 +390,8 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                           icon: const Icon(Icons.copy_rounded, size: 16),
                           label: const Text('Salin Kode'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
+                            foregroundColor: AppColors.accent(context),
+                            side: BorderSide(color: AppColors.accent(context)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
@@ -418,9 +418,9 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: AppColors.lightBackground,
+                      color: AppColors.surface(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.lightBorder),
+                      border: Border.all(color: AppColors.border(context)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,16 +428,16 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Biaya per Spin',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
                             ),
                             Text(
                               '$_spinCostPoints Poin',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textMain(context),
                               ),
                             ),
                           ],
@@ -468,7 +468,7 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                         : const Icon(Icons.vpn_key_rounded, size: 18),
                     label: Text(_isSubmitting ? 'Membuat Kode...' : 'Buat Kode Spin (5 Menit)'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.accentFill(context),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

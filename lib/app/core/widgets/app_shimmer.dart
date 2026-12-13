@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../theme/app_colors.dart';
 
 /// Wrapper Shimmer efek skeleton modern dengan warna Slate
 class AppShimmer extends StatelessWidget {
@@ -18,9 +19,10 @@ class AppShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Shimmer.fromColors(
-      baseColor: baseColor ?? const Color(0xFFE2E8F0),
-      highlightColor: highlightColor ?? const Color(0xFFF8FAFC),
+      baseColor: baseColor ?? (isDark ? const Color(0xFF1B2220) : const Color(0xFFE2E8F0)),
+      highlightColor: highlightColor ?? (isDark ? const Color(0xFF28322F) : const Color(0xFFF8FAFC)),
       period: period,
       child: child,
     );
@@ -92,12 +94,13 @@ class ShimmerImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return AppShimmer(
       child: Container(
         width: width ?? double.infinity,
         height: height ?? double.infinity,
         decoration: BoxDecoration(
-          color: const Color(0xFFE2E8F0),
+          color: isDark ? const Color(0xFF1B2220) : const Color(0xFFE2E8F0),
           shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
           borderRadius: isCircle ? null : BorderRadius.circular(borderRadius),
         ),
@@ -108,7 +111,7 @@ class ShimmerImagePlaceholder extends StatelessWidget {
                 size: (width != null && height != null)
                     ? (width! < height! ? width! * 0.38 : height! * 0.38).clamp(16.0, 36.0)
                     : 24,
-                color: const Color(0xFFCBD5E1),
+                color: isDark ? const Color(0xFF3A4743) : const Color(0xFFCBD5E1),
               )
             : null,
       ),

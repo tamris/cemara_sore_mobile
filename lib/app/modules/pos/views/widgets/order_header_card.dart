@@ -45,18 +45,18 @@ class OrderHeaderCard extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16, isMobile ? 8 : 10, 16, 6),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: hasMember
                   ? AppColors.primaryLight.withAlpha(160)
-                  : AppColors.lightBorder,
+                  : AppColors.border(context),
               width: hasMember ? 1.2 : 1,
             ),
             boxShadow: [
               BoxShadow(
                 color: hasMember
-                    ? AppColors.primary.withAlpha(10)
+                    ? AppColors.accent(context).withAlpha(10)
                     : Colors.black.withAlpha(4),
                 blurRadius: 6,
                 offset: const Offset(0, 1.5),
@@ -74,13 +74,13 @@ class OrderHeaderCard extends StatelessWidget {
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(context),
                       borderRadius: BorderRadius.circular(7),
                     ),
                     child: Icon(
                       typeIcon,
                       size: 15,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -89,10 +89,10 @@ class OrderHeaderCard extends StatelessWidget {
                       tableLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                   ),
@@ -105,11 +105,11 @@ class OrderHeaderCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.lightBackground,
+                        color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -117,14 +117,14 @@ class OrderHeaderCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                             ),
                           ),
                           SizedBox(width: 2),
                           Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 9,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                         ],
                       ),
@@ -141,7 +141,7 @@ class OrderHeaderCard extends StatelessWidget {
                   thickness: 0.8,
                   color: hasMember
                       ? AppColors.primaryLight.withAlpha(110)
-                      : AppColors.lightBorder.withAlpha(160),
+                      : AppColors.border(context).withAlpha(160),
                 ),
               ),
 
@@ -154,7 +154,7 @@ class OrderHeaderCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.accentFill(context),
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Center(
@@ -184,10 +184,10 @@ class OrderHeaderCard extends StatelessWidget {
                                 customer.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.textMain(context),
                                 ),
                               ),
                             ),
@@ -213,10 +213,10 @@ class OrderHeaderCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(
                               '• ${customer.pointsBalance} Poin',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSub(context),
                               ),
                             ),
                             if (hasRedeemed) ...[
@@ -227,15 +227,15 @@ class OrderHeaderCard extends StatelessWidget {
                                   vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primarySoft,
+                                  color: AppColors.accentSoft(context),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   '-${CurrencyFormatter.format(cartController.pointsDiscountAmount)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryDark,
+                                    color: AppColors.accentDark(context),
                                   ),
                                 ),
                               ),
@@ -255,14 +255,14 @@ class OrderHeaderCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: AppColors.lightBackground,
+                          color: AppColors.surface(context),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.lightBorder),
+                          border: Border.all(color: AppColors.border(context)),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close_rounded,
                           size: 14,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -272,13 +272,13 @@ class OrderHeaderCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(7),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_rounded,
                         size: 15,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -287,10 +287,10 @@ class OrderHeaderCard extends StatelessWidget {
                         'Pelanggan: $guestName',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textMain(context),
                         ),
                       ),
                     ),
@@ -303,19 +303,19 @@ class OrderHeaderCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: AppColors.primaryLight.withAlpha(120),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.card_membership_rounded,
                               size: 12,
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                             ),
                             SizedBox(width: 4),
                             Text(
@@ -323,7 +323,7 @@ class OrderHeaderCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -336,23 +336,23 @@ class OrderHeaderCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(7),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_outline_rounded,
                         size: 15,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Pelanggan Umum',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -365,19 +365,19 @@ class OrderHeaderCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: AppColors.primaryLight.withAlpha(120),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.add_rounded,
                               size: 13,
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                             ),
                             SizedBox(width: 2),
                             Text(
@@ -385,7 +385,7 @@ class OrderHeaderCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -410,9 +410,9 @@ class OrderHeaderCard extends StatelessWidget {
                       style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.primary.withAlpha(110)),
+                      foregroundColor: AppColors.accent(context),
+                      backgroundColor: AppColors.card(context),
+                      side: BorderSide(color: AppColors.accent(context).withAlpha(110)),
                       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
                       minimumSize: const Size(0, 32),
                       shape: RoundedRectangleBorder(

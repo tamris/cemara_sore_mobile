@@ -9,6 +9,8 @@ class CategorySelector extends GetView<PosController> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe CategorySelector directly to Theme changes for instant Light/Dark transitions.
+    Theme.of(context);
     return Obx(() {
       final selectedId = controller.selectedCategoryId.value;
       final totalAllProducts = controller.products.length;
@@ -24,6 +26,7 @@ class CategorySelector extends GetView<PosController> {
             children: [
             // "Semua Menu" Pill
             _buildCategoryChip(
+              context: context,
               id: 0,
               label: 'Semua Menu',
               count: totalAllProducts,
@@ -42,6 +45,7 @@ class CategorySelector extends GetView<PosController> {
               return Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: _buildCategoryChip(
+                  context: context,
                   id: cat.id,
                   label: cat.name,
                   count: categoryItemCount,
@@ -58,6 +62,7 @@ class CategorySelector extends GetView<PosController> {
   }
 
   Widget _buildCategoryChip({
+    required BuildContext context,
     required int id,
     required String label,
     required int count,
@@ -75,16 +80,16 @@ class CategorySelector extends GetView<PosController> {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isSelected ? null : Colors.white,
+        color: isSelected ? null : AppColors.card(context),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: isSelected ? AppColors.primaryDark.withAlpha(120) : AppColors.lightBorder,
+          color: isSelected ? AppColors.accentDark(context).withAlpha(120) : AppColors.border(context),
           width: 1.2,
         ),
         boxShadow: [
           if (isSelected)
             BoxShadow(
-              color: AppColors.primary.withAlpha(75),
+              color: AppColors.accent(context).withAlpha(75),
               blurRadius: 10,
               offset: const Offset(0, 3),
             )
@@ -112,7 +117,7 @@ class CategorySelector extends GetView<PosController> {
                 Icon(
                   icon,
                   size: 16,
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected ? Colors.white : AppColors.textSub(context),
                 ),
                 const SizedBox(width: 7),
                 Text(
@@ -120,7 +125,7 @@ class CategorySelector extends GetView<PosController> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? Colors.white : AppColors.textPrimary,
+                    color: isSelected ? Colors.white : AppColors.textMain(context),
                   ),
                 ),
                 if (count > 0) ...[
@@ -130,18 +135,18 @@ class CategorySelector extends GetView<PosController> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? Colors.white.withAlpha(60)
-                          : AppColors.lightBackground,
+                          : AppColors.surface(context),
                       borderRadius: BorderRadius.circular(10),
                       border: isSelected
                           ? null
-                          : Border.all(color: AppColors.lightBorder, width: 0.8),
+                          : Border.all(color: AppColors.border(context), width: 0.8),
                     ),
                     child: Text(
                       '$count',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        color: isSelected ? Colors.white : AppColors.textSub(context),
                       ),
                     ),
                   ),

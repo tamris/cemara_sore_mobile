@@ -29,7 +29,7 @@ class PosView extends GetView<PosController> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      backgroundColor: AppColors.lightBackground,
+      
       appBar: AppBar(
         titleSpacing: 16,
         title: Obx(() {
@@ -42,11 +42,12 @@ class PosView extends GetView<PosController> {
                 height: 28,
                 child: Image.asset(
                   'assets/icons/app_icon.png',
+                  color: AppColors.isDark(context) ? AppColors.sand : null,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => Icon(
                     Icons.point_of_sale_rounded,
                     size: 20,
-                    color: AppColors.primary,
+                    color: AppColors.accent(context),
                   ),
                 ),
               ),
@@ -56,10 +57,10 @@ class PosView extends GetView<PosController> {
                   cafeName.isNotEmpty ? cafeName : 'Cemara Sore POS',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textMain(context),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -81,13 +82,13 @@ class PosView extends GetView<PosController> {
             final String tooltipMessage;
 
             if (!isOpen) {
-              bgColor = AppColors.warningSoft;
+              bgColor = AppColors.warningBg(context);
               borderColor = AppColors.warning;
               iconColor = AppColors.warning;
               iconData = Icons.lock_clock_rounded;
               tooltipMessage = 'Shift Tutup (Ketuk untuk Buka)';
             } else if (isOffline) {
-              bgColor = AppColors.warningSoft;
+              bgColor = AppColors.warningBg(context);
               borderColor = AppColors.warning;
               iconColor = AppColors.warningDark;
               iconData = Icons.cloud_off_rounded;
@@ -95,15 +96,15 @@ class PosView extends GetView<PosController> {
                   ? 'Shift Offline ($offlineCount trx belum sinkron)'
                   : 'Shift Aktif (Mode Offline)';
             } else if (offlineCount > 0) {
-              bgColor = AppColors.infoSoft;
+              bgColor = AppColors.infoBg(context);
               borderColor = AppColors.info;
               iconColor = AppColors.info;
               iconData = Icons.sync_rounded;
               tooltipMessage = 'Shift Aktif ($offlineCount trx antrean sinkronisasi)';
             } else {
-              bgColor = AppColors.primarySoft;
-              borderColor = AppColors.primary;
-              iconColor = AppColors.primary;
+              bgColor = AppColors.accentSoft(context);
+              borderColor = AppColors.accent(context);
+              iconColor = AppColors.accent(context);
               iconData = Icons.lock_open_rounded;
               tooltipMessage = 'Shift Aktif (Ketuk untuk Ringkasan)';
             }
@@ -165,9 +166,9 @@ class PosView extends GetView<PosController> {
           Obx(() {
             final isActive = onlineOrderPollingService.isOnlineOrderActive.value;
             final count = onlineOrderPollingService.activeOrdersCount.value;
-            final bgColor = isActive ? AppColors.primarySoft : AppColors.dangerSoft;
-            final borderColor = isActive ? AppColors.primary : AppColors.danger;
-            final iconColor = isActive ? AppColors.primary : AppColors.danger;
+            final bgColor = isActive ? AppColors.accentSoft(context) : AppColors.dangerBg(context);
+            final borderColor = isActive ? AppColors.accent(context) : AppColors.danger;
+            final iconColor = isActive ? AppColors.accent(context) : AppColors.danger;
 
             return Tooltip(
               message: isActive
@@ -181,7 +182,7 @@ class PosView extends GetView<PosController> {
                     '$count',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
                   ),
-                  backgroundColor: AppColors.primaryDark,
+                  backgroundColor: AppColors.accentDark(context),
                   offset: const Offset(-2, 2),
                   child: Material(
                     color: bgColor,
@@ -221,7 +222,8 @@ class PosView extends GetView<PosController> {
                   '$count',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
                 ),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(context),
+                textColor: Colors.white,
                 child: const Icon(Icons.receipt_long_rounded),
               ),
               onPressed: () async {
@@ -251,32 +253,32 @@ class PosView extends GetView<PosController> {
             },
             itemBuilder: (context) {
               return [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'transactions',
                   child: Row(
                     children: [
-                      Icon(Icons.history_rounded, color: AppColors.primary, size: 20),
+                      Icon(Icons.history_rounded, color: AppColors.accent(context), size: 20),
                       SizedBox(width: 12),
                       Text('Riwayat Transaksi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'availability',
                   child: Row(
                     children: [
-                      Icon(Icons.inventory_2_outlined, color: AppColors.textPrimary, size: 20),
+                      Icon(Icons.inventory_2_outlined, color: AppColors.textMain(context), size: 20),
                       SizedBox(width: 12),
                       Text('Ketersediaan Menu', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'settings',
                   child: Row(
                     children: [
-                      Icon(Icons.settings_outlined, color: AppColors.textSecondary, size: 20),
+                      Icon(Icons.settings_outlined, color: AppColors.textSub(context), size: 20),
                       SizedBox(width: 12),
                       Text('Pengaturan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     ],
@@ -340,16 +342,16 @@ class PosView extends GetView<PosController> {
       children: [
         const SizedBox(height: 8),
 
-        // Search Bar (Gaya asli dengan border nyala/fokus AppColors.primary)
+        // Search Bar (Gaya asli dengan border nyala/fokus AppColors.accent(context))
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: TextField(
             controller: controller.searchController,
             decoration: InputDecoration(
               hintText: 'Cari menu berdasarkan nama atau barcode...',
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: AppColors.textSecondary,
+                color: AppColors.textSub(context),
               ),
               suffixIcon: Obx(() {
                 if (!controller.hasSearchQuery.value) {
@@ -361,7 +363,7 @@ class PosView extends GetView<PosController> {
                 );
               }),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.surface(context),
               contentPadding: const EdgeInsets.symmetric(
                 vertical: 0,
                 horizontal: 16,
@@ -400,8 +402,8 @@ class PosView extends GetView<PosController> {
                       controller.searchQuery.value.isNotEmpty
                           ? 'Tidak ditemukan menu "${controller.searchQuery.value}"'
                           : 'Belum ada menu pada kategori ini.',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: AppColors.textSub(context),
                         fontSize: 13,
                       ),
                     ),
@@ -422,7 +424,7 @@ class PosView extends GetView<PosController> {
                             : 5;
 
                 return RefreshIndicator(
-                  color: AppColors.primary,
+                  color: AppColors.accent(context),
                   onRefresh: () => controller.fetchBootstrap(),
                   child: GridView.builder(
                     physics: const AlwaysScrollableScrollPhysics(
@@ -480,7 +482,7 @@ class PosView extends GetView<PosController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: AppColors.accentFill(context),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -529,7 +531,7 @@ class PosView extends GetView<PosController> {
             // Tombol Buka Keranjang
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(context),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

@@ -27,10 +27,74 @@ class AppColors {
   static const Color info = Color(0xFF0EA5E9);
   static const Color infoSoft = Color(0xFFE0F2FE);
 
-  // Neutral & Slate (Dark / Modern Flat UI)
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkCard = Color(0xFF1E293B);
-  static const Color darkBorder = Color(0xFF334155);
+  // Neutral & Pine Charcoal (100% Matching Cemara Sore Web Dark Mode)
+  static const Color darkBackground = Color(0xFF0D1110);
+  static const Color darkCard = Color(0xFF141A18);
+  static const Color darkSurface = Color(0xFF1B2220);
+  static const Color darkBorder = Color(0xFF28322F);
+  static const Color darkTextPrimary = Color(0xFFF5F5F4);
+  static const Color darkTextSecondary = Color(0xFFA8A29E);
+  static const Color darkPrimaryFill = Color(0xFF194320);
+  static const Color darkPrimarySoft = Color(0xFF19271E);
+  static const Color darkSandSoft = Color(0xFF26231C);
+  static const Color darkWarningSoft = Color(0xFF2B2212);
+  static const Color darkDangerSoft = Color(0xFF2C1718);
+  static const Color darkInfoSoft = Color(0xFF13242F);
+
+  // Theme-Aware Dynamic Helpers (Single Source of Truth)
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bg(BuildContext context) =>
+      isDark(context) ? darkBackground : lightBackground;
+
+  static Color card(BuildContext context) =>
+      isDark(context) ? darkCard : lightCard;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? darkSurface : lightBackground;
+
+  static Color border(BuildContext context) =>
+      isDark(context) ? darkBorder : lightBorder;
+
+  static Color textMain(BuildContext context) =>
+      isDark(context) ? darkTextPrimary : textPrimary;
+
+  static Color textSub(BuildContext context) =>
+      isDark(context) ? darkTextSecondary : textSecondary;
+
+  static Color accent(BuildContext context) =>
+      isDark(context) ? sand : primary;
+
+  static Color accentDark(BuildContext context) =>
+      isDark(context) ? sand : primaryDark;
+
+  static Color accentFill(BuildContext context) =>
+      isDark(context) ? darkPrimaryFill : primary;
+
+  static Color accentSoft(BuildContext context) =>
+      isDark(context) ? darkPrimarySoft : primarySoft;
+
+  static Color sandBg(BuildContext context) =>
+      isDark(context) ? darkSandSoft : sandSoft;
+
+  static Color warningBg(BuildContext context) =>
+      isDark(context) ? darkWarningSoft : warningSoft;
+
+  static Color dangerBg(BuildContext context) =>
+      isDark(context) ? darkDangerSoft : dangerSoft;
+
+  static Color infoBg(BuildContext context) =>
+      isDark(context) ? darkInfoSoft : infoSoft;
+
+  static Color secondaryBg(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1E2235) : secondarySoft;
+
+  static Color successBg(BuildContext context) =>
+      isDark(context) ? const Color(0xFF142B20) : successSoft;
+
+  static Color keypad(BuildContext context) =>
+      isDark(context) ? darkSurface : keypadButton;
 
   // Light Palette
   static const Color lightBackground = Color(0xFFF8FAFC);

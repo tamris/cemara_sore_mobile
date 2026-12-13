@@ -37,7 +37,7 @@ class PaymentSuccessDialog {
           child: Container(
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card(Get.context!),
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
@@ -55,32 +55,32 @@ class PaymentSuccessDialog {
                   width: 70,
                   height: 70,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: AppColors.accentSoft(Get.context!),
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.primaryLight, width: 2.5),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withAlpha(25),
+                        color: AppColors.accent(Get.context!).withAlpha(25),
                         blurRadius: 18,
                         spreadRadius: 2,
                       ),
                     ],
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.accent(Get.context!),
                     size: 42,
                   ),
                 ),
                 const SizedBox(height: 14),
 
                 // 2. Title
-                const Text(
+                Text(
                   'Pembayaran Berhasil',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textMain(Get.context!),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -90,10 +90,14 @@ class PaymentSuccessDialog {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isOffline ? Colors.amber.shade50 : AppColors.lightBackground,
+                    color: isOffline ? AppColors.warningBg(Get.context!) : AppColors.surface(Get.context!),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isOffline ? Colors.amber.shade300 : AppColors.lightBorder,
+                      color: isOffline
+                          ? (AppColors.isDark(Get.context!)
+                              ? AppColors.warning.withAlpha(110)
+                              : Colors.amber.shade300)
+                          : AppColors.border(Get.context!),
                     ),
                   ),
                   child: Row(
@@ -102,7 +106,11 @@ class PaymentSuccessDialog {
                       Icon(
                         isOffline ? Icons.cloud_off_rounded : Icons.receipt_long_rounded,
                         size: 13,
-                        color: isOffline ? Colors.amber.shade800 : AppColors.textSecondary,
+                        color: isOffline
+                            ? (AppColors.isDark(Get.context!)
+                                ? Colors.amber.shade300
+                                : Colors.amber.shade800)
+                            : AppColors.textSub(Get.context!),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -110,7 +118,11 @@ class PaymentSuccessDialog {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: isOffline ? Colors.amber.shade900 : AppColors.textSecondary,
+                          color: isOffline
+                              ? (AppColors.isDark(Get.context!)
+                                  ? Colors.amber.shade200
+                                  : Colors.amber.shade900)
+                              : AppColors.textSub(Get.context!),
                         ),
                       ),
                     ],
@@ -124,10 +136,10 @@ class PaymentSuccessDialog {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(Get.context!),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: change > 0 ? AppColors.primary : AppColors.primaryLight,
+                        color: change > 0 ? AppColors.accent(Get.context!) : AppColors.primaryLight,
                         width: change > 0 ? 1.5 : 1.0,
                       ),
                     ),
@@ -140,15 +152,15 @@ class PaymentSuccessDialog {
                             Icon(
                               change > 0 ? Icons.payments_rounded : Icons.check_circle_rounded,
                               size: 15,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accentDark(Get.context!),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               change > 0 ? 'KEMBALIAN KASIR' : 'STATUS PEMBAYARAN',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(Get.context!),
                                 letterSpacing: 1.2,
                               ),
                             ),
@@ -160,7 +172,7 @@ class PaymentSuccessDialog {
                           style: TextStyle(
                             fontSize: change > 0 ? 26 : 16,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(Get.context!),
                           ),
                         ),
                       ],
@@ -173,9 +185,9 @@ class PaymentSuccessDialog {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(Get.context!),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(Get.context!)),
                   ),
                   child: Column(
                     children: [
@@ -184,7 +196,7 @@ class PaymentSuccessDialog {
                       _buildRow('Uang Diterima', CurrencyFormatter.format(paid)),
                       if (!paymentMethod.toUpperCase().contains('CASH') && !paymentMethod.toUpperCase().contains('TUNAI')) ...[
                         const Divider(height: 14),
-                        _buildRow('Status', 'LUNAS', isBold: true, valueColor: AppColors.primaryDark),
+                        _buildRow('Status', 'LUNAS', isBold: true, valueColor: AppColors.accentDark(Get.context!)),
                       ],
                     ],
                   ),
@@ -197,7 +209,7 @@ class PaymentSuccessDialog {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(Get.context!),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.primaryLight.withAlpha(120)),
                     ),
@@ -206,7 +218,7 @@ class PaymentSuccessDialog {
                         Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: Colors.amber.shade100,
+                            color: AppColors.warningBg(Get.context!),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -226,10 +238,10 @@ class PaymentSuccessDialog {
                                         ? customerData['name'].toString()
                                         : 'Member (${customerData['phone'] ?? ''})')
                                     : 'Loyalitas Member',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.textMain(Get.context!),
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -245,10 +257,10 @@ class PaymentSuccessDialog {
                                   if (customerData != null) parts.add('Saldo: $balance Poin');
                                   return parts.isNotEmpty ? parts.join(' • ') : 'Poin berhasil dicatat';
                                 }(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryDark,
+                                  color: AppColors.accentDark(Get.context!),
                                 ),
                               ),
                             ],
@@ -263,7 +275,7 @@ class PaymentSuccessDialog {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.infoSoft,
+                      color: AppColors.infoBg(Get.context!),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.info.withAlpha(80)),
                     ),
@@ -315,13 +327,13 @@ class PaymentSuccessDialog {
                             ReceiptViewDialog.show(fallbackReceipt);
                           }
                         },
-                        icon: const Icon(Icons.print_rounded, size: 16, color: AppColors.primaryDark),
-                        label: const Text(
+                        icon: Icon(Icons.print_rounded, size: 16, color: AppColors.accentDark(Get.context!)),
+                        label: Text(
                           'Struk Kasir',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.accentDark(Get.context!)),
                         ),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.primarySoft,
+                          backgroundColor: AppColors.accentSoft(Get.context!),
                           side: const BorderSide(color: AppColors.primaryLight),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -377,13 +389,13 @@ class PaymentSuccessDialog {
                             ReceiptViewDialog.showKitchen(fallbackKitchen);
                           }
                         },
-                        icon: const Icon(Icons.soup_kitchen_rounded, size: 16, color: AppColors.primaryDark),
-                        label: const Text(
+                        icon: Icon(Icons.soup_kitchen_rounded, size: 16, color: AppColors.accentDark(Get.context!)),
+                        label: Text(
                           'Struk Dapur',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.accentDark(Get.context!)),
                         ),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.primarySoft,
+                          backgroundColor: AppColors.accentSoft(Get.context!),
                           side: const BorderSide(color: AppColors.primaryLight),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -410,7 +422,7 @@ class PaymentSuccessDialog {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.accentFill(Get.context!),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -447,7 +459,7 @@ class PaymentSuccessDialog {
             label,
             style: TextStyle(
               fontSize: 12.5,
-              color: isBold ? AppColors.textPrimary : AppColors.textSecondary,
+              color: isBold ? AppColors.textMain(Get.context!) : AppColors.textSub(Get.context!),
               fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
             ),
           ),
@@ -455,7 +467,7 @@ class PaymentSuccessDialog {
             value,
             style: TextStyle(
               fontSize: 12.5,
-              color: valueColor ?? (isBold ? AppColors.textPrimary : AppColors.textPrimary),
+              color: valueColor ?? (isBold ? AppColors.textMain(Get.context!) : AppColors.textMain(Get.context!)),
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             ),
           ),

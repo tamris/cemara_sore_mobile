@@ -27,8 +27,8 @@ class CartBottomSheet extends StatelessWidget {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.card(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -43,7 +43,7 @@ class CartBottomSheet extends StatelessWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.lightBorder,
+                      color: AppColors.border(context),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -54,9 +54,9 @@ class CartBottomSheet extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.shopping_bag_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.accent(context),
                         ),
                         const SizedBox(width: 8),
                         Obx(
@@ -99,7 +99,7 @@ class CartBottomSheet extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.warningSoft,
+                color: AppColors.warningBg(context),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.warning.withAlpha(150)),
               ),
@@ -137,16 +137,16 @@ class CartBottomSheet extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.card(context),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Tutup',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -163,7 +163,7 @@ class CartBottomSheet extends StatelessWidget {
           Expanded(
             child: Obx(() {
               if (cartController.items.isEmpty) {
-                return const Center(
+                return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -175,7 +175,7 @@ class CartBottomSheet extends StatelessWidget {
                       SizedBox(height: 8),
                       Text(
                         'Keranjang masih kosong',
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSub(context)),
                       ),
                     ],
                   ),
@@ -194,9 +194,9 @@ class CartBottomSheet extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.lightBackground,
+                      color: AppColors.surface(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.lightBorder),
+                      border: Border.all(color: AppColors.border(context)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,9 +229,9 @@ class CartBottomSheet extends StatelessWidget {
                                       const SizedBox(height: 2),
                                       Text(
                                         item.customizationSummary,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.primary,
+                                          color: AppColors.accent(context),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -244,9 +244,9 @@ class CartBottomSheet extends StatelessWidget {
                               visualDensity: VisualDensity.compact,
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.edit_note_rounded,
-                                color: AppColors.primary,
+                                color: AppColors.accent(context),
                                 size: 22,
                               ),
                               tooltip: 'Edit Varian & Catatan',
@@ -288,9 +288,9 @@ class CartBottomSheet extends StatelessWidget {
                           children: [
                             Text(
                               CurrencyFormatter.format(item.price),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSub(context),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -300,9 +300,9 @@ class CartBottomSheet extends StatelessWidget {
                                   visualDensity: VisualDensity.compact,
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.remove_circle_outline,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.textSub(context),
                                     size: 22,
                                   ),
                                   onPressed: () {
@@ -335,9 +335,9 @@ class CartBottomSheet extends StatelessWidget {
                                   visualDensity: VisualDensity.compact,
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.add_circle,
-                                    color: AppColors.primary,
+                                    color: AppColors.accent(context),
                                     size: 22,
                                   ),
                                   onPressed: () {
@@ -349,10 +349,10 @@ class CartBottomSheet extends StatelessWidget {
                             ),
                             Text(
                               CurrencyFormatter.format(item.subtotal),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -369,7 +369,7 @@ class CartBottomSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card(context),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withAlpha(13),
@@ -406,7 +406,7 @@ class CartBottomSheet extends StatelessWidget {
                     _buildSummaryRow(
                       'Voucher (${cartController.appliedVoucherCode.value})',
                       '-${CurrencyFormatter.format(cartController.voucherDiscountAmount)}',
-                      color: AppColors.primaryDark,
+                      color: AppColors.accentDark(context),
                     ),
                   if (cartController.taxAmount > 0 && cartController.taxMode.value != 'include')
                     _buildSummaryRow(
@@ -420,7 +420,7 @@ class CartBottomSheet extends StatelessWidget {
                     CurrencyFormatter.format(cartController.grandTotal),
                     isBold: true,
                     fontSize: 17,
-                    color: AppColors.primary,
+                    color: AppColors.accent(context),
                   ),
                   const SizedBox(height: 12),
 
@@ -507,30 +507,32 @@ class CartBottomSheet extends StatelessWidget {
     double fontSize = 13,
     Color? color,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: isBold ? AppColors.textPrimary : AppColors.textSecondary,
+    return Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                color: isBold ? AppColors.textMain(context) : AppColors.textSub(context),
+              ),
             ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-              color:
-                  color ??
-                  (isBold ? AppColors.textPrimary : AppColors.textSecondary),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+                color:
+                    color ??
+                    (isBold ? AppColors.textMain(context) : AppColors.textSub(context)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -547,10 +549,10 @@ class CartBottomSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasDisc ? AppColors.primarySoft : AppColors.lightBackground,
+            color: hasDisc ? AppColors.accentSoft(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasDisc ? AppColors.primary : AppColors.lightBorder,
+              color: hasDisc ? AppColors.accent(context) : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -559,7 +561,7 @@ class CartBottomSheet extends StatelessWidget {
               Icon(
                 Icons.discount_outlined,
                 size: 15,
-                color: hasDisc ? AppColors.primary : AppColors.textSecondary,
+                color: hasDisc ? AppColors.accent(context) : AppColors.textSub(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -568,8 +570,8 @@ class CartBottomSheet extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: hasDisc
-                      ? AppColors.primaryDark
-                      : AppColors.textPrimary,
+                      ? AppColors.accentDark(context)
+                      : AppColors.textMain(context),
                 ),
               ),
             ],
@@ -592,10 +594,10 @@ class CartBottomSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasTax ? AppColors.infoSoft : AppColors.lightBackground,
+            color: hasTax ? AppColors.infoBg(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasTax ? AppColors.info : AppColors.lightBorder,
+              color: hasTax ? AppColors.info : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -604,7 +606,7 @@ class CartBottomSheet extends StatelessWidget {
               Icon(
                 Icons.receipt_long_outlined,
                 size: 15,
-                color: hasTax ? AppColors.info : AppColors.textSecondary,
+                color: hasTax ? AppColors.info : AppColors.textSub(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -612,7 +614,7 @@ class CartBottomSheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: hasTax ? AppColors.info : AppColors.textPrimary,
+                  color: hasTax ? AppColors.info : AppColors.textMain(context),
                 ),
               ),
             ],
@@ -637,10 +639,10 @@ class CartBottomSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasVoucher ? AppColors.primarySoft : AppColors.lightBackground,
+            color: hasVoucher ? AppColors.accentSoft(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasVoucher ? AppColors.primary : AppColors.lightBorder,
+              color: hasVoucher ? AppColors.accent(context) : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -649,7 +651,7 @@ class CartBottomSheet extends StatelessWidget {
               Icon(
                 Icons.confirmation_number_rounded,
                 size: 15,
-                color: hasVoucher ? AppColors.primary : AppColors.textSecondary,
+                color: hasVoucher ? AppColors.accent(context) : AppColors.textSub(context),
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -660,7 +662,7 @@ class CartBottomSheet extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: hasVoucher ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: hasVoucher ? AppColors.accentDark(context) : AppColors.textMain(context),
                   ),
                 ),
               ),
@@ -690,7 +692,7 @@ class CartBottomSheet extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primarySoft : Colors.transparent,
+                color: isSelected ? AppColors.accentSoft(context) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -704,14 +706,14 @@ class CartBottomSheet extends StatelessWidget {
                           ? FontWeight.bold
                           : FontWeight.normal,
                       color: isSelected
-                          ? AppColors.primaryDark
-                          : AppColors.textPrimary,
+                          ? AppColors.accentDark(context)
+                          : AppColors.textMain(context),
                     ),
                   ),
                   if (isSelected)
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                       size: 18,
                     ),
                 ],
@@ -742,7 +744,7 @@ class CartBottomSheet extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.infoSoft : Colors.transparent,
+                color: isSelected ? AppColors.infoBg(context) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -757,7 +759,7 @@ class CartBottomSheet extends StatelessWidget {
                           : FontWeight.normal,
                       color: isSelected
                           ? AppColors.info
-                          : AppColors.textPrimary,
+                          : AppColors.textMain(context),
                     ),
                   ),
                   if (isSelected)

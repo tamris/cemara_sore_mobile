@@ -12,7 +12,7 @@ class AppSnackbar {
       icon: Icons.check_circle_rounded,
       iconColor: AppColors.success,
       accentColor: AppColors.success,
-      bgColor: Colors.white,
+      bgColor: Get.context != null ? AppColors.card(Get.context!) : Colors.white,
     );
   }
 
@@ -29,7 +29,7 @@ class AppSnackbar {
       icon: Icons.error_rounded,
       iconColor: AppColors.danger,
       accentColor: AppColors.danger,
-      bgColor: Colors.white,
+      bgColor: Get.context != null ? AppColors.card(Get.context!) : Colors.white,
       actionLabel: actionLabel,
       onAction: onAction,
       duration: const Duration(seconds: 5),
@@ -49,7 +49,7 @@ class AppSnackbar {
       icon: Icons.warning_amber_rounded,
       iconColor: AppColors.warning,
       accentColor: AppColors.warning,
-      bgColor: Colors.white,
+      bgColor: Get.context != null ? AppColors.card(Get.context!) : Colors.white,
       actionLabel: actionLabel,
       onAction: onAction,
       duration: const Duration(seconds: 4),
@@ -76,7 +76,7 @@ class AppSnackbar {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
           child: Material(
-            color: Colors.white,
+            color: Get.context != null ? AppColors.card(Get.context!) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             elevation: 8,
             shadowColor: Colors.black.withAlpha(40),
@@ -91,7 +91,7 @@ class AppSnackbar {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.primary.withAlpha(120), width: 1.5),
+                  border: Border.all(color: (Get.context != null ? AppColors.accent(Get.context!) : AppColors.primary).withAlpha(120), width: 1.5),
                 ),
                 child: Row(
                   children: [
@@ -100,12 +100,12 @@ class AppSnackbar {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: Get.context != null ? AppColors.accentSoft(Get.context!) : AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.delivery_dining_rounded,
-                        color: AppColors.primary,
+                        color: Get.context != null ? AppColors.accent(Get.context!) : AppColors.primary,
                         size: 22,
                       ),
                     ),
@@ -117,12 +117,12 @@ class AppSnackbar {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pesanan Online Masuk!',
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: (Get.context != null ? AppColors.textMain(Get.context!) : AppColors.textPrimary),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -132,9 +132,9 @@ class AppSnackbar {
                                 : 'Ketuk untuk melihat rincian pesanan',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: (Get.context != null ? AppColors.textSub(Get.context!) : AppColors.textSecondary),
                             ),
                           ),
                         ],
@@ -146,7 +146,7 @@ class AppSnackbar {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: Get.context != null ? AppColors.accentFill(Get.context!) : AppColors.primary,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Row(
@@ -183,7 +183,7 @@ class AppSnackbar {
       icon: Icons.info_outline_rounded,
       iconColor: AppColors.info,
       accentColor: AppColors.info,
-      bgColor: Colors.white,
+      bgColor: Get.context != null ? AppColors.card(Get.context!) : Colors.white,
     );
   }
 
@@ -254,19 +254,19 @@ class AppSnackbar {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: (Get.context != null ? AppColors.textMain(Get.context!) : AppColors.textPrimary),
                           letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         message,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
-                          color: AppColors.textSecondary,
+                          color: (Get.context != null ? AppColors.textSub(Get.context!) : AppColors.textSecondary),
                           height: 1.35,
                         ),
                       ),
@@ -285,10 +285,10 @@ class AppSnackbar {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       elevation: 0,
                     ),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                    icon: Icon(Icons.arrow_forward_rounded, size: 16),
                     label: Text(
                       actionLabel,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
                       Get.closeCurrentSnackbar();

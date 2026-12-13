@@ -39,8 +39,15 @@ class SettingsController extends GetxController {
   final RxString customSoundName = ''.obs;
   final RxString customSoundPath = ''.obs;
 
-  // State Tampilan Kasir
+  // State Tampilan Kasir & Tema
   final RxBool showCupCapacity = true.obs;
+  final Rx<ThemeMode> themeMode = ThemeMode.system.obs;
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode.value = mode;
+    await _storageService.saveThemeMode(mode);
+    Get.changeThemeMode(mode);
+  }
 
   @override
   void onInit() {
@@ -51,6 +58,7 @@ class SettingsController extends GetxController {
     customSoundName.value = _storageService.customSoundName ?? '';
     customSoundPath.value = _storageService.customSoundPath ?? '';
     showCupCapacity.value = _storageService.showCupCapacity;
+    themeMode.value = _storageService.themeMode;
   }
 
   /// Atur preferensi visibilitas badge kapasitas porsi di POS

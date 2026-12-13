@@ -24,7 +24,7 @@ class CashMovementDialog {
         barrierDismissible: true,
         builder: (dialogContext) => Dialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.card(context),
           elevation: 12,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: ConstrainedBox(
@@ -43,8 +43,8 @@ class CashMovementDialog {
             bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: AppColors.card(context),
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             constraints: BoxConstraints(
@@ -84,7 +84,7 @@ class _MovementFormContent extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: AppColors.border(context),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -99,18 +99,18 @@ class _MovementFormContent extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
+                  color: AppColors.accentSoft(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary.withAlpha(40)),
+                  border: Border.all(color: AppColors.accent(context).withAlpha(40)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.payments_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.accent(context),
                   size: 22,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -119,32 +119,32 @@ class _MovementFormContent extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                         letterSpacing: -0.2,
                       ),
                     ),
                     SizedBox(height: 2),
                     Text(
                       'Mutasi uang tunai kasir shift aktif',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textSub(context)),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textSecondary),
+                icon: Icon(Icons.close_rounded, size: 20, color: AppColors.textSub(context)),
                 onPressed: () => Navigator.of(dialogContext).pop(false),
               ),
             ],
           ),
         ),
 
-        const Divider(height: 1, color: AppColors.lightBorder),
+        Divider(height: 1, color: AppColors.border(context)),
 
         // 2. Segmented Switch & Saldo Laci (PINNED AT TOP AGAR TIDAK HILANG SAAT DI-SCROLL)
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
-          color: Colors.white,
+          color: AppColors.card(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -154,7 +154,7 @@ class _MovementFormContent extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -185,7 +185,7 @@ class _MovementFormContent extends StatelessWidget {
                                 Icon(
                                   Icons.arrow_upward_rounded,
                                   size: 16,
-                                  color: isOut ? Colors.white : AppColors.textSecondary,
+                                  color: isOut ? Colors.white : AppColors.textSub(context),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
@@ -193,7 +193,7 @@ class _MovementFormContent extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
-                                    color: isOut ? Colors.white : AppColors.textSecondary,
+                                    color: isOut ? Colors.white : AppColors.textSub(context),
                                   ),
                                 ),
                               ],
@@ -209,12 +209,12 @@ class _MovementFormContent extends StatelessWidget {
                             duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(vertical: 9),
                             decoration: BoxDecoration(
-                              color: !isOut ? AppColors.primary : Colors.transparent,
+                              color: !isOut ? AppColors.accentFill(context) : Colors.transparent,
                               borderRadius: BorderRadius.circular(9),
                               boxShadow: !isOut
                                   ? [
                                       BoxShadow(
-                                        color: AppColors.primary.withAlpha(60),
+                                        color: AppColors.accentFill(context).withAlpha(60),
                                         blurRadius: 6,
                                         offset: const Offset(0, 2),
                                       ),
@@ -227,7 +227,7 @@ class _MovementFormContent extends StatelessWidget {
                                 Icon(
                                   Icons.arrow_downward_rounded,
                                   size: 16,
-                                  color: !isOut ? Colors.white : AppColors.textSecondary,
+                                  color: !isOut ? Colors.white : AppColors.textSub(context),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
@@ -235,7 +235,7 @@ class _MovementFormContent extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
-                                    color: !isOut ? Colors.white : AppColors.textSecondary,
+                                    color: !isOut ? Colors.white : AppColors.textSub(context),
                                   ),
                                 ),
                               ],
@@ -259,10 +259,10 @@ class _MovementFormContent extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isOut ? AppColors.dangerSoft.withAlpha(60) : AppColors.primarySoft.withAlpha(80),
+                    color: isOut ? AppColors.dangerBg(context).withAlpha(60) : AppColors.accentSoft(context).withAlpha(80),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isOut ? AppColors.danger.withAlpha(50) : AppColors.primary.withAlpha(50),
+                      color: isOut ? AppColors.danger.withAlpha(50) : AppColors.accent(context).withAlpha(50),
                     ),
                   ),
                   child: Row(
@@ -273,7 +273,7 @@ class _MovementFormContent extends StatelessWidget {
                           Icon(
                             Icons.account_balance_wallet_outlined,
                             size: 15,
-                            color: isOut ? AppColors.danger : AppColors.primaryDark,
+                            color: isOut ? AppColors.danger : AppColors.accentDark(context),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -281,7 +281,7 @@ class _MovementFormContent extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: isOut ? AppColors.danger : AppColors.primaryDark,
+                              color: isOut ? AppColors.danger : AppColors.accentDark(context),
                             ),
                           ),
                         ],
@@ -291,7 +291,7 @@ class _MovementFormContent extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: isOut ? AppColors.danger : AppColors.primaryDark,
+                          color: isOut ? AppColors.danger : AppColors.accentDark(context),
                         ),
                       ),
                     ],
@@ -302,7 +302,7 @@ class _MovementFormContent extends StatelessWidget {
           ),
         ),
 
-        const Divider(height: 1, color: AppColors.lightBorder),
+        Divider(height: 1, color: AppColors.border(context)),
 
         // 3. Body Form Scrollable
         Flexible(
@@ -312,9 +312,9 @@ class _MovementFormContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // A. Input Nominal Uang
-                const Text(
+                Text(
                   'Nominal Uang',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -324,21 +324,21 @@ class _MovementFormContent extends StatelessWidget {
                     FilteringTextInputFormatter.digitsOnly,
                     _RupiahInputFormatter(),
                   ],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textMain(context),
                     letterSpacing: 0.5,
                   ),
                   decoration: InputDecoration(
-                    prefixIcon: const Padding(
+                    prefixIcon: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       child: Text(
                         'Rp',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -374,19 +374,19 @@ class _MovementFormContent extends StatelessWidget {
                     hintText: '0',
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.normal),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: AppColors.surface(context),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+                      borderSide: BorderSide(color: AppColors.accent(context), width: 1.8),
                     ),
                   ),
                 ),
@@ -416,7 +416,7 @@ class _MovementFormContent extends StatelessWidget {
                       final isOut = controller.selectedType.value == 'out';
                       return Text(
                         isOut ? 'Kategori Pengeluaran Laci *' : 'Kategori Kas Masuk *',
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                       );
                     }),
                     Obx(() {
@@ -443,11 +443,11 @@ class _MovementFormContent extends StatelessWidget {
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           SizedBox(
                             width: 15,
@@ -457,7 +457,7 @@ class _MovementFormContent extends StatelessWidget {
                           SizedBox(width: 10),
                           Text(
                             'Memuat kategori...',
-                            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
                           ),
                         ],
                       ),
@@ -469,17 +469,17 @@ class _MovementFormContent extends StatelessWidget {
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSecondary),
+                          Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSub(context)),
                           SizedBox(width: 8),
                           Text(
                             'Kategori default: Operasional Toko',
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                           ),
                         ],
                       ),
@@ -487,15 +487,15 @@ class _MovementFormContent extends StatelessWidget {
                   }
 
                   final currentVal = cats.any((c) => c.id == selectedId) ? selectedId : null;
-                  final activeColor = isOut ? AppColors.danger : AppColors.primary;
+                  final activeColor = isOut ? AppColors.danger : AppColors.accent(context);
 
                   return Container(
                     height: 48,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AppColors.surface(context),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.lightBorder),
+                      border: Border.all(color: AppColors.border(context)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<int>(
@@ -504,9 +504,9 @@ class _MovementFormContent extends StatelessWidget {
                           isOut ? 'Pilih Kategori Pengeluaran...' : 'Pilih Kategori Kas Masuk...',
                           style: TextStyle(fontSize: 12.5, color: Colors.grey.shade400),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
+                        icon: Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSub(context)),
                         isExpanded: true,
-                        dropdownColor: Colors.white,
+                        dropdownColor: AppColors.card(context),
                         borderRadius: BorderRadius.circular(12),
                         selectedItemBuilder: (context) {
                           return cats.map((cat) {
@@ -517,7 +517,7 @@ class _MovementFormContent extends StatelessWidget {
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: isOut ? AppColors.dangerSoft : AppColors.primarySoft,
+                                    color: isOut ? AppColors.dangerBg(context) : AppColors.accentSoft(context),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Icon(
@@ -530,10 +530,10 @@ class _MovementFormContent extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     cat.name,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.textMain(context),
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -555,14 +555,14 @@ class _MovementFormContent extends StatelessWidget {
                                   height: 28,
                                   decoration: BoxDecoration(
                                     color: isItemChosen
-                                        ? (isOut ? AppColors.dangerSoft : AppColors.primarySoft)
-                                        : Colors.grey.shade100,
+                                        ? (isOut ? AppColors.dangerBg(context) : AppColors.accentSoft(context))
+                                        : AppColors.surface(context),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Icon(
                                     iconData,
                                     size: 15,
-                                    color: isItemChosen ? activeColor : AppColors.textSecondary,
+                                    color: isItemChosen ? activeColor : AppColors.textSub(context),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -572,7 +572,7 @@ class _MovementFormContent extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: isItemChosen ? FontWeight.bold : FontWeight.w500,
-                                      color: isItemChosen ? activeColor : AppColors.textPrimary,
+                                      color: isItemChosen ? activeColor : AppColors.textMain(context),
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -605,34 +605,34 @@ class _MovementFormContent extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // C. Keterangan / Keperluan (Wajib)
-                const Text(
+                Text(
                   'Keterangan / Alasan *',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: controller.notesController,
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textMain(context)),
                   decoration: InputDecoration(
                     hintText: controller.selectedType.value == 'out'
                         ? 'Contoh: Beli es batu kristal 2 karung di toko sebelah'
                         : 'Contoh: Tambah uang receh modal kembalian dari brankas',
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 11.5),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: AppColors.surface(context),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+                      borderSide: BorderSide(color: AppColors.accent(context), width: 1.8),
                     ),
                   ),
                 ),
@@ -650,7 +650,7 @@ class _MovementFormContent extends StatelessWidget {
                         final bool hasImage = imageFile != null;
 
                         return Material(
-                          color: hasImage ? AppColors.primarySoft : const Color(0xFFF8FAFC),
+                          color: hasImage ? AppColors.accentSoft(context) : AppColors.surface(context),
                           borderRadius: BorderRadius.circular(10),
                           child: InkWell(
                             onTap: controller.pickReceiptImage,
@@ -661,7 +661,7 @@ class _MovementFormContent extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: hasImage ? AppColors.primary.withAlpha(90) : AppColors.lightBorder,
+                                  color: hasImage ? AppColors.accent(context).withAlpha(90) : AppColors.border(context),
                                   width: 1.0,
                                 ),
                               ),
@@ -671,7 +671,7 @@ class _MovementFormContent extends StatelessWidget {
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: hasImage ? AppColors.primary.withAlpha(30) : Colors.grey.shade200,
+                                      color: hasImage ? AppColors.accent(context).withAlpha(30) : AppColors.surface(context),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     clipBehavior: Clip.antiAlias,
@@ -682,10 +682,10 @@ class _MovementFormContent extends StatelessWidget {
                                             height: 28,
                                             fit: BoxFit.cover,
                                           )
-                                        : const Icon(
+                                        : Icon(
                                             Icons.camera_alt_outlined,
                                             size: 15,
-                                            color: AppColors.textSecondary,
+                                            color: AppColors.textSub(context),
                                           ),
                                   ),
                                   const SizedBox(width: 8),
@@ -697,7 +697,7 @@ class _MovementFormContent extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: hasImage ? FontWeight.bold : FontWeight.w600,
-                                        color: hasImage ? AppColors.primaryDark : AppColors.textPrimary,
+                                        color: hasImage ? AppColors.accentDark(context) : AppColors.textMain(context),
                                       ),
                                     ),
                                   ),
@@ -731,7 +731,7 @@ class _MovementFormContent extends StatelessWidget {
                         final isChecked = controller.autoPrintReceipt.value;
 
                         return Material(
-                          color: isChecked ? AppColors.primarySoft : const Color(0xFFF8FAFC),
+                          color: isChecked ? AppColors.accentSoft(context) : AppColors.surface(context),
                           borderRadius: BorderRadius.circular(10),
                           child: InkWell(
                             onTap: () {
@@ -744,7 +744,7 @@ class _MovementFormContent extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isChecked ? AppColors.primary.withAlpha(90) : AppColors.lightBorder,
+                                  color: isChecked ? AppColors.accent(context).withAlpha(90) : AppColors.border(context),
                                   width: 1.0,
                                 ),
                               ),
@@ -754,7 +754,7 @@ class _MovementFormContent extends StatelessWidget {
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: isChecked ? AppColors.primary.withAlpha(30) : Colors.grey.shade200,
+                                      color: isChecked ? AppColors.accent(context).withAlpha(30) : AppColors.surface(context),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Center(
@@ -763,7 +763,7 @@ class _MovementFormContent extends StatelessWidget {
                                         height: 18,
                                         child: Checkbox(
                                           value: isChecked,
-                                          activeColor: AppColors.primary,
+                                          activeColor: AppColors.accent(context),
                                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                                           onChanged: (val) {
@@ -782,7 +782,7 @@ class _MovementFormContent extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: isChecked ? FontWeight.bold : FontWeight.w600,
-                                        color: isChecked ? AppColors.primaryDark : AppColors.textPrimary,
+                                        color: isChecked ? AppColors.accentDark(context) : AppColors.textMain(context),
                                       ),
                                     ),
                                   ),
@@ -790,7 +790,7 @@ class _MovementFormContent extends StatelessWidget {
                                   Icon(
                                     Icons.print_outlined,
                                     size: 16,
-                                    color: isChecked ? AppColors.primary : AppColors.textMuted,
+                                    color: isChecked ? AppColors.accent(context) : AppColors.textMuted,
                                   ),
                                 ],
                               ),
@@ -809,9 +809,9 @@ class _MovementFormContent extends StatelessWidget {
         // 4. Footer Actions (PINNED)
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.lightBorder)),
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
+            border: Border(top: BorderSide(color: AppColors.border(context))),
           ),
           child: Row(
             children: [
@@ -820,10 +820,10 @@ class _MovementFormContent extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    side: const BorderSide(color: AppColors.lightBorder),
+                    side: BorderSide(color: AppColors.border(context)),
                   ),
                   onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                  child: Text('Batal', style: TextStyle(color: AppColors.textSub(context), fontWeight: FontWeight.w600)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -832,7 +832,7 @@ class _MovementFormContent extends StatelessWidget {
                 child: Obx(() {
                   final loading = controller.isSubmitting.value;
                   final isOut = controller.selectedType.value == 'out';
-                  final Color btnColor = isOut ? AppColors.danger : AppColors.primary;
+                  final Color btnColor = isOut ? AppColors.danger : AppColors.accent(context);
                   final String btnLabel = isOut ? 'Simpan Kas Keluar' : 'Simpan Kas Masuk';
 
                   return ElevatedButton.icon(
@@ -873,20 +873,22 @@ class _MovementFormContent extends StatelessWidget {
   }
 
   Widget _buildQuickChip(String label, int value, CashFlowController controller) {
-    return InkWell(
-      onTap: () => controller.addQuickAmount(value),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.lightBorder),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+    return Builder(
+      builder: (context) => InkWell(
+        onTap: () => controller.addQuickAmount(value),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.surface(context),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.border(context)),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSub(context)),
+          ),
         ),
       ),
     );

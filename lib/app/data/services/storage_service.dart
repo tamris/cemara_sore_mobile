@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
@@ -73,6 +74,30 @@ class StorageService extends GetxService {
   String get baseUrl => _prefs.getString(_keyBaseUrl) ?? ApiConstants.defaultBaseUrl;
   Future<void> setBaseUrl(String url) async {
     await _prefs.setString(_keyBaseUrl, url.trim());
+  }
+
+  // --- App Theme Mode (Light / Dark / System) ---
+  static const String _keyThemeMode = 'app_theme_mode';
+
+  ThemeMode get themeMode {
+    final val = _prefs.getString(_keyThemeMode) ?? 'system';
+    switch (val) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) async {
+    final val = mode == ThemeMode.light
+        ? 'light'
+        : mode == ThemeMode.dark
+            ? 'dark'
+            : 'system';
+    await _prefs.setString(_keyThemeMode, val);
   }
 
   // --- Auth Token & Business-Day Cutoff (05:00 WIB) ---

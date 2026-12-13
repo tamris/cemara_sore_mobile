@@ -24,7 +24,7 @@ class ShiftMovementsHistoryDialog {
         context: context,
         builder: (dialogContext) => Dialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.card(context),
           elevation: 12,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: ConstrainedBox(
@@ -39,8 +39,8 @@ class ShiftMovementsHistoryDialog {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (sheetContext) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           constraints: BoxConstraints(
@@ -75,7 +75,7 @@ class _HistoryContent extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppColors.border(context),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -89,18 +89,18 @@ class _HistoryContent extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
+                  color: AppColors.accentSoft(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary.withAlpha(40)),
+                  border: Border.all(color: AppColors.accent(context).withAlpha(40)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.history_edu_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.accent(context),
                   size: 22,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -109,32 +109,32 @@ class _HistoryContent extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                         letterSpacing: -0.2,
                       ),
                     ),
                     SizedBox(height: 2),
                     Text(
                       'Semua pencatatan kas masuk & kas keluar shift saat ini',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textSub(context)),
                     ),
                   ],
                 ),
               ),
               IconButton(
                 tooltip: 'Segarkan',
-                icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.textSecondary),
+                icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.textSub(context)),
                 onPressed: () => controller.fetchCurrentShiftMovements(),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textSecondary),
+                icon: Icon(Icons.close_rounded, size: 20, color: AppColors.textSub(context)),
                 onPressed: () => Navigator.of(dialogContext).pop(),
               ),
             ],
           ),
         ),
 
-        const Divider(height: 1, color: AppColors.lightBorder),
+        Divider(height: 1, color: AppColors.border(context)),
 
         // Summary Bar (Total Masuk vs Total Keluar)
         Padding(
@@ -151,23 +151,23 @@ class _HistoryContent extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.primary.withAlpha(50)),
+                      border: Border.all(color: AppColors.accent(context).withAlpha(50)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Total Kas Masuk',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.primaryDark, fontWeight: FontWeight.w600),
+                          style: TextStyle(fontSize: 10.5, color: AppColors.accentDark(context), fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             '+${CurrencyFormatter.format(inVal)}',
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.accentDark(context)),
                           ),
                         ),
                       ],
@@ -181,7 +181,7 @@ class _HistoryContent extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.dangerSoft.withAlpha(80),
+                      color: AppColors.dangerBg(context).withAlpha(80),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.danger.withAlpha(60)),
                     ),
@@ -211,16 +211,16 @@ class _HistoryContent extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: AppColors.surface(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.lightBorder),
+                      border: Border.all(color: AppColors.border(context)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Dampak Laci',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                          style: TextStyle(fontSize: 10.5, color: AppColors.textSub(context), fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         FittedBox(
@@ -230,7 +230,7 @@ class _HistoryContent extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: netVal >= 0 ? AppColors.textPrimary : AppColors.danger,
+                              color: netVal >= 0 ? AppColors.textMain(context) : AppColors.danger,
                             ),
                           ),
                         ),
@@ -247,13 +247,13 @@ class _HistoryContent extends StatelessWidget {
         Expanded(
           child: Obx(() {
             if (controller.isLoadingMovements.value) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(strokeWidth: 2.5),
                     SizedBox(height: 12),
-                    Text('Memuat riwayat kas...', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    Text('Memuat riwayat kas...', style: TextStyle(color: AppColors.textSub(context), fontSize: 12)),
                   ],
                 ),
               );
@@ -270,26 +270,26 @@ class _HistoryContent extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: AppColors.surface(context),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.receipt_outlined, size: 36, color: AppColors.textMuted),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
+                      Text(
                         'Belum Ada Mutasi Kas',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Pencatatan pengeluaran atau kas masuk pada shift ini akan tampil di sini.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.accentFill(context),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
@@ -321,9 +321,9 @@ class _HistoryContent extends StatelessWidget {
         // Footer Quick Add
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.lightBorder)),
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
+            border: Border(top: BorderSide(color: AppColors.border(context))),
           ),
           child: Row(
             children: [
@@ -347,7 +347,7 @@ class _HistoryContent extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.accentFill(context),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -370,15 +370,15 @@ class _HistoryContent extends StatelessWidget {
 
   Widget _buildMovementItem(BuildContext context, CashMovementModel item, CashFlowController controller) {
     final isOut = item.isOut;
-    final color = isOut ? AppColors.danger : AppColors.primary;
-    final bgColor = isOut ? AppColors.dangerSoft.withAlpha(60) : AppColors.primarySoft.withAlpha(70);
+    final color = isOut ? AppColors.danger : AppColors.accent(context);
+    final bgColor = isOut ? AppColors.dangerBg(context).withAlpha(60) : AppColors.accentSoft(context).withAlpha(70);
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: AppColors.border(context)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(6),
@@ -416,7 +416,7 @@ class _HistoryContent extends StatelessWidget {
                     Flexible(
                       child: Text(
                         item.categoryName,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -434,21 +434,21 @@ class _HistoryContent extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   item.notes,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMain(context)),
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
                     Text(
                       item.movementDateFormatted ?? item.movementNumber,
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 10.5, color: AppColors.textSub(context)),
                     ),
                     const SizedBox(width: 6),
                     const Text('•', style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
                     const SizedBox(width: 6),
                     Text(
                       item.cashierName,
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 10.5, color: AppColors.textSub(context)),
                     ),
                   ],
                 ),
@@ -463,12 +463,12 @@ class _HistoryContent extends StatelessWidget {
               if (item.hasReceiptImage)
                 IconButton(
                   tooltip: 'Lihat Foto Nota',
-                  icon: const Icon(Icons.image_outlined, size: 18, color: AppColors.primary),
+                  icon: Icon(Icons.image_outlined, size: 18, color: AppColors.accent(context)),
                   onPressed: () => _showReceiptImagePreview(context, item),
                 ),
               IconButton(
                 tooltip: 'Cetak Ulang Bukti',
-                icon: const Icon(Icons.print_outlined, size: 18, color: AppColors.textSecondary),
+                icon: Icon(Icons.print_outlined, size: 18, color: AppColors.textSub(context)),
                 onPressed: () => controller.reprintMovementSlip(item.id),
               ),
             ],
@@ -511,7 +511,7 @@ class _HistoryContent extends StatelessWidget {
                 placeholderIcon: Icons.receipt_long_rounded,
                 errorWidget: Container(
                   padding: const EdgeInsets.all(24),
-                  color: Colors.grey.shade100,
+                  color: AppColors.surface(context),
                   child: const Center(
                     child: Text('Gagal memuat gambar bukti nota.', style: TextStyle(fontSize: 12)),
                   ),
@@ -520,7 +520,7 @@ class _HistoryContent extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 item.notes,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
               ),
             ],
           ),

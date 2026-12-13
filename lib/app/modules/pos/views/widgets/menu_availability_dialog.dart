@@ -43,7 +43,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 720),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
@@ -63,17 +63,17 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.inventory_2_outlined,
                         size: 20,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -82,7 +82,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                           Text(
@@ -90,7 +90,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                             ),
                           ),
                         ],
@@ -98,7 +98,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                      icon: Icon(Icons.close_rounded, color: AppColors.textSub(context)),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -116,7 +116,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: 'Cari menu berdasarkan nama atau SKU...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.textSecondary),
+                        prefixIcon: Icon(Icons.search_rounded, size: 18, color: AppColors.textSub(context)),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 16),
@@ -128,7 +128,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                             : null,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         filled: true,
-                        fillColor: AppColors.lightBackground,
+                        fillColor: AppColors.surface(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide.none,
@@ -217,9 +217,9 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                             color: AppColors.textMuted.withAlpha(120),
                           ),
                           const SizedBox(height: 10),
-                          const Text(
+                          Text(
                             'Tidak ada menu yang sesuai',
-                            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                            style: TextStyle(fontSize: 14, color: AppColors.textSub(context), fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -241,23 +241,23 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
               // Footer Bar
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.lightBackground,
+                decoration: BoxDecoration(
+                  color: AppColors.surface(context),
                   borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
-                  border: Border(top: BorderSide(color: AppColors.lightBorder)),
+                  border: Border(top: BorderSide(color: AppColors.border(context))),
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Perubahan status langsung tersinkronisasi ke POS.',
-                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
                       ),
                     ),
                     const SizedBox(width: 10),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.accentFill(context),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -282,10 +282,10 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isAvailable ? Colors.white : AppColors.dangerSoft.withAlpha(50),
+        color: isAvailable ? AppColors.card(context) : AppColors.dangerBg(context).withAlpha(50),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isAvailable ? AppColors.lightBorder : AppColors.danger.withAlpha(80),
+          color: isAvailable ? AppColors.border(context) : AppColors.danger.withAlpha(80),
           width: isAvailable ? 1 : 1.2,
         ),
       ),
@@ -296,7 +296,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: isAvailable ? AppColors.primarySoft : AppColors.lightBackground,
+              color: isAvailable ? AppColors.accentSoft(context) : AppColors.surface(context),
               borderRadius: BorderRadius.circular(10),
             ),
             child: (product.imageUrl != null && product.imageUrl!.isNotEmpty)
@@ -327,7 +327,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
-                          color: isAvailable ? AppColors.textPrimary : AppColors.textSecondary,
+                          color: isAvailable ? AppColors.textMain(context) : AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -335,7 +335,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: isAvailable ? AppColors.primarySoft : AppColors.dangerSoft,
+                        color: isAvailable ? AppColors.accentSoft(context) : AppColors.dangerBg(context),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -343,7 +343,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
-                          color: isAvailable ? AppColors.primaryDark : AppColors.danger,
+                          color: isAvailable ? AppColors.accentDark(context) : AppColors.danger,
                         ),
                       ),
                     ),
@@ -361,7 +361,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
                     const SizedBox(width: 6),
                     Text(
                       CurrencyFormatter.format(product.price),
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textSub(context)),
                     ),
                   ],
                 ),
@@ -375,10 +375,10 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
             scale: 0.85,
             child: Switch(
               value: isAvailable,
-              activeThumbColor: AppColors.primary,
+              activeThumbColor: AppColors.accent(context),
               activeTrackColor: AppColors.primaryLight.withAlpha(120),
               inactiveThumbColor: AppColors.danger,
-              inactiveTrackColor: AppColors.dangerSoft,
+              inactiveTrackColor: AppColors.dangerBg(context),
               onChanged: (val) {
                 posController.toggleProductAvailability(product);
               },
@@ -398,7 +398,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: isAvailable ? AppColors.primary : AppColors.textMuted,
+          color: isAvailable ? AppColors.accent(context) : AppColors.textMuted,
         ),
       ),
     );
@@ -408,7 +408,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
     final isSelected = _statusFilter == status;
     return Expanded(
       child: Material(
-        color: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+        color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
@@ -418,7 +418,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.lightBorder,
+                color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                 width: isSelected ? 1.5 : 1.0,
               ),
             ),
@@ -428,7 +428,7 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
+                color: isSelected ? AppColors.accentDark(context) : AppColors.textSub(context),
               ),
             ),
           ),
@@ -447,12 +447,12 @@ class _MenuAvailabilityDialogState extends State<MenuAvailabilityDialog> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
+            color: isSelected ? AppColors.accentDark(context) : AppColors.textSub(context),
           ),
         ),
-        backgroundColor: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+        backgroundColor: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.lightBorder,
+          color: isSelected ? AppColors.accent(context) : AppColors.border(context),
           width: isSelected ? 1.2 : 0.8,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),

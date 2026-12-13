@@ -16,14 +16,14 @@ class PinLoginView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             tooltip: 'Konfigurasi IP Backend',
-            icon: const Icon(Icons.settings_outlined, color: AppColors.textSecondary),
+            icon: Icon(Icons.settings_outlined, color: AppColors.textSub(context)),
             onPressed: () => _showServerConfigDialog(context),
           ),
           const SizedBox(width: 8),
@@ -43,20 +43,20 @@ class PinLoginView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Logo & Header
-                      _buildHeader(),
-                      _buildOfflineBadge(),
+                      _buildHeader(context),
+                      _buildOfflineBadge(context),
                       const SizedBox(height: 28),
 
                       // 6-Digit PIN Indicator Dots
-                      _buildPinDots(),
+                      _buildPinDots(context),
                       const SizedBox(height: 12),
 
                       // Error message display
-                      _buildErrorMessage(),
+                      _buildErrorMessage(context),
                       const SizedBox(height: 16),
 
                       // Numeric Keypad
-                      _buildKeypad(),
+                      _buildKeypad(context),
                       const SizedBox(height: 12),
                     ],
                   ),
@@ -69,7 +69,7 @@ class PinLoginView extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
         Container(
@@ -77,9 +77,9 @@ class PinLoginView extends StatelessWidget {
           height: 76,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.lightBorder, width: 1.5),
+            border: Border.all(color: AppColors.border(context), width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withAlpha(12),
@@ -92,59 +92,72 @@ class PinLoginView extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             child: Image.asset(
               'assets/icons/app_icon.png',
+              color: AppColors.isDark(context) ? AppColors.sand : null,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
+              errorBuilder: (_, __, ___) => Icon(
                 Icons.point_of_sale_rounded,
-                color: AppColors.primary,
+                color: AppColors.accent(context),
                 size: 36,
               ),
             ),
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Cemara Sore POS',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: AppColors.textMain(context),
             letterSpacing: -0.3,
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Masukkan 6 digit PIN kasir untuk login',
           style: TextStyle(
             fontSize: 13.5,
-            color: AppColors.textSecondary,
+            color: AppColors.textSub(context),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildOfflineBadge() {
+  Widget _buildOfflineBadge(BuildContext context) {
     return Obx(() {
       if (!controller.isOfflineMode.value) return const SizedBox.shrink();
       return Container(
         margin: const EdgeInsets.only(top: 10),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.amber.shade50,
+          color: AppColors.warningBg(context),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.amber.shade300),
+          border: Border.all(
+            color: AppColors.isDark(context)
+                ? AppColors.warning.withAlpha(110)
+                : Colors.amber.shade300,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded, size: 14, color: Colors.amber.shade800),
+            Icon(
+              Icons.cloud_off_rounded,
+              size: 14,
+              color: AppColors.isDark(context)
+                  ? Colors.amber.shade300
+                  : Colors.amber.shade800,
+            ),
             const SizedBox(width: 6),
             Text(
               'Mode Offline (Lokal)',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: Colors.amber.shade900,
+                color: AppColors.isDark(context)
+                    ? Colors.amber.shade200
+                    : Colors.amber.shade900,
               ),
             ),
           ],
@@ -153,7 +166,7 @@ class PinLoginView extends StatelessWidget {
     });
   }
 
-  Widget _buildPinDots() {
+  Widget _buildPinDots(BuildContext context) {
     return Obx(() {
       final pinLength = controller.pin.value.length;
       return Row(
@@ -167,15 +180,15 @@ class PinLoginView extends StatelessWidget {
             height: isFilled ? 18 : 14,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isFilled ? AppColors.primary : Colors.white,
+              color: isFilled ? AppColors.accent(context) : AppColors.card(context),
               border: Border.all(
-                color: isFilled ? AppColors.primary : AppColors.lightBorder,
+                color: isFilled ? AppColors.accent(context) : AppColors.border(context),
                 width: 2,
               ),
               boxShadow: isFilled
                   ? [
                       BoxShadow(
-                        color: AppColors.primary.withAlpha(102),
+                        color: AppColors.accent(context).withAlpha(102),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       )
@@ -188,7 +201,7 @@ class PinLoginView extends StatelessWidget {
     });
   }
 
-  Widget _buildErrorMessage() {
+  Widget _buildErrorMessage(BuildContext context) {
     return Obx(() {
       if (controller.errorMessage.value.isEmpty) {
         return const SizedBox(height: 20);
@@ -196,7 +209,7 @@ class PinLoginView extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.dangerSoft,
+          color: AppColors.dangerBg(context),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -220,7 +233,7 @@ class PinLoginView extends StatelessWidget {
     });
   }
 
-  Widget _buildKeypad() {
+  Widget _buildKeypad(BuildContext context) {
     return Obx(() {
       final isLoading = controller.isLoading.value;
 
@@ -230,25 +243,27 @@ class PinLoginView extends StatelessWidget {
           opacity: isLoading ? 0.6 : 1.0,
           child: Column(
             children: [
-              _buildKeypadRow([1, 2, 3]),
+              _buildKeypadRow(context, [1, 2, 3]),
               const SizedBox(height: 12),
-              _buildKeypadRow([4, 5, 6]),
+              _buildKeypadRow(context, [4, 5, 6]),
               const SizedBox(height: 12),
-              _buildKeypadRow([7, 8, 9]),
+              _buildKeypadRow(context, [7, 8, 9]),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _buildActionKey(
+                    context: context,
                     label: 'C',
                     onTap: controller.onClearPress,
-                    color: AppColors.textSecondary,
+                    color: AppColors.textSub(context),
                   ),
-                  _buildNumberKey(0),
+                  _buildNumberKey(context, 0),
                   _buildActionKey(
+                    context: context,
                     icon: Icons.backspace_outlined,
                     onTap: controller.onBackspacePress,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textMain(context),
                   ),
                 ],
               ),
@@ -259,16 +274,16 @@ class PinLoginView extends StatelessWidget {
     });
   }
 
-  Widget _buildKeypadRow(List<int> numbers) {
+  Widget _buildKeypadRow(BuildContext context, List<int> numbers) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: numbers.map((n) => _buildNumberKey(n)).toList(),
+      children: numbers.map((n) => _buildNumberKey(context, n)).toList(),
     );
   }
 
-  Widget _buildNumberKey(int number) {
+  Widget _buildNumberKey(BuildContext context, int number) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(16),
       elevation: 0,
       child: InkWell(
@@ -279,15 +294,15 @@ class PinLoginView extends StatelessWidget {
           height: 60,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.lightBorder, width: 1.2),
+            border: Border.all(color: AppColors.border(context), width: 1.2),
           ),
           alignment: Alignment.center,
           child: Text(
             '$number',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: AppColors.textMain(context),
             ),
           ),
         ),
@@ -296,13 +311,14 @@ class PinLoginView extends StatelessWidget {
   }
 
   Widget _buildActionKey({
+    required BuildContext context,
     String? label,
     IconData? icon,
     required VoidCallback onTap,
     required Color color,
   }) {
     return Material(
-      color: AppColors.keypadButton,
+      color: AppColors.keypad(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -312,7 +328,7 @@ class PinLoginView extends StatelessWidget {
           height: 60,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.lightBorder, width: 1.2),
+            border: Border.all(color: AppColors.border(context), width: 1.2),
           ),
           alignment: Alignment.center,
           child: label != null
@@ -338,9 +354,9 @@ class PinLoginView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.cloud_outlined, color: AppColors.primary),
+            Icon(Icons.cloud_outlined, color: AppColors.accent(context)),
             SizedBox(width: 10),
             Text('Alamat Server Toko', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
@@ -349,9 +365,9 @@ class PinLoginView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Masukkan alamat server pusat data toko untuk menghubungkan aplikasi kasir:',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -372,9 +388,9 @@ class PinLoginView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.lightBackground,
+                color: AppColors.surface(context),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.lightBorder),
+                border: Border.all(color: AppColors.border(context)),
               ),
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -397,7 +413,7 @@ class PinLoginView extends StatelessWidget {
             onPressed: () {
               textController.text = ApiConstants.defaultBaseUrl;
             },
-            child: const Text('Reset Default', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Reset Default', style: TextStyle(color: AppColors.textSub(context))),
           ),
           TextButton(
             onPressed: () => Get.back(),
@@ -405,7 +421,7 @@ class PinLoginView extends StatelessWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.accentFill(context),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),

@@ -11,7 +11,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      
       appBar: AppBar(
         titleSpacing: 0,
         title: Obx(() {
@@ -21,7 +21,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
             children: [
               Icon(
                 isActive ? Icons.delivery_dining_rounded : Icons.pause_circle_outline_rounded,
-                color: isActive ? AppColors.primary : AppColors.danger,
+                color: isActive ? AppColors.accent(context) : AppColors.danger,
                 size: 22,
               ),
               const SizedBox(width: 6),
@@ -59,10 +59,10 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                       curve: Curves.easeInOut,
                       padding: const EdgeInsets.only(left: 10, right: 4, top: 2, bottom: 2),
                       decoration: BoxDecoration(
-                        color: isActive ? AppColors.primarySoft : const Color(0xFFF1F5F9),
+                        color: isActive ? AppColors.accentSoft(context) : AppColors.surface(context),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: isActive ? AppColors.primary.withAlpha(120) : const Color(0xFFCBD5E1),
+                          color: isActive ? AppColors.accent(context).withAlpha(120) : AppColors.border(context),
                           width: 1.2,
                         ),
                       ),
@@ -75,11 +75,11 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isActive ? AppColors.primary : const Color(0xFF94A3B8),
+                              color: isActive ? AppColors.accent(context) : const Color(0xFF94A3B8),
                               boxShadow: isActive
                                   ? [
                                       BoxShadow(
-                                        color: AppColors.primary.withAlpha(120),
+                                        color: AppColors.accent(context).withAlpha(120),
                                         blurRadius: 4,
                                         spreadRadius: 1,
                                       ),
@@ -93,7 +93,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: isActive ? AppColors.primaryDark : const Color(0xFF475569),
+                              color: isActive ? AppColors.accentDark(context) : AppColors.textSub(context),
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -114,10 +114,10 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                                   fit: BoxFit.contain,
                                   child: Switch.adaptive(
                                     value: isActive,
-                                    activeThumbColor: AppColors.primary,
-                                    activeTrackColor: AppColors.primary.withAlpha(80),
+                                    activeThumbColor: AppColors.accent(context),
+                                    activeTrackColor: AppColors.accent(context).withAlpha(80),
                                     inactiveThumbColor: const Color(0xFF94A3B8),
-                                    inactiveTrackColor: const Color(0xFFE2E8F0),
+                                    inactiveTrackColor: AppColors.border(context),
                                     onChanged: (_) {},
                                   ),
                                 ),
@@ -148,7 +148,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
 
           // 1. Search Bar & Status Filter Tabs
           Container(
-            color: Colors.white,
+            color: AppColors.card(context),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,15 +167,15 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                       );
                     }),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    fillColor: AppColors.lightBackground,
+                    fillColor: AppColors.surface(context),
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.lightBorder),
+                      borderSide: BorderSide(color: AppColors.border(context)),
                     ),
                   ),
                 ),
@@ -260,10 +260,10 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
       final stats = controller.stats.value;
 
       final tabs = [
-        {'id': 'active', 'label': 'Semua Aktif', 'count': stats.active, 'color': AppColors.primary},
+        {'id': 'active', 'label': 'Semua Aktif', 'count': stats.active, 'color': AppColors.accent(Get.context!)},
         {'id': 'pending', 'label': 'Menunggu', 'count': stats.pending, 'color': AppColors.warning},
         {'id': 'processing', 'label': 'Dimasak', 'count': stats.processing, 'color': AppColors.info},
-        {'id': 'ready', 'label': 'Siap Diambil', 'count': stats.ready, 'color': AppColors.primary},
+        {'id': 'ready', 'label': 'Siap Diambil', 'count': stats.ready, 'color': AppColors.accent(Get.context!)},
         {'id': 'completed', 'label': 'Selesai', 'count': stats.completedToday, 'color': AppColors.success},
         {'id': 'cancelled', 'label': 'Dibatalkan', 'count': stats.cancelledToday, 'color': AppColors.danger},
       ];
@@ -279,7 +279,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
             return Padding(
               padding: const EdgeInsets.only(right: 8.0),
               child: Material(
-                color: isCurrent ? color : AppColors.lightBackground,
+                color: isCurrent ? color : AppColors.surface(Get.context!),
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
@@ -289,7 +289,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isCurrent ? color : AppColors.lightBorder,
+                        color: isCurrent ? color : AppColors.border(Get.context!),
                         width: 1.2,
                       ),
                     ),
@@ -301,7 +301,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
-                            color: isCurrent ? Colors.white : AppColors.textPrimary,
+                            color: isCurrent ? Colors.white : AppColors.textMain(Get.context!),
                           ),
                         ),
                         if (count > 0) ...[
@@ -343,14 +343,14 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
           children: [
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: AppColors.primarySoft,
+              decoration: BoxDecoration(
+                color: AppColors.accentSoft(Get.context!),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delivery_dining_outlined,
                 size: 54,
-                color: AppColors.primary,
+                color: AppColors.accent(Get.context!),
               ),
             ),
             const SizedBox(height: 16),
@@ -359,15 +359,15 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Pesanan online baru dari pelanggan akan otomatis muncul di halaman ini.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSub(Get.context!)),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(Get.context!),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -390,22 +390,28 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: const BoxDecoration(
-          color: Color(0xFFFEF2F2),
-          border: Border(bottom: BorderSide(color: Color(0xFFFECDD3))),
+        decoration: BoxDecoration(
+          color: AppColors.dangerBg(Get.context!),
+          border: Border(
+            bottom: BorderSide(
+              color: AppColors.isDark(Get.context!)
+                  ? AppColors.danger.withAlpha(80)
+                  : const Color(0xFFFECDD3),
+            ),
+          ),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEE2E2),
+                color: AppColors.dangerBg(Get.context!),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.pause_circle_filled_rounded, color: AppColors.danger, size: 20),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -415,15 +421,19 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF991B1B),
+                      color: AppColors.isDark(Get.context!)
+                          ? Colors.red.shade200
+                          : const Color(0xFF991B1B),
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Pelanggan saat ini tidak dapat membuat pesanan baru dari menu online.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFFB91C1C),
+                      color: AppColors.isDark(Get.context!)
+                          ? Colors.red.shade300
+                          : const Color(0xFFB91C1C),
                     ),
                   ),
                 ],
@@ -433,7 +443,7 @@ class OnlineOrdersView extends GetView<OnlineOrdersController> {
             ElevatedButton.icon(
               onPressed: isToggling ? null : () => controller.toggleOnlineOrderStoreActive(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(Get.context!),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

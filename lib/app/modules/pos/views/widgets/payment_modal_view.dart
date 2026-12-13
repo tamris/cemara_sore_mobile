@@ -126,8 +126,8 @@ class _PaymentModalViewState extends State<PaymentModalView> {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.card(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
@@ -139,7 +139,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.lightBorder,
+                color: AppColors.border(context),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -150,12 +150,12 @@ class _PaymentModalViewState extends State<PaymentModalView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Pembayaran Transaksi',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textMain(context),
                 ),
               ),
               IconButton(
@@ -178,28 +178,28 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
+                      color: AppColors.accentSoft(context),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.primaryLight.withAlpha(102)),
                     ),
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           'TOTAL TAGIHAN',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                             letterSpacing: 1.0,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Obx(() => Text(
                               CurrencyFormatter.format(cartController.grandTotal),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             )),
                       ],
@@ -223,20 +223,20 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: AppColors.lightBackground,
+                              color: AppColors.surface(context),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.lightBorder),
+                              border: Border.all(color: AppColors.border(context)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.card_membership_rounded, size: 16, color: AppColors.primary),
+                                    Icon(Icons.card_membership_rounded, size: 16, color: AppColors.accent(context)),
                                     SizedBox(width: 8),
                                     Text(
                                       'Member: Non-Member (Umum)',
-                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMain(context)),
                                     ),
                                   ],
                                 ),
@@ -244,10 +244,10 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                                   children: [
                                     Text(
                                       '+ Tambah Member',
-                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.accent(context)),
                                     ),
                                     SizedBox(width: 2),
-                                    Icon(Icons.chevron_right, size: 14, color: AppColors.primary),
+                                    Icon(Icons.chevron_right, size: 14, color: AppColors.accent(context)),
                                   ],
                                 ),
                               ],
@@ -262,7 +262,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.primaryLight.withAlpha(120)),
                         ),
@@ -275,7 +275,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                                   Container(
                                     padding: const EdgeInsets.all(5),
                                     decoration: BoxDecoration(
-                                      color: Colors.amber.shade100,
+                                      color: AppColors.warningBg(context),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.stars_rounded, size: 16, color: Colors.amber),
@@ -289,14 +289,14 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                                           'Member: ${customer.displayName}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                                         ),
                                         Text(
                                           'Saldo: ${customer.pointsBalance} Poin • Tukar via Spin Wheel',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.textSecondary,
+                                            color: AppColors.textSub(context),
                                           ),
                                         ),
                                       ],
@@ -318,7 +318,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                   style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
+                                    foregroundColor: AppColors.accent(context),
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                     minimumSize: Size.zero,
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -334,7 +334,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                   style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.primaryDark,
+                                    foregroundColor: AppColors.accentDark(context),
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                     minimumSize: Size.zero,
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -350,12 +350,12 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                   const SizedBox(height: 18),
 
                   // Pilihan Metode Pembayaran (3 Kartu Sama Rata)
-                  const Text(
+                  Text(
                     'Pilih Metode Pembayaran:',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.textMain(context),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -379,18 +379,18 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.lightBackground,
+                          color: AppColors.surface(context),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.lightBorder),
+                          border: Border.all(color: AppColors.border(context)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline_rounded, color: AppColors.primaryDark, size: 20),
+                            Icon(Icons.info_outline_rounded, color: AppColors.accentDark(context), size: 20),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 'Pembayaran non-tunai (${cartController.paymentMethod.value.toUpperCase()}) akan diverifikasi secara pas/lunas tanpa uang kembalian.',
-                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.3),
+                                style: TextStyle(fontSize: 12, color: AppColors.textSub(context), height: 1.3),
                               ),
                             ),
                           ],
@@ -403,12 +403,12 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Uang Yang Diterima Kasir:',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -421,25 +421,25 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                             FilteringTextInputFormatter.digitsOnly,
                             CurrencyInputFormatter(),
                           ],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                           decoration: InputDecoration(
-                            prefixIcon: const Padding(
+                            prefixIcon: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 14),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.payments_rounded, color: AppColors.primary, size: 22),
+                                  Icon(Icons.payments_rounded, color: AppColors.accent(context), size: 22),
                                   SizedBox(width: 8),
                                   Text(
                                     'Rp',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.accentDark(context),
                                     ),
                                   ),
                                 ],
@@ -498,7 +498,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                       }
                     : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.accentFill(context),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
@@ -544,9 +544,9 @@ class _PaymentModalViewState extends State<PaymentModalView> {
     final isShort = paid < total;
     final isExact = paid == total;
 
-    final bgColor = isShort ? AppColors.dangerSoft : AppColors.primarySoft;
-    final borderColor = isShort ? AppColors.danger.withAlpha(150) : AppColors.primary;
-    final textColor = isShort ? AppColors.danger : AppColors.primaryDark;
+    final bgColor = isShort ? AppColors.dangerBg(context) : AppColors.accentSoft(context);
+    final borderColor = isShort ? AppColors.danger.withAlpha(150) : AppColors.accent(context);
+    final textColor = isShort ? AppColors.danger : AppColors.accentDark(context);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -651,7 +651,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
     bool showCheck = false,
   }) {
     return Material(
-      color: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+      color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -666,7 +666,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.lightBorder,
+              color: isSelected ? AppColors.accent(context) : AppColors.border(context),
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -675,7 +675,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (showCheck && isSelected) ...[
-                const Icon(Icons.check_circle_rounded, size: 13, color: AppColors.primary),
+                Icon(Icons.check_circle_rounded, size: 13, color: AppColors.accent(context)),
                 const SizedBox(width: 3),
               ],
               Flexible(
@@ -686,7 +686,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                   ),
                 ),
               ),
@@ -701,7 +701,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
     final isSelected = cartController.paymentMethod.value == key;
     return Expanded(
       child: Material(
-        color: isSelected ? AppColors.primarySoft : Colors.white,
+        color: isSelected ? AppColors.accentSoft(context) : AppColors.card(context),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -718,7 +718,7 @@ class _PaymentModalViewState extends State<PaymentModalView> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.lightBorder,
+                color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                 width: isSelected ? 1.5 : 1.0,
               ),
             ),
@@ -728,24 +728,24 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                 Center(
                   child: Column(
                     children: [
-                      Icon(icon, color: isSelected ? AppColors.primary : AppColors.textSecondary, size: 22),
+                      Icon(icon, color: isSelected ? AppColors.accent(context) : AppColors.textSub(context), size: 22),
                       const SizedBox(height: 4),
                       Text(
                         label,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
+                          color: isSelected ? AppColors.accentDark(context) : AppColors.textSub(context),
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (isSelected)
-                  const Positioned(
+                  Positioned(
                     top: -4,
                     right: 4,
-                    child: Icon(Icons.check_circle_rounded, size: 12, color: AppColors.primary),
+                    child: Icon(Icons.check_circle_rounded, size: 12, color: AppColors.accent(context)),
                   ),
               ],
             ),

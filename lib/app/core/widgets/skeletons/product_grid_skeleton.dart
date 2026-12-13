@@ -33,9 +33,9 @@ class ProductGridSkeleton extends StatelessWidget {
             itemBuilder: (context, index) {
               return Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card(context),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.lightBorder),
+                  border: Border.all(color: AppColors.border(context)),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

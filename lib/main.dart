@@ -48,10 +48,13 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final storageService = Get.find<StorageService>();
     return GetMaterialApp(
       title: 'Cemara Sore POS',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: storageService.themeMode,
       initialRoute: initialRoute,
       getPages: AppPages.routes,
       defaultTransition: Transition.fade,

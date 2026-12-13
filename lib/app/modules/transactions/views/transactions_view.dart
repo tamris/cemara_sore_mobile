@@ -17,7 +17,7 @@ class TransactionsView extends GetView<TransactionsController> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      
       appBar: AppBar(
         title: const Text(
           'Riwayat Transaksi Hari Ini',
@@ -35,7 +35,7 @@ class TransactionsView extends GetView<TransactionsController> {
         children: [
           // 1. Search Bar & Status Filter Tabs
           Container(
-            color: Colors.white,
+            color: AppColors.card(context),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,18 +59,18 @@ class TransactionsView extends GetView<TransactionsController> {
                       horizontal: 14,
                       vertical: 10,
                     ),
-                    fillColor: AppColors.lightBackground,
+                    fillColor: AppColors.surface(context),
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
+                      borderSide: BorderSide(
+                        color: AppColors.border(context),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
+                      borderSide: BorderSide(
+                        color: AppColors.border(context),
                       ),
                     ),
                   ),
@@ -97,24 +97,24 @@ class TransactionsView extends GetView<TransactionsController> {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(20),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primarySoft,
+                          decoration: BoxDecoration(
+                            color: AppColors.accentSoft(context),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.receipt_outlined,
                             size: 48,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           'Belum Ada Transaksi',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -123,9 +123,9 @@ class TransactionsView extends GetView<TransactionsController> {
                               ? 'Tidak ada transaksi dengan metode ini.'
                               : 'Riwayat transaksi hari ini akan muncul di sini.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSub(context),
                             height: 1.4,
                           ),
                         ),
@@ -144,8 +144,8 @@ class TransactionsView extends GetView<TransactionsController> {
                               ),
                             ),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(color: AppColors.primary),
+                              foregroundColor: AppColors.accent(context),
+                              side: BorderSide(color: AppColors.accent(context)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
                               ),
@@ -163,7 +163,7 @@ class TransactionsView extends GetView<TransactionsController> {
               }
 
               return RefreshIndicator(
-                color: AppColors.primary,
+                color: AppColors.accent(context),
                 onRefresh: () => controller.fetchTodayTransactions(),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -243,12 +243,12 @@ class TransactionsView extends GetView<TransactionsController> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const SizedBox(
+                                      SizedBox(
                                         width: 20,
                                         height: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.5,
-                                          color: AppColors.primary,
+                                          color: AppColors.accent(context),
                                         ),
                                       ),
                                       const SizedBox(width: 12),
@@ -256,7 +256,7 @@ class TransactionsView extends GetView<TransactionsController> {
                                         'Memuat transaksi berikutnya...',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: Colors.grey.shade600,
+                                          color: AppColors.textSub(context),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -277,7 +277,7 @@ class TransactionsView extends GetView<TransactionsController> {
                                     'Semua transaksi hari ini telah ditampilkan',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.grey.shade500,
+                                      color: AppColors.textSub(context),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -301,7 +301,8 @@ class TransactionsView extends GetView<TransactionsController> {
   }
 
   Widget _buildStatusTabs() {
-    return Obx(() {
+    return Builder(
+      builder: (context) => Obx(() {
       final selected = controller.selectedTab.value;
       final stats = controller.stats.value;
 
@@ -310,25 +311,29 @@ class TransactionsView extends GetView<TransactionsController> {
           'id': 'completed',
           'label': 'Selesai',
           'count': stats.completed,
-          'color': AppColors.primary,
+          'color': AppColors.accentFill(context),
+          'badgeColor': AppColors.accent(context),
         },
         {
           'id': 'pending',
           'label': 'Open Bill',
           'count': stats.pending,
           'color': AppColors.warning,
+          'badgeColor': AppColors.warning,
         },
         {
           'id': 'cancelled',
           'label': 'Dibatalkan',
           'count': stats.cancelled,
           'color': AppColors.danger,
+          'badgeColor': AppColors.danger,
         },
         {
           'id': 'all',
           'label': 'Semua',
           'count': stats.all,
           'color': AppColors.secondary,
+          'badgeColor': AppColors.secondary,
         },
       ];
 
@@ -341,12 +346,13 @@ class TransactionsView extends GetView<TransactionsController> {
                 children: tabs.map((tab) {
                   final isCurrent = selected == tab['id'];
                   final color = tab['color'] as Color;
+                  final badgeColor = tab['badgeColor'] as Color;
                   final count = tab['count'] as int;
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: Material(
-                      color: isCurrent ? color : AppColors.lightBackground,
+                      color: isCurrent ? color : AppColors.surface(context),
                       borderRadius: BorderRadius.circular(20),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
@@ -359,7 +365,7 @@ class TransactionsView extends GetView<TransactionsController> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: isCurrent ? color : AppColors.lightBorder,
+                              color: isCurrent ? badgeColor : AppColors.border(context),
                               width: 1.2,
                             ),
                           ),
@@ -375,7 +381,7 @@ class TransactionsView extends GetView<TransactionsController> {
                                       : FontWeight.w600,
                                   color: isCurrent
                                       ? Colors.white
-                                      : AppColors.textPrimary,
+                                      : AppColors.textMain(context),
                                 ),
                               ),
                               if (count > 0) ...[
@@ -388,7 +394,7 @@ class TransactionsView extends GetView<TransactionsController> {
                                   decoration: BoxDecoration(
                                     color: isCurrent
                                         ? Colors.white.withAlpha(50)
-                                        : color.withAlpha(30),
+                                        : badgeColor.withAlpha(30),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -396,7 +402,7 @@ class TransactionsView extends GetView<TransactionsController> {
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
-                                      color: isCurrent ? Colors.white : color,
+                                      color: isCurrent ? Colors.white : badgeColor,
                                     ),
                                   ),
                                 ),
@@ -412,19 +418,20 @@ class TransactionsView extends GetView<TransactionsController> {
             ),
           ),
           const SizedBox(width: 8),
-          _buildPaymentDropdown(),
+          _buildPaymentDropdown(context),
         ],
       );
-    });
+    }),
+    );
   }
 
-  Widget _buildPaymentDropdown() {
+  Widget _buildPaymentDropdown(BuildContext context) {
     final currentMethod = controller.selectedPaymentMethod.value;
     final bool isFiltered = currentMethod != 'all';
 
     String currentLabel = 'Metode';
     IconData currentIcon = Icons.filter_list_rounded;
-    Color currentColor = AppColors.textSecondary;
+    Color currentColor = AppColors.textSub(context);
 
     switch (currentMethod) {
       case 'cash':
@@ -445,7 +452,7 @@ class TransactionsView extends GetView<TransactionsController> {
       default:
         currentLabel = 'Metode';
         currentIcon = Icons.filter_list_rounded;
-        currentColor = AppColors.textSecondary;
+        currentColor = AppColors.textSub(context);
     }
 
     return PopupMenuButton<String>(
@@ -456,20 +463,22 @@ class TransactionsView extends GetView<TransactionsController> {
       shadowColor: Colors.black.withAlpha(40),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.lightBorder, width: 1.2),
+        side: BorderSide(color: AppColors.border(context), width: 1.2),
       ),
-      color: Colors.white,
+      color: AppColors.card(context),
       initialValue: currentMethod,
       onSelected: (val) => controller.changePaymentMethod(val),
       itemBuilder: (context) => [
         _buildPaymentMenuItem(
+          context: context,
           value: 'all',
           label: 'Semua Metode',
           icon: Icons.tune_rounded,
-          color: AppColors.textSecondary,
+          color: AppColors.textSub(context),
           isSelected: currentMethod == 'all',
         ),
         _buildPaymentMenuItem(
+          context: context,
           value: 'cash',
           label: 'Tunai (Cash)',
           icon: Icons.payments_outlined,
@@ -477,6 +486,7 @@ class TransactionsView extends GetView<TransactionsController> {
           isSelected: currentMethod == 'cash',
         ),
         _buildPaymentMenuItem(
+          context: context,
           value: 'qris',
           label: 'QRIS Digital',
           icon: Icons.qr_code_2_rounded,
@@ -484,6 +494,7 @@ class TransactionsView extends GetView<TransactionsController> {
           isSelected: currentMethod == 'qris',
         ),
         _buildPaymentMenuItem(
+          context: context,
           value: 'transfer',
           label: 'Transfer Bank',
           icon: Icons.account_balance_outlined,
@@ -494,14 +505,14 @@ class TransactionsView extends GetView<TransactionsController> {
       child: Material(
         color: isFiltered
             ? currentColor.withAlpha(22)
-            : AppColors.lightBackground,
+            : AppColors.surface(context),
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isFiltered ? currentColor : AppColors.lightBorder,
+              color: isFiltered ? currentColor : AppColors.border(context),
               width: 1.2,
             ),
           ),
@@ -511,7 +522,7 @@ class TransactionsView extends GetView<TransactionsController> {
               Icon(
                 currentIcon,
                 size: 15,
-                color: isFiltered ? currentColor : AppColors.textSecondary,
+                color: isFiltered ? currentColor : AppColors.textSub(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -519,14 +530,14 @@ class TransactionsView extends GetView<TransactionsController> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isFiltered ? FontWeight.bold : FontWeight.w600,
-                  color: isFiltered ? currentColor : AppColors.textPrimary,
+                  color: isFiltered ? currentColor : AppColors.textMain(context),
                 ),
               ),
               const SizedBox(width: 4),
               Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: 16,
-                color: isFiltered ? currentColor : AppColors.textSecondary,
+                color: isFiltered ? currentColor : AppColors.textSub(context),
               ),
             ],
           ),
@@ -536,6 +547,7 @@ class TransactionsView extends GetView<TransactionsController> {
   }
 
   PopupMenuItem<String> _buildPaymentMenuItem({
+    required BuildContext context,
     required String value,
     required String label,
     required IconData icon,
@@ -563,8 +575,8 @@ class TransactionsView extends GetView<TransactionsController> {
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
+                    ? AppColors.textMain(context)
+                    : AppColors.textSub(context),
               ),
             ),
           ),
@@ -572,8 +584,8 @@ class TransactionsView extends GetView<TransactionsController> {
             Icon(
               Icons.check_circle_rounded,
               size: 18,
-              color: color == AppColors.textSecondary
-                  ? AppColors.primary
+              color: color == AppColors.textSub(context)
+                  ? AppColors.accent(context)
                   : color,
             ),
         ],
@@ -614,9 +626,9 @@ class TransactionsView extends GetView<TransactionsController> {
                       '${item.quantity}x ${item.name}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                   ),
@@ -639,10 +651,10 @@ class TransactionsView extends GetView<TransactionsController> {
                 '+$remainingItems item lainnya... (Ketuk untuk rincian)',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
-                  color: AppColors.primary,
+                  color: AppColors.accent(context),
                 ),
               ),
             ),
@@ -666,10 +678,10 @@ class TransactionsView extends GetView<TransactionsController> {
                     child: Text(
                       tx.invoiceNumber,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                   ),
@@ -681,10 +693,10 @@ class TransactionsView extends GetView<TransactionsController> {
                     ),
                     decoration: BoxDecoration(
                       color: tx.isCompleted
-                          ? AppColors.primarySoft
+                          ? AppColors.accentSoft(context)
                           : (tx.isPending
-                                ? AppColors.warningSoft
-                                : AppColors.dangerSoft),
+                                ? AppColors.warningBg(context)
+                                : AppColors.dangerBg(context)),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -695,7 +707,7 @@ class TransactionsView extends GetView<TransactionsController> {
                         fontSize: 9.5,
                         fontWeight: FontWeight.bold,
                         color: tx.isCompleted
-                            ? AppColors.primaryDark
+                            ? AppColors.accentDark(context)
                             : (tx.isPending
                                   ? AppColors.warning
                                   : AppColors.danger),
@@ -710,7 +722,7 @@ class TransactionsView extends GetView<TransactionsController> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
+                        color: AppColors.warningBg(context),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: AppColors.warning.withAlpha(120),
@@ -739,24 +751,24 @@ class TransactionsView extends GetView<TransactionsController> {
                     vertical: 2.5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time_rounded,
                         size: 11,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                       const SizedBox(width: 3.5),
                       Text(
                         tx.formattedTime,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textMain(context),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -787,7 +799,7 @@ class TransactionsView extends GetView<TransactionsController> {
                   ? Icons.restaurant_rounded
                   : Icons.shopping_bag_outlined,
               tx.isDineIn ? 'Dine In' : 'Take Away',
-              tx.isDineIn ? AppColors.primary : const Color(0xFFD97706),
+              tx.isDineIn ? AppColors.accent(context) : const Color(0xFFD97706),
             ),
 
             // Nomor Meja (jika diisi)
@@ -847,21 +859,21 @@ class TransactionsView extends GetView<TransactionsController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Total Pembayaran',
                     style: TextStyle(
                       fontSize: 10,
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSub(context),
                     ),
                   ),
                   Text(
                     CurrencyFormatter.format(tx.total),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryDark,
+                      color: AppColors.accentDark(context),
                     ),
                   ),
                 ],
@@ -870,9 +882,9 @@ class TransactionsView extends GetView<TransactionsController> {
             const SizedBox(width: 8),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.lightBackground,
-                foregroundColor: AppColors.textPrimary,
-                side: const BorderSide(color: AppColors.lightBorder),
+                
+                foregroundColor: AppColors.textMain(context),
+                side: BorderSide(color: AppColors.border(context)),
                 elevation: 0,
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
@@ -901,7 +913,7 @@ class TransactionsView extends GetView<TransactionsController> {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.lightBorder, width: 1.2),
+        side: BorderSide(color: AppColors.border(context), width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

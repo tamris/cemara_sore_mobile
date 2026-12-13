@@ -25,10 +25,10 @@ class OnlineOrderCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card(context),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: order.isPending ? AppColors.warning.withAlpha(120) : AppColors.lightBorder,
+          color: order.isPending ? AppColors.warning.withAlpha(120) : AppColors.border(context),
           width: order.isPending ? 1.5 : 1,
         ),
         boxShadow: [
@@ -58,7 +58,7 @@ class OnlineOrderCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: order.isDineIn ? AppColors.primarySoft : AppColors.secondarySoft,
+                        color: order.isDineIn ? AppColors.accentSoft(context) : AppColors.secondaryBg(context),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -67,7 +67,7 @@ class OnlineOrderCard extends StatelessWidget {
                           Icon(
                             order.isDineIn ? Icons.table_restaurant_rounded : Icons.shopping_bag_outlined,
                             size: 14,
-                            color: order.isDineIn ? AppColors.primary : AppColors.secondary,
+                            color: order.isDineIn ? AppColors.accent(context) : AppColors.secondary,
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -75,7 +75,7 @@ class OnlineOrderCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: order.isDineIn ? AppColors.primaryDark : AppColors.secondary,
+                              color: order.isDineIn ? AppColors.accentDark(context) : AppColors.secondary,
                             ),
                           ),
                         ],
@@ -86,10 +86,10 @@ class OnlineOrderCard extends StatelessWidget {
                     // Nomor Pesanan
                     Text(
                       order.shortOrderNumber,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                     const Spacer(),
@@ -125,15 +125,15 @@ class OnlineOrderCard extends StatelessWidget {
                 // 2. Info Pelanggan & Waktu
                 Row(
                   children: [
-                    const Icon(Icons.person_outline_rounded, size: 16, color: AppColors.textSecondary),
+                    Icon(Icons.person_outline_rounded, size: 16, color: AppColors.textSub(context)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         order.customerName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textMain(context),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -142,23 +142,23 @@ class OnlineOrderCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.access_time_rounded, size: 12, color: AppColors.textSecondary),
+                        Icon(Icons.access_time_rounded, size: 12, color: AppColors.textSub(context)),
                         const SizedBox(width: 4),
                         Text(
                           order.formattedTime,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSub(context),
                           ),
                         ),
                         if (order.displayTimeAgo.isNotEmpty) ...[
                           const SizedBox(width: 4),
                           Text(
                             '• ${order.displayTimeAgo}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                             ),
                           ),
                         ],
@@ -184,15 +184,15 @@ class OnlineOrderCard extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.lightBackground,
+                                    color: AppColors.surface(context),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     '${item.quantity}x',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.accentDark(context),
                                     ),
                                   ),
                                 ),
@@ -203,10 +203,10 @@ class OnlineOrderCard extends StatelessWidget {
                                     children: [
                                       Text(
                                         item.productName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w500,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.textMain(context),
                                         ),
                                       ),
                                       if (item.addons.isNotEmpty)
@@ -219,19 +219,19 @@ class OnlineOrderCard extends StatelessWidget {
                                               return Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                                 decoration: BoxDecoration(
-                                                  color: AppColors.primarySoft,
+                                                  color: AppColors.accentSoft(context),
                                                   borderRadius: BorderRadius.circular(4),
                                                   border: Border.all(
-                                                    color: AppColors.primary.withAlpha(50),
+                                                    color: AppColors.accent(context).withAlpha(50),
                                                     width: 0.8,
                                                   ),
                                                 ),
                                                 child: Text(
                                                   '+ ${addon.name}${addon.price > 0 ? ' (+${addon.formattedPrice})' : ''}',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 10.5,
                                                     fontWeight: FontWeight.w600,
-                                                    color: AppColors.primaryDark,
+                                                    color: AppColors.accentDark(context),
                                                   ),
                                                 ),
                                               );
@@ -255,10 +255,10 @@ class OnlineOrderCard extends StatelessWidget {
                                 ),
                                 Text(
                                   item.formattedSubtotal,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.textMain(context),
                                   ),
                                 ),
                               ],
@@ -279,7 +279,7 @@ class OnlineOrderCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.successSoft,
+                        color: AppColors.successBg(context),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Row(
@@ -300,16 +300,16 @@ class OnlineOrderCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text(
+                        Text(
                           'Total Pesanan',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 10.5, color: AppColors.textSub(context)),
                         ),
                         Text(
                           order.formattedTotal,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                           ),
                         ),
                       ],
@@ -350,7 +350,7 @@ class OnlineOrderCard extends StatelessWidget {
           Expanded(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -377,8 +377,8 @@ class OnlineOrderCard extends StatelessWidget {
           // Cetak Dapur
           IconButton.outlined(
             style: IconButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
+              foregroundColor: AppColors.accent(context),
+              side: BorderSide(color: AppColors.accent(context)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             tooltip: 'Cetak Tiket Dapur',
@@ -391,7 +391,7 @@ class OnlineOrderCard extends StatelessWidget {
           Expanded(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -414,8 +414,8 @@ class OnlineOrderCard extends StatelessWidget {
           // Cetak Struk
           IconButton.outlined(
             style: IconButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
+              foregroundColor: AppColors.accent(context),
+              side: BorderSide(color: AppColors.accent(context)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             tooltip: 'Cetak Struk Pelanggan',
@@ -452,8 +452,8 @@ class OnlineOrderCard extends StatelessWidget {
         if (order.isCompleted)
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
+              foregroundColor: AppColors.accent(context),
+              side: BorderSide(color: AppColors.accent(context)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.print_rounded, size: 16),
@@ -486,9 +486,9 @@ class OnlineOrderCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Masukkan alasan penolakan/pembatalan pesanan online ini:',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSub(context)),
             ),
             const SizedBox(height: 12),
             TextField(

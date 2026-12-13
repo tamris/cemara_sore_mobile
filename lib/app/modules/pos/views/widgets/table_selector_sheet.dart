@@ -73,8 +73,8 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.card(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
@@ -89,16 +89,16 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.lightBorder,
+                  color: AppColors.border(context),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             const SizedBox(height: 16),
 
-            const Text(
+            Text(
               'Tipe Pesanan & Meja',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
             ),
             const SizedBox(height: 16),
 
@@ -119,9 +119,9 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Pilih Nomor Meja:',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   // Legenda
                   Row(
@@ -154,16 +154,16 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
                       final isOccupied = occupied.contains(tableNum) || occupied.contains('${index + 1}');
                       final isSelected = _isSameTable(_selectedTable, tableNum);
 
-                      Color bgColor = Colors.white;
+                      Color bgColor = AppColors.card(context);
                       Color borderColor = AppColors.tableAvailable;
-                      Color textColor = AppColors.textPrimary;
+                      Color textColor = AppColors.textMain(context);
 
                       if (isSelected) {
-                        bgColor = AppColors.primary;
-                        borderColor = AppColors.primary;
+                        bgColor = AppColors.accentFill(context);
+                        borderColor = AppColors.accent(context);
                         textColor = Colors.white;
                       } else if (isOccupied) {
-                        bgColor = AppColors.dangerSoft;
+                        bgColor = AppColors.dangerBg(context);
                         borderColor = AppColors.tableOccupied;
                         textColor = AppColors.tableOccupied;
                       }
@@ -240,19 +240,19 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Nama Pelanggan (Opsional)',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                 ),
                 TextButton.icon(
                   onPressed: () {
                     Navigator.of(context).pop();
                     MemberSelectorModal.show(context);
                   },
-                  icon: const Icon(Icons.card_membership_rounded, size: 15, color: AppColors.primary),
-                  label: const Text(
+                  icon: Icon(Icons.card_membership_rounded, size: 15, color: AppColors.accent(context)),
+                  label: Text(
                     'Pilih Member WA',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.accent(context)),
                   ),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -299,7 +299,7 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
     final isSelected = _selectedOrderType == type;
     return Expanded(
       child: Material(
-        color: isSelected ? AppColors.primarySoft : Colors.white,
+        color: isSelected ? AppColors.accentSoft(context) : AppColors.card(context),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -313,20 +313,20 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.lightBorder,
+                color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                 width: 1.5,
               ),
             ),
             child: Column(
               children: [
-                Icon(icon, color: isSelected ? AppColors.primary : AppColors.textSecondary, size: 22),
+                Icon(icon, color: isSelected ? AppColors.accent(context) : AppColors.textSub(context), size: 22),
                 const SizedBox(height: 4),
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
+                    color: isSelected ? AppColors.accentDark(context) : AppColors.textSub(context),
                   ),
                 ),
               ],
@@ -346,7 +346,7 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        Text(label, style: TextStyle(fontSize: 11, color: AppColors.textSub(context))),
       ],
     );
   }

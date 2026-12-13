@@ -185,7 +185,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -207,7 +207,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: isEditMode ? AppColors.primarySoft : AppColors.lightBackground,
+                        color: isEditMode ? AppColors.accentSoft(context) : AppColors.surface(context),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -216,7 +216,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                           Icon(
                             isEditMode ? Icons.edit_rounded : Icons.tune_rounded,
                             size: 14,
-                            color: isEditMode ? AppColors.primaryDark : AppColors.textSecondary,
+                            color: isEditMode ? AppColors.accentDark(context) : AppColors.textSub(context),
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -224,7 +224,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: isEditMode ? AppColors.primaryDark : AppColors.textPrimary,
+                              color: isEditMode ? AppColors.accentDark(context) : AppColors.textMain(context),
                             ),
                           ),
                         ],
@@ -248,7 +248,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                         ],
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
+                          icon: Icon(Icons.close_rounded, color: AppColors.textSub(context), size: 20),
                           tooltip: 'Tutup',
                           onPressed: () => Navigator.of(context).pop(),
                         ),
@@ -268,10 +268,10 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                         children: [
                           Text(
                             widget.product.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -279,10 +279,10 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                             children: [
                               Text(
                                 CurrencyFormatter.format(widget.product.price),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryDark,
+                                  color: AppColors.accentDark(context),
                                 ),
                               ),
                               if (_totalAddonsPrice > 0) ...[
@@ -290,15 +290,15 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySoft,
+                                    color: AppColors.accentSoft(context),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     '+ ${CurrencyFormatter.format(_totalAddonsPrice)}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.accentDark(context),
                                     ),
                                   ),
                                 ),
@@ -311,9 +311,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                     // Quantity Stepper
                     Container(
                       decoration: BoxDecoration(
-                        color: AppColors.lightBackground,
+                        color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
                       child: Row(
                         children: [
@@ -350,9 +350,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                 // Opsi Kustomisasi Minuman (Gula & Es) vs Makanan (Pedas & Request Khusus)
                 if (_isDrink) ...[
                   // Level Gula (3 Opsi Sama Rata)
-                  const Text(
+                  Text(
                     'Level Gula (Sugar):',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   const SizedBox(height: 8),
                   _buildEqualWidthSelector(
@@ -363,9 +363,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   const SizedBox(height: 16),
 
                   // Level Es (4 Opsi Sama Rata)
-                  const Text(
+                  Text(
                     'Level Es (Ice):',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   const SizedBox(height: 8),
                   _buildEqualWidthSelector(
@@ -376,9 +376,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   const SizedBox(height: 16),
                 ] else ...[
                   // 1. Level Pedas (Single-Select: Hanya bisa pilih 1 opsi)
-                  const Text(
+                  Text(
                     'Tingkat Kepedasan:',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   const SizedBox(height: 8),
                   _buildEqualWidthSelector(
@@ -393,9 +393,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   const SizedBox(height: 16),
 
                   // 2. Request Khusus Makanan (Multi-Select: Bisa pilih lebih dari 1)
-                  const Text(
+                  Text(
                     'Request Khusus Makanan:',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                   ),
                   const SizedBox(height: 8),
                   _buildMultiSelectRow(
@@ -419,31 +419,31 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Pilihan Add-on & Topping:',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textMain(context),
                         ),
                       ),
                       if (_selectedAddonIds.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySoft,
+                            color: AppColors.accentSoft(context),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: AppColors.primary.withAlpha(60),
+                              color: AppColors.accent(context).withAlpha(60),
                               width: 0.8,
                             ),
                           ),
                           child: Text(
                             '${_selectedAddonIds.length} dipilih',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accentDark(context),
                             ),
                           ),
                         ),
@@ -463,9 +463,9 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                 ],
 
                 // Catatan Tambahan (Opsional)
-                const Text(
+                Text(
                   'Catatan Tambahan Manual (Opsional):',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -474,7 +474,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                     hintText: _isDrink
                         ? 'Misal: Kurang manis, tanpa sedotan...'
                         : 'Misal: Saus jangan dicampur, kuah sedikit...',
-                    prefixIcon: const Icon(Icons.edit_note_rounded, color: AppColors.textSecondary),
+                    prefixIcon: Icon(Icons.edit_note_rounded, color: AppColors.textSub(context)),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -485,7 +485,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.accentFill(context),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       elevation: 0,
@@ -556,7 +556,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2.5),
             child: Material(
-              color: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+              color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
               borderRadius: BorderRadius.circular(10),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
@@ -567,7 +567,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.lightBorder,
+                      color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                       width: isSelected ? 1.4 : 1.0,
                     ),
                   ),
@@ -576,7 +576,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isSelected) ...[
-                        const Icon(Icons.check_rounded, size: 13, color: AppColors.primaryDark),
+                        Icon(Icons.check_rounded, size: 13, color: AppColors.accentDark(context)),
                         const SizedBox(width: 2.5),
                       ],
                       Flexible(
@@ -589,7 +589,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                              color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                             ),
                           ),
                         ),
@@ -618,7 +618,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3.0),
             child: Material(
-              color: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+              color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
               borderRadius: BorderRadius.circular(10),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
@@ -629,7 +629,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.lightBorder,
+                      color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                       width: isSelected ? 1.5 : 1.0,
                     ),
                   ),
@@ -638,7 +638,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isSelected) ...[
-                        const Icon(Icons.check_rounded, size: 14, color: AppColors.primaryDark),
+                        Icon(Icons.check_rounded, size: 14, color: AppColors.accentDark(context)),
                         const SizedBox(width: 3),
                       ],
                       Flexible(
@@ -649,7 +649,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                            color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                           ),
                         ),
                       ),
@@ -667,7 +667,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
   /// Card Pilihan Add-on & Topping Full-Width Elegan & Rapi
   Widget _buildAddonTile(AddonModel addon, bool isSelected) {
     return Material(
-      color: isSelected ? AppColors.primarySoft : Colors.white,
+      color: isSelected ? AppColors.accentSoft(context) : AppColors.card(context),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -685,7 +685,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.lightBorder,
+              color: isSelected ? AppColors.accent(context) : AppColors.border(context),
               width: isSelected ? 1.4 : 1.0,
             ),
           ),
@@ -697,10 +697,10 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                 width: 19,
                 height: 19,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : Colors.transparent,
+                  color: isSelected ? AppColors.accentFill(context) : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                   border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.textMuted.withAlpha(120),
+                    color: isSelected ? AppColors.accent(context) : AppColors.textMuted.withAlpha(120),
                     width: 1.5,
                   ),
                 ),
@@ -716,7 +716,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                   ),
                 ),
               ),
@@ -725,10 +725,10 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : AppColors.lightBackground,
+                  color: isSelected ? AppColors.card(context) : AppColors.surface(context),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: isSelected ? AppColors.primary.withAlpha(80) : AppColors.lightBorder,
+                    color: isSelected ? AppColors.accent(context).withAlpha(80) : AppColors.border(context),
                     width: 0.8,
                   ),
                 ),
@@ -737,7 +737,7 @@ class _ProductCustomizationSheetState extends State<ProductCustomizationSheet> {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
+                    color: isSelected ? AppColors.accentDark(context) : AppColors.textSub(context),
                   ),
                 ),
               ),

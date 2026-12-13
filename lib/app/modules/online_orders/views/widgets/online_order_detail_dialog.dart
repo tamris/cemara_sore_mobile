@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../data/models/online_order_model.dart';
@@ -51,7 +52,7 @@ class OnlineOrderDetailDialog {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: order.isDineIn ? AppColors.primarySoft : AppColors.secondarySoft,
+                                color: order.isDineIn ? AppColors.accentSoft(context) : AppColors.secondaryBg(context),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -59,7 +60,7 @@ class OnlineOrderDetailDialog {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: order.isDineIn ? AppColors.primaryDark : AppColors.secondary,
+                                  color: order.isDineIn ? AppColors.accentDark(context) : AppColors.secondary,
                                 ),
                               ),
                             ),
@@ -68,13 +69,13 @@ class OnlineOrderDetailDialog {
                         const SizedBox(height: 2),
                         Text(
                           order.invoiceNumber,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textSecondary),
+                    icon: Icon(Icons.close_rounded, size: 20, color: AppColors.textSub(context)),
                     onPressed: () => Navigator.of(dialogContext).pop(),
                   ),
                 ],
@@ -91,9 +92,9 @@ class OnlineOrderDetailDialog {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.lightBackground,
+                          color: AppColors.surface(context),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.lightBorder),
+                          border: Border.all(color: AppColors.border(context)),
                         ),
                         child: Column(
                           children: [
@@ -109,14 +110,14 @@ class OnlineOrderDetailDialog {
                               customValue: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.access_time_rounded, size: 13, color: AppColors.textSecondary),
+                                  Icon(Icons.access_time_rounded, size: 13, color: AppColors.textSub(context)),
                                   const SizedBox(width: 4),
                                   Text(
                                     order.formattedCreatedAt,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.textMain(context),
                                     ),
                                   ),
                                   if (order.displayTimeAgo.isNotEmpty) ...[
@@ -124,16 +125,16 @@ class OnlineOrderDetailDialog {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF1F5F9),
+                                        color: AppColors.surface(context),
                                         borderRadius: BorderRadius.circular(4),
-                                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                                        border: Border.all(color: AppColors.border(context)),
                                       ),
                                       child: Text(
                                         order.displayTimeAgo,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w600,
-                                          color: Color(0xFF64748B),
+                                          color: AppColors.textSub(context),
                                         ),
                                       ),
                                     ),
@@ -155,7 +156,7 @@ class OnlineOrderDetailDialog {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.dangerSoft,
+                            color: AppColors.dangerBg(context),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: AppColors.danger.withAlpha(60)),
                           ),
@@ -200,9 +201,9 @@ class OnlineOrderDetailDialog {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.card(context),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.lightBorder),
+                            border: Border.all(color: AppColors.border(context)),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,15 +211,15 @@ class OnlineOrderDetailDialog {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primarySoft,
+                                  color: AppColors.accentSoft(context),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   '${item.quantity}x',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryDark,
+                                    color: AppColors.accentDark(context),
                                   ),
                                 ),
                               ),
@@ -229,18 +230,18 @@ class OnlineOrderDetailDialog {
                                   children: [
                                     Text(
                                       item.productName,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
+                                        color: AppColors.textMain(context),
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       item.formattedPrice,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11.5,
-                                        color: AppColors.textSecondary,
+                                        color: AppColors.textSub(context),
                                       ),
                                     ),
                                     if (item.addons.isNotEmpty) ...[
@@ -252,19 +253,19 @@ class OnlineOrderDetailDialog {
                                           return Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: AppColors.primarySoft,
+                                              color: AppColors.accentSoft(context),
                                               borderRadius: BorderRadius.circular(4),
                                               border: Border.all(
-                                                color: AppColors.primary.withAlpha(50),
+                                                color: AppColors.accent(context).withAlpha(50),
                                                 width: 0.8,
                                               ),
                                             ),
                                             child: Text(
                                               '+ ${addon.name}${addon.price > 0 ? ' (+${addon.formattedPrice})' : ''}',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
-                                                color: AppColors.primaryDark,
+                                                color: AppColors.accentDark(context),
                                               ),
                                             ),
                                           );
@@ -276,7 +277,7 @@ class OnlineOrderDetailDialog {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: AppColors.warningSoft,
+                                          color: AppColors.warningBg(context),
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -294,10 +295,10 @@ class OnlineOrderDetailDialog {
                               ),
                               Text(
                                 item.formattedSubtotal,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.textMain(context),
                                 ),
                               ),
                             ],
@@ -310,7 +311,7 @@ class OnlineOrderDetailDialog {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.lightBackground,
+                          color: AppColors.surface(context),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Column(
@@ -341,7 +342,7 @@ class OnlineOrderDetailDialog {
                   // Tombol Cetak Tiket Dapur
                   IconButton.outlined(
                     tooltip: 'Cetak Tiket Dapur',
-                    icon: const Icon(Icons.soup_kitchen_rounded, color: AppColors.primary, size: 20),
+                    icon: Icon(Icons.soup_kitchen_rounded, color: AppColors.accent(context), size: 20),
                     onPressed: () => controller.printKitchenSlip(order),
                   ),
                   const SizedBox(width: 8),
@@ -349,7 +350,7 @@ class OnlineOrderDetailDialog {
                   // Tombol Cetak Struk Kasir
                   IconButton.outlined(
                     tooltip: 'Cetak Struk',
-                    icon: const Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 20),
+                    icon: Icon(Icons.receipt_long_rounded, color: AppColors.accent(context), size: 20),
                     onPressed: () => controller.printCustomerReceipt(order),
                   ),
                   const SizedBox(width: 8),
@@ -375,7 +376,7 @@ class OnlineOrderDetailDialog {
     if (order.isPending) {
       return ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.accentFill(Get.context!),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -392,7 +393,7 @@ class OnlineOrderDetailDialog {
     if (order.isProcessing) {
       return ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.accentFill(Get.context!),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -444,7 +445,7 @@ class OnlineOrderDetailDialog {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+        Text(label, style: TextStyle(fontSize: 12.5, color: AppColors.textSub(Get.context!))),
         const SizedBox(width: 8),
         if (customValue != null)
           Flexible(child: customValue)
@@ -456,7 +457,7 @@ class OnlineOrderDetailDialog {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                color: valueColor ?? AppColors.textPrimary,
+                color: valueColor ?? AppColors.textMain(Get.context!),
               ),
             ),
           ),
@@ -473,7 +474,7 @@ class OnlineOrderDetailDialog {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: isBold ? AppColors.textPrimary : AppColors.textSecondary,
+            color: isBold ? AppColors.textMain(Get.context!) : AppColors.textSub(Get.context!),
           ),
         ),
         Text(
@@ -481,7 +482,7 @@ class OnlineOrderDetailDialog {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            color: color ?? (isBold ? AppColors.primaryDark : AppColors.textPrimary),
+            color: color ?? (isBold ? AppColors.accentDark(Get.context!) : AppColors.textMain(Get.context!)),
           ),
         ),
       ],

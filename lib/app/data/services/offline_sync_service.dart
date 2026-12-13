@@ -122,23 +122,29 @@ class OfflineSyncService extends GetxService {
     refreshCount();
     final count = pendingCount.value;
 
+    final ctx = Get.context;
     Get.dialog(
       AlertDialog(
+        backgroundColor: ctx != null ? AppColors.card(ctx) : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.warningSoft,
+                color: ctx != null ? AppColors.warningBg(ctx) : AppColors.warningSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.cloud_sync_rounded, color: AppColors.warning, size: 22),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'Sinkronisasi Offline',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: ctx != null ? AppColors.textMain(ctx) : AppColors.textPrimary,
+              ),
             ),
           ],
         ),
@@ -148,23 +154,34 @@ class OfflineSyncService extends GetxService {
           children: [
             Text(
               'Terdapat $count data offline (transaksi & shift kasir) yang tersimpan di perangkat ini.',
-              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 13,
+                color: ctx != null ? AppColors.textMain(ctx) : AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Pastikan perangkat terhubung ke internet dan backend aktif untuk menyinkronkan data transaksi.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 12,
+                color: ctx != null ? AppColors.textSub(ctx) : AppColors.textSecondary,
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Tutup', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Tutup',
+              style: TextStyle(
+                color: ctx != null ? AppColors.textSub(ctx) : AppColors.textSecondary,
+              ),
+            ),
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: ctx != null ? AppColors.accentFill(ctx) : AppColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),

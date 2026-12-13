@@ -184,7 +184,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
         constraints: const BoxConstraints(maxWidth: 580),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
@@ -207,13 +207,13 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.primaryLight.withAlpha(100), width: 1.5),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.swap_horiz_rounded,
-                        color: AppColors.primaryDark,
+                        color: AppColors.accentDark(context),
                         size: 28,
                       ),
                     ),
@@ -222,20 +222,20 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Ubah Metode Pembayaran',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             'Invoice: ${widget.transaction.invoiceNumber}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                             ),
                           ),
                         ],
@@ -255,9 +255,9 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -265,22 +265,22 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'TOTAL TAGIHAN',
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                               letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             CurrencyFormatter.format(_currentGrandTotal),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accentDark(context),
                             ),
                           ),
                         ],
@@ -288,12 +288,12 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
+                          Text(
                             'METODE SAAT INI',
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                               letterSpacing: 0.8,
                             ),
                           ),
@@ -301,7 +301,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.secondarySoft,
+                              color: AppColors.secondaryBg(context),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: AppColors.secondaryLight.withAlpha(80)),
                             ),
@@ -322,12 +322,12 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                 const SizedBox(height: 22),
 
                 // 3. Pilihan Metode Baru (Metode saat ini otomatis di-disable)
-                const Text(
+                Text(
                   'Pilih Metode Pembayaran Baru:',
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textMain(context),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -345,12 +345,12 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
 
                 // 4. Form Dinamis: Tunai vs Non-Tunai
                 if (_selectedMethod == 'cash') ...[
-                  const Text(
+                  Text(
                     'Uang Tunai Diterima Kasir:',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.textMain(context),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -362,17 +362,17 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       CurrencyInputFormatter(),
                     ],
                     onChanged: _onPaidAmountChanged,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.textMain(context),
                     ),
                     decoration: InputDecoration(
                       prefixText: 'Rp ',
-                      prefixStyle: const TextStyle(
+                      prefixStyle: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear_rounded, size: 18),
@@ -384,19 +384,19 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                         },
                       ),
                       filled: true,
-                      fillColor: AppColors.lightBackground,
+                      fillColor: AppColors.surface(context),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                        borderSide: BorderSide(color: AppColors.border(context)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                        borderSide: BorderSide(color: AppColors.border(context)),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                        borderSide: BorderSide(color: AppColors.accent(context), width: 2),
                       ),
                     ),
                   ),
@@ -410,7 +410,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: (_enteredPaid >= _currentGrandTotal) ? AppColors.successSoft : AppColors.dangerSoft,
+                      color: (_enteredPaid >= _currentGrandTotal) ? AppColors.successBg(context) : AppColors.dangerBg(context),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: (_enteredPaid >= _currentGrandTotal)
@@ -447,7 +447,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.infoSoft,
+                      color: AppColors.infoBg(context),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.info.withAlpha(60)),
                     ),
@@ -458,9 +458,9 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                         Expanded(
                           child: Text(
                             'Transaksi akan dialihkan ke ${_selectedMethod.toUpperCase()}. Tagihan otomatis diset lunas pas sebesar ${CurrencyFormatter.format(_currentGrandTotal)} tanpa uang kembalian.',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                               height: 1.35,
                             ),
                           ),
@@ -478,13 +478,13 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(color: AppColors.lightBorder),
+                          side: BorderSide(color: AppColors.border(context)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                        child: const Text(
+                        child: Text(
                           'Batal',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSub(context)),
                         ),
                       ),
                     ),
@@ -493,7 +493,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                       flex: 2,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.accentFill(context),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -547,13 +547,13 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           decoration: BoxDecoration(
             color: isCurrent
-                ? AppColors.lightBackground.withAlpha(200)
-                : (isSelected ? AppColors.primarySoft : Colors.white),
+                ? AppColors.surface(context).withAlpha(200)
+                : (isSelected ? AppColors.accentSoft(context) : AppColors.card(context)),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isCurrent
-                  ? AppColors.lightBorder.withAlpha(120)
-                  : (isSelected ? AppColors.primary : AppColors.lightBorder),
+                  ? AppColors.border(context).withAlpha(120)
+                  : (isSelected ? AppColors.accent(context) : AppColors.border(context)),
               width: isSelected ? 2.0 : 1.0,
             ),
           ),
@@ -565,7 +565,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                 size: 26,
                 color: isCurrent
                     ? AppColors.textMuted
-                    : (isSelected ? AppColors.primaryDark : AppColors.textSecondary),
+                    : (isSelected ? AppColors.accentDark(context) : AppColors.textSub(context)),
               ),
               const SizedBox(height: 8),
               Text(
@@ -576,7 +576,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                   color: isCurrent
                       ? AppColors.textMuted
-                      : (isSelected ? AppColors.primaryDark : AppColors.textPrimary),
+                      : (isSelected ? AppColors.accentDark(context) : AppColors.textMain(context)),
                 ),
               ),
               const SizedBox(height: 5),
@@ -600,15 +600,15 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(30),
+                    color: AppColors.accent(context).withAlpha(30),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Dipilih',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryDark,
+                      color: AppColors.accentDark(context),
                     ),
                   ),
                 )
@@ -672,7 +672,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
     bool showCheck = false,
   }) {
     return Material(
-      color: isSelected ? AppColors.primarySoft : AppColors.lightBackground,
+      color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -687,7 +687,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.lightBorder,
+              color: isSelected ? AppColors.accent(context) : AppColors.border(context),
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -696,7 +696,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (showCheck && isSelected) ...[
-                const Icon(Icons.check_circle_rounded, size: 13, color: AppColors.primary),
+                Icon(Icons.check_circle_rounded, size: 13, color: AppColors.accent(context)),
                 const SizedBox(width: 3),
               ],
               Flexible(
@@ -707,7 +707,7 @@ class _ChangePaymentMethodDialogState extends State<ChangePaymentMethodDialog> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                   ),
                 ),
               ),

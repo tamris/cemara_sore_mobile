@@ -30,7 +30,7 @@ class MemberCartTile extends StatelessWidget {
             vertical: isCompact ? 4 : 6,
           ),
           child: Material(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -46,7 +46,7 @@ class MemberCartTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.lightBorder,
+                    color: AppColors.border(context),
                     width: 1,
                   ),
                 ),
@@ -55,17 +55,17 @@ class MemberCartTile extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.card_membership_rounded,
                         size: 18,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -74,14 +74,14 @@ class MemberCartTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                           Text(
                             'Non-Member • Ketuk untuk cari/daftar WA',
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                             ),
                           ),
                         ],
@@ -93,18 +93,18 @@ class MemberCartTile extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: AppColors.primaryLight.withAlpha(80),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.person_add_alt_1_rounded,
                             size: 13,
-                            color: AppColors.primary,
+                            color: AppColors.accent(context),
                           ),
                           SizedBox(width: 4),
                           Text(
@@ -112,7 +112,7 @@ class MemberCartTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accentDark(context),
                             ),
                           ),
                         ],
@@ -138,8 +138,8 @@ class MemberCartTile extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                AppColors.primarySoft,
-                const Color(0xFFF0FDF4),
+                AppColors.accentSoft(context),
+                AppColors.card(context),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -151,7 +151,7 @@ class MemberCartTile extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withAlpha(12),
+                color: AppColors.accent(context).withAlpha(12),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -168,11 +168,11 @@ class MemberCartTile extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.accentFill(context),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withAlpha(40),
+                            color: AppColors.accent(context).withAlpha(40),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -208,10 +208,10 @@ class MemberCartTile extends StatelessWidget {
                                     customer.displayName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.textMain(context),
                                     ),
                                   ),
                                 ),
@@ -250,9 +250,9 @@ class MemberCartTile extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               '${customer.formattedPhone} • Saldo: ${customer.pointsBalance} Poin',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSub(context),
                               ),
                             ),
                           ],
@@ -263,10 +263,10 @@ class MemberCartTile extends StatelessWidget {
 
                     // Tombol Lepas Member (X)
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         size: 18,
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSub(context),
                       ),
                       tooltip: 'Lepaskan Member',
                       padding: const EdgeInsets.all(6),
@@ -295,9 +295,9 @@ class MemberCartTile extends StatelessWidget {
                     style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    backgroundColor: Colors.white,
-                    side: BorderSide(color: AppColors.primary.withAlpha(110)),
+                    foregroundColor: AppColors.accent(context),
+                    backgroundColor: AppColors.card(context),
+                    side: BorderSide(color: AppColors.accent(context).withAlpha(110)),
                     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(
@@ -313,7 +313,7 @@ class MemberCartTile extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(20),
+                    color: AppColors.accent(context).withAlpha(20),
                     borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
                   ),
                   child: Row(
@@ -321,18 +321,18 @@ class MemberCartTile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.discount_rounded,
                             size: 13,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Potongan Poin: -${CurrencyFormatter.format(cartController.pointsDiscountAmount)} (${cartController.redeemPoints.value} Poin)',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accentDark(context),
                             ),
                           ),
                         ],

@@ -18,7 +18,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      
       appBar: AppBar(
         titleSpacing: 0,
         title: Obx(
@@ -48,9 +48,9 @@ class OpenBillsView extends GetView<OpenBillsController> {
                   fontSize: 13.5,
                   color: AppColors.textMuted,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.textSecondary,
+                  color: AppColors.textSub(context),
                   size: 20,
                 ),
                 suffixIcon: Obx(() {
@@ -63,23 +63,23 @@ class OpenBillsView extends GetView<OpenBillsController> {
                   );
                 }),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface(context),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.lightBorder),
+                  borderSide: BorderSide(color: AppColors.border(context)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.lightBorder),
+                  borderSide: BorderSide(color: AppColors.border(context)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
+                  borderSide: BorderSide(
+                    color: AppColors.accent(context),
                     width: 1.5,
                   ),
                 ),
@@ -102,7 +102,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySoft.withAlpha(120),
+                  color: AppColors.accentSoft(context).withAlpha(120),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: AppColors.primaryLight.withAlpha(80),
@@ -114,20 +114,20 @@ class OpenBillsView extends GetView<OpenBillsController> {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.receipt_long_rounded,
                             size: 16,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                           ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               '${controller.openBills.length} Bill Tersimpan',
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ),
@@ -137,10 +137,10 @@ class OpenBillsView extends GetView<OpenBillsController> {
                     const SizedBox(width: 8),
                     Text(
                       'Total: ${CurrencyFormatter.format(controller.totalPendingAmount)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark,
+                        color: AppColors.accentDark(context),
                       ),
                     ),
                   ],
@@ -171,8 +171,8 @@ class OpenBillsView extends GetView<OpenBillsController> {
                           padding: const EdgeInsets.all(22),
                           decoration: BoxDecoration(
                             color: isSearching
-                                ? AppColors.warningSoft
-                                : AppColors.primarySoft,
+                                ? AppColors.warningBg(context)
+                                : AppColors.accentSoft(context),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -182,7 +182,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                             size: 48,
                             color: isSearching
                                 ? AppColors.warning
-                                : AppColors.primary,
+                                : AppColors.accent(context),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -191,10 +191,10 @@ class OpenBillsView extends GetView<OpenBillsController> {
                               ? 'Tidak Ditemukan Bill'
                               : 'Tidak Ada Bill Aktif',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -203,9 +203,9 @@ class OpenBillsView extends GetView<OpenBillsController> {
                               ? 'Tidak ditemukan bill dengan kata kunci "${controller.searchQuery.value}".'
                               : 'Semua pesanan meja telah selesai dibayar atau belum ada bill tersimpan.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSub(context),
                             height: 1.4,
                           ),
                         ),
@@ -226,7 +226,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
               final displayedList = controller.openBills;
 
               return RefreshIndicator(
-                color: AppColors.primary,
+                color: AppColors.accent(context),
                 onRefresh: () => controller.fetchOpenBills(),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -310,19 +310,19 @@ class OpenBillsView extends GetView<OpenBillsController> {
                       '${item.quantity}x ${item.name}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textMain(context),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     CurrencyFormatter.format(item.subtotal),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSub(context),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -335,10 +335,10 @@ class OpenBillsView extends GetView<OpenBillsController> {
               padding: const EdgeInsets.only(top: 1.5),
               child: Text(
                 '+$remainingItems menu lainnya...',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
-                  color: AppColors.textSecondary,
+                  color: AppColors.textSub(context),
                 ),
               ),
             ),
@@ -363,7 +363,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.lightBorder, width: 1.2),
+        side: BorderSide(color: AppColors.border(context), width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -399,8 +399,8 @@ class OpenBillsView extends GetView<OpenBillsController> {
                               ),
                               decoration: BoxDecoration(
                                 color: bill.isTakeAway
-                                    ? AppColors.warningSoft
-                                    : AppColors.primarySoft,
+                                    ? AppColors.warningBg(context)
+                                    : AppColors.accentSoft(context),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: bill.isTakeAway
@@ -421,7 +421,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                                     size: 13,
                                     color: bill.isTakeAway
                                         ? AppColors.warning
-                                        : AppColors.primaryDark,
+                                        : AppColors.accentDark(context),
                                   ),
                                   const SizedBox(width: 4),
                                   Flexible(
@@ -434,7 +434,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                                         fontWeight: FontWeight.bold,
                                         color: bill.isTakeAway
                                             ? AppColors.warning
-                                            : AppColors.primaryDark,
+                                            : AppColors.accentDark(context),
                                       ),
                                     ),
                                   ),
@@ -447,10 +447,10 @@ class OpenBillsView extends GetView<OpenBillsController> {
                                 child: Text(
                                   '• ${bill.customerSubtitle}',
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.textMain(context),
                                   ),
                                 ),
                               ),
@@ -460,9 +460,9 @@ class OpenBillsView extends GetView<OpenBillsController> {
                               child: Text(
                                 bill.invoiceNumber,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -475,7 +475,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                                   vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.warningSoft,
+                                  color: AppColors.warningBg(context),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
                                     color: AppColors.warning.withAlpha(120),
@@ -504,24 +504,24 @@ class OpenBillsView extends GetView<OpenBillsController> {
                           vertical: 3.5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.lightBackground,
+                          color: AppColors.surface(context),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.lightBorder),
+                          border: Border.all(color: AppColors.border(context)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.access_time_rounded,
                               size: 12,
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               bill.formattedTime,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textMain(context),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -553,19 +553,19 @@ class OpenBillsView extends GetView<OpenBillsController> {
                               'Total Tagihan ($itemsCount item)',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSub(context),
                               ),
                             ),
                             Text(
                               CurrencyFormatter.format(bill.total),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -574,7 +574,7 @@ class OpenBillsView extends GetView<OpenBillsController> {
                       const SizedBox(width: 8),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.accentFill(context),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           visualDensity: VisualDensity.compact,

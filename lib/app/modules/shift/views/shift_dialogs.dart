@@ -103,7 +103,7 @@ class ShiftDialogs {
                 }) {
                   return Expanded(
                     child: Material(
-                      color: bgColor ?? const Color(0xFFF1F5F9),
+                      color: bgColor ?? AppColors.surface(context),
                       borderRadius: BorderRadius.circular(8),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
@@ -117,7 +117,7 @@ class ShiftDialogs {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: borderColor ?? const Color(0xFFE2E8F0),
+                              color: borderColor ?? AppColors.border(context),
                               width: 1,
                             ),
                           ),
@@ -126,7 +126,7 @@ class ShiftDialogs {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (icon != null) ...[
-                                Icon(icon, size: 13, color: textColor ?? const Color(0xFF475569)),
+                                Icon(icon, size: 13, color: textColor ?? AppColors.textSub(context)),
                                 const SizedBox(width: 3),
                               ],
                               Text(
@@ -134,7 +134,7 @@ class ShiftDialogs {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: textColor ?? const Color(0xFF334155),
+                                  color: textColor ?? AppColors.textMain(context),
                                 ),
                               ),
                             ],
@@ -159,13 +159,13 @@ class ShiftDialogs {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppColors.primarySoft,
+                                color: AppColors.accentSoft(context),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.lock_open_rounded, color: AppColors.primary, size: 24),
+                              child: Icon(Icons.lock_open_rounded, color: AppColors.accent(context), size: 24),
                             ),
                             const SizedBox(width: 14),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -176,7 +176,7 @@ class ShiftDialogs {
                                   SizedBox(height: 2),
                                   Text(
                                     'Mulai sesi operasional kasir baru',
-                                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                    style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                                   ),
                                 ],
                               ),
@@ -185,7 +185,7 @@ class ShiftDialogs {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppColors.warningSoft,
+                                  color: AppColors.warningBg(context),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: AppColors.warning.withAlpha(80)),
                                 ),
@@ -209,7 +209,7 @@ class ShiftDialogs {
                             ],
                             if (dismissible)
                               IconButton(
-                                icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
+                                icon: Icon(Icons.close, size: 20, color: AppColors.textSub(context)),
                                 onPressed: () => Navigator.of(dialogContext).pop(false),
                               ),
                           ],
@@ -221,7 +221,7 @@ class ShiftDialogs {
                             margin: const EdgeInsets.only(bottom: 14),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: AppColors.warningSoft,
+                              color: AppColors.warningBg(context),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: AppColors.warning.withAlpha(80)),
                             ),
@@ -240,9 +240,9 @@ class ShiftDialogs {
                           ),
                         ],
 
-                        const Text(
+                        Text(
                           'Masukkan jumlah uang modal awal (uang kembalian) di laci kasir saat ini:',
-                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 13, color: AppColors.textSub(context)),
                         ),
                         const SizedBox(height: 14),
 
@@ -255,23 +255,23 @@ class ShiftDialogs {
                             FilteringTextInputFormatter.digitsOnly,
                             CurrencyInputFormatter(),
                           ],
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                           onChanged: (_) => setDialogState(() {}),
                           decoration: InputDecoration(
                             labelText: 'Modal Awal Kasir',
-                            prefixIcon: const Padding(
+                            prefixIcon: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 14),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.payments_rounded, color: AppColors.primary, size: 22),
+                                  Icon(Icons.payments_rounded, color: AppColors.accent(context), size: 22),
                                   SizedBox(width: 8),
                                   Text(
                                     'Rp',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.accentDark(context),
                                     ),
                                   ),
                                 ],
@@ -293,9 +293,9 @@ class ShiftDialogs {
                         const SizedBox(height: 14),
 
                         // 1. Pilihan Cepat Modal Awal Populer
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.bolt_rounded, size: 14, color: AppColors.primary),
+                            Icon(Icons.bolt_rounded, size: 14, color: AppColors.accent(context)),
                             SizedBox(width: 4),
                             Text(
                               'Pilihan Cepat Modal Awal',
@@ -303,7 +303,7 @@ class ShiftDialogs {
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.3,
-                                color: Color(0xFF64748B),
+                                color: AppColors.textSub(context),
                               ),
                             ),
                           ],
@@ -316,7 +316,7 @@ class ShiftDialogs {
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 2.5),
                                 child: Material(
-                                  color: isSelected ? AppColors.primarySoft : const Color(0xFFF8FAFC),
+                                  color: isSelected ? AppColors.accentSoft(context) : AppColors.surface(context),
                                   borderRadius: BorderRadius.circular(8),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(8),
@@ -327,7 +327,7 @@ class ShiftDialogs {
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
-                                          color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
+                                          color: isSelected ? AppColors.accent(context) : AppColors.border(context),
                                           width: isSelected ? 1.5 : 1.0,
                                         ),
                                       ),
@@ -336,7 +336,7 @@ class ShiftDialogs {
                                         style: TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                                          color: isSelected ? AppColors.primaryDark : const Color(0xFF334155),
+                                          color: isSelected ? AppColors.accentDark(context) : AppColors.textMain(context),
                                         ),
                                       ),
                                     ),
@@ -349,17 +349,17 @@ class ShiftDialogs {
                         const SizedBox(height: 12),
 
                         // 2. Tambah Pecahan Uang Rupiah (+100k, +50k, +20k, +10k, +5k, +2k, +1k, Reset)
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.payments_outlined, size: 14, color: Color(0xFF64748B)),
-                            SizedBox(width: 4),
+                            Icon(Icons.payments_outlined, size: 14, color: AppColors.textSub(context)),
+                            const SizedBox(width: 4),
                             Text(
                               'Tambah Pecahan Uang Tunai',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.3,
-                                color: Color(0xFF64748B),
+                                color: AppColors.textSub(context),
                               ),
                             ),
                           ],
@@ -392,8 +392,8 @@ class ShiftDialogs {
                             buildDenomBtn(
                               label: 'Reset 0',
                               icon: Icons.restart_alt_rounded,
-                              bgColor: const Color(0xFFFFF1F2),
-                              borderColor: const Color(0xFFFECDD3),
+                              bgColor: AppColors.dangerBg(context),
+                              borderColor: AppColors.danger.withAlpha(110),
                               textColor: const Color(0xFFE11D48),
                               onTap: resetAmount,
                             ),
@@ -413,7 +413,7 @@ class ShiftDialogs {
                             const SizedBox(width: 8),
                             Obx(() => ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
+                                    backgroundColor: AppColors.accentFill(context),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -490,13 +490,13 @@ class ShiftDialogs {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
+                        color: AppColors.warningBg(context),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(Icons.cloud_sync_rounded, color: AppColors.warning, size: 24),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -507,14 +507,14 @@ class ShiftDialogs {
                           SizedBox(height: 2),
                           Text(
                             'Shift sebelumnya belum terunggah ke server',
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                           ),
                         ],
                       ),
                     ),
                     if (dismissible)
                       IconButton(
-                        icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
+                        icon: Icon(Icons.close, size: 20, color: AppColors.textSub(context)),
                         onPressed: () => Navigator.of(dialogContext).pop(false),
                       ),
                   ],
@@ -525,7 +525,7 @@ class ShiftDialogs {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.warningSoft.withAlpha(80),
+                    color: AppColors.warningBg(context).withAlpha(80),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.warning.withAlpha(90)),
                   ),
@@ -534,13 +534,13 @@ class ShiftDialogs {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Kasir Shift Lalu:',
-                            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
                           ),
                           Text(
                             cashierName,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                           ),
                         ],
                       ),
@@ -548,13 +548,13 @@ class ShiftDialogs {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Waktu Penutupan:',
-                            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
                           ),
                           Text(
                             endTimeFormatted,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textMain(context)),
                           ),
                         ],
                       ),
@@ -562,13 +562,13 @@ class ShiftDialogs {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Kas Fisik Disetor:',
-                            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textSub(context)),
                           ),
                           Text(
                             CurrencyFormatter.format(actualCash),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primary),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.accent(context)),
                           ),
                         ],
                       ),
@@ -578,15 +578,15 @@ class ShiftDialogs {
                 const SizedBox(height: 16),
 
                 // Penjelasan Edukatif
-                const Text(
+                Text(
                   'Untuk mencegah selisih pembukuan kas dan menjaga data transaksi tetap rapi, shift sebelumnya wajib tersinkronisasi ke server sebelum shift baru dapat dibuka.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.4),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textMain(context), height: 1.4),
                 ),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.infoSoft,
+                    color: AppColors.infoBg(context),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(
@@ -612,10 +612,10 @@ class ShiftDialogs {
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          side: BorderSide(color: Colors.grey.shade300),
+                          side: BorderSide(color: AppColors.border(context)),
                         ),
                         onPressed: () => Navigator.of(dialogContext).pop(false),
-                        child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                        child: Text('Batal', style: TextStyle(color: AppColors.textSub(context), fontWeight: FontWeight.w600)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -625,7 +625,7 @@ class ShiftDialogs {
                         final loading = isSyncing.value;
                         return ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: AppColors.accentFill(context),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -727,7 +727,7 @@ class ShiftDialogs {
             child: Obx(() {
               final shift = controller.currentShift.value;
               if (shift == null) {
-                return const Padding(
+                return Padding(
                   padding: EdgeInsets.symmetric(vertical: 36.0),
                   child: Center(
                     child: Column(
@@ -737,7 +737,7 @@ class ShiftDialogs {
                         SizedBox(height: 16),
                         Text(
                           'Memuat data shift kasir...',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          style: TextStyle(color: AppColors.textSub(context), fontSize: 13),
                         ),
                       ],
                     ),
@@ -758,19 +758,19 @@ class ShiftDialogs {
               final String badgeText;
 
               if (isReallyOffline) {
-                badgeBg = AppColors.warningSoft;
+                badgeBg = AppColors.warningBg(context);
                 badgeBorder = AppColors.warning.withAlpha(80);
                 badgeColor = AppColors.warningDark;
                 badgeIcon = Icons.wifi_off_rounded;
                 badgeText = offlineCount > 0 ? 'Shift Offline ($offlineCount)' : 'Mode Offline';
               } else if (hasPending) {
-                badgeBg = AppColors.infoSoft;
+                badgeBg = AppColors.infoBg(context);
                 badgeBorder = AppColors.info.withAlpha(80);
                 badgeColor = AppColors.info;
                 badgeIcon = Icons.cloud_sync_rounded;
                 badgeText = 'Sinkronisasi ($offlineCount)';
               } else {
-                badgeBg = AppColors.successSoft;
+                badgeBg = AppColors.successBg(context);
                 badgeBorder = AppColors.success.withAlpha(80);
                 badgeColor = AppColors.success;
                 badgeIcon = Icons.circle;
@@ -787,13 +787,13 @@ class ShiftDialogs {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.query_stats_rounded, color: AppColors.primary, size: 24),
+                        child: Icon(Icons.query_stats_rounded, color: AppColors.accent(context), size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -804,7 +804,7 @@ class ShiftDialogs {
                             SizedBox(height: 2),
                             Text(
                               'Detail operasional & perputaran kas',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                             ),
                           ],
                         ),
@@ -853,7 +853,7 @@ class ShiftDialogs {
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.warningSoft,
+                      color: AppColors.warningBg(context),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.warning.withAlpha(90)),
                     ),
@@ -884,9 +884,9 @@ class ShiftDialogs {
                                 offlineCount > 0
                                     ? 'Terdapat $offlineCount transaksi offline yang tersimpan di memori kasir.'
                                     : 'Koneksi server terputus. Shift tetap aktif dan transaksi baru akan tersimpan di antrean lokal.',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                   height: 1.3,
                                 ),
                               ),
@@ -903,7 +903,7 @@ class ShiftDialogs {
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.infoSoft,
+                      color: AppColors.infoBg(context),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.info.withAlpha(90)),
                     ),
@@ -927,9 +927,9 @@ class ShiftDialogs {
                               const SizedBox(height: 2),
                               Text(
                                 'Terdapat $offlineCount transaksi offline yang sedang disinkronkan ke server.',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                   height: 1.3,
                                 ),
                               ),
@@ -969,9 +969,9 @@ class ShiftDialogs {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: Column(
                     children: [
@@ -987,9 +987,9 @@ class ShiftDialogs {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBackground,
+                    color: AppColors.surface(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: Column(
                     children: [
@@ -1005,7 +1005,7 @@ class ShiftDialogs {
                         'Total Transaksi Selesai',
                         '${shift.totalTransactions} Transaksi',
                         isBold: true,
-                        valueColor: AppColors.primaryDark,
+                        valueColor: AppColors.accentDark(context),
                       ),
                       if (offlineCount > 0) ...[
                         const SizedBox(height: 4),
@@ -1019,7 +1019,7 @@ class ShiftDialogs {
                       if (shift.totalCashIn > 0 || shift.totalCashOut > 0) ...[
                         const Divider(height: 14),
                         if (shift.totalCashIn > 0)
-                          _buildRow('(+) Total Kas Masuk', CurrencyFormatter.format(shift.totalCashIn), valueColor: AppColors.primary),
+                          _buildRow('(+) Total Kas Masuk', CurrencyFormatter.format(shift.totalCashIn), valueColor: AppColors.accent(context)),
                         if (shift.totalCashOut > 0)
                           _buildRow('(-) Total Kas Keluar', CurrencyFormatter.format(shift.totalCashOut), valueColor: AppColors.danger),
                       ],
@@ -1032,9 +1032,9 @@ class ShiftDialogs {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: AppColors.accentSoft(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primary.withAlpha(70), width: 1.0),
+                    border: Border.all(color: AppColors.accent(context).withAlpha(70), width: 1.0),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1045,27 +1045,27 @@ class ShiftDialogs {
                             Container(
                               padding: const EdgeInsets.all(7),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.card(context),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.primary.withAlpha(40)),
+                                border: Border.all(color: AppColors.accent(context).withAlpha(40)),
                               ),
-                              child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.primary, size: 17),
+                              child: Icon(Icons.account_balance_wallet_rounded, color: AppColors.accent(context), size: 17),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     'Estimasi Kas di Laci',
-                                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.accentDark(context)),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   SizedBox(height: 1),
                                   Text(
                                     '(Modal + Tunai + In - Out)',
-                                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                    style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -1080,10 +1080,10 @@ class ShiftDialogs {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           CurrencyFormatter.format(shift.expectedCash),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16.5,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.primaryDark,
+                            color: AppColors.accentDark(context),
                           ),
                         ),
                       ),
@@ -1096,9 +1096,9 @@ class ShiftDialogs {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.lightBorder),
+                    border: Border.all(color: AppColors.border(context)),
                   ),
                   child: Column(
                     children: [
@@ -1129,8 +1129,8 @@ class ShiftDialogs {
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                side: const BorderSide(color: AppColors.primary),
-                                foregroundColor: AppColors.primary,
+                                side: BorderSide(color: AppColors.accent(context)),
+                                foregroundColor: AppColors.accent(context),
                               ),
                               icon: const Icon(Icons.arrow_downward_rounded, size: 15),
                               label: const Text(
@@ -1157,16 +1157,16 @@ class ShiftDialogs {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.history_rounded, size: 15, color: AppColors.textSecondary),
+                              Icon(Icons.history_rounded, size: 15, color: AppColors.textSub(context)),
                               const SizedBox(width: 5),
                               Text(
                                 (shift.totalCashIn > 0 || shift.totalCashOut > 0)
                                     ? 'Lihat Mutasi Kas Shift Ini'
                                     : 'Riwayat Arus Kas Shift',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                 ),
                               ),
                             ],
@@ -1273,13 +1273,13 @@ class ShiftDialogs {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppColors.warningSoft,
+                          color: AppColors.warningBg(context),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.lock_clock_rounded, color: AppColors.warning, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1290,13 +1290,13 @@ class ShiftDialogs {
                             SizedBox(height: 2),
                             Text(
                               'Hitung fisik uang tunai di laci kasir',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
+                        icon: Icon(Icons.close, size: 20, color: AppColors.textSub(context)),
                         onPressed: () => Navigator.of(dialogContext).pop(false),
                       ),
                     ],
@@ -1307,7 +1307,7 @@ class ShiftDialogs {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
+                        color: AppColors.warningBg(context),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.warning.withAlpha(140)),
                       ),
@@ -1357,7 +1357,7 @@ class ShiftDialogs {
                       margin: const EdgeInsets.only(bottom: 14),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
+                        color: AppColors.warningBg(context),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.warning.withAlpha(90)),
                       ),
@@ -1382,9 +1382,9 @@ class ShiftDialogs {
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: AppColors.accentSoft(context),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.primary.withAlpha(60)),
+                        border: Border.all(color: AppColors.accent(context).withAlpha(60)),
                       ),
                       child: Column(
                         children: [
@@ -1395,7 +1395,7 @@ class ShiftDialogs {
                           _buildRow('Penjualan Tunai', CurrencyFormatter.format(current.cashSales)),
                           if (current.totalCashIn > 0) ...[
                             const SizedBox(height: 2),
-                            _buildRow('(+) Kas Masuk Laci', CurrencyFormatter.format(current.totalCashIn), valueColor: AppColors.primary),
+                            _buildRow('(+) Kas Masuk Laci', CurrencyFormatter.format(current.totalCashIn), valueColor: AppColors.accent(context)),
                           ],
                           if (current.totalCashOut > 0) ...[
                             const SizedBox(height: 2),
@@ -1408,7 +1408,7 @@ class ShiftDialogs {
                             'Total Kas Seharusnya',
                             CurrencyFormatter.format(current.expectedCash),
                             isBold: true,
-                            valueColor: AppColors.primaryDark,
+                            valueColor: AppColors.accentDark(context),
                           ),
                         ],
                       ),
@@ -1422,9 +1422,9 @@ class ShiftDialogs {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Uang Fisik Kasir di Laci:',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                         ),
                         InkWell(
                           borderRadius: BorderRadius.circular(8),
@@ -1437,21 +1437,21 @@ class ShiftDialogs {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                             decoration: BoxDecoration(
-                              color: AppColors.primarySoft,
+                              color: AppColors.accentSoft(context),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.primary.withAlpha(60)),
+                              border: Border.all(color: AppColors.accent(context).withAlpha(60)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.check_circle_rounded, size: 13, color: AppColors.primary),
+                                Icon(Icons.check_circle_rounded, size: 13, color: AppColors.accent(context)),
                                 SizedBox(width: 4),
                                 Text(
                                   'Set Uang Pas',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryDark,
+                                    color: AppColors.accentDark(context),
                                   ),
                                 ),
                               ],
@@ -1472,10 +1472,10 @@ class ShiftDialogs {
                       FilteringTextInputFormatter.digitsOnly,
                       CurrencyInputFormatter(),
                     ],
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
                     decoration: InputDecoration(
                       hintText: '0',
-                      prefixIcon: const Padding(
+                      prefixIcon: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 14),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1487,7 +1487,7 @@ class ShiftDialogs {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textMain(context),
                               ),
                             ),
                           ],
@@ -1528,7 +1528,7 @@ class ShiftDialogs {
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.infoSoft,
+                          color: AppColors.infoBg(context),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.info.withAlpha(60)),
                         ),
@@ -1658,33 +1658,35 @@ class ShiftDialogs {
   }
 
   static Widget _buildRow(String label, String value, {bool isBold = false, Color? valueColor}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3.5),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              label,
+    return Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3.5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isBold ? AppColors.textMain(context) : AppColors.textSub(context),
+                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              value,
               style: TextStyle(
                 fontSize: 13,
-                color: isBold ? AppColors.textPrimary : AppColors.textSecondary,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                color: valueColor ?? (isBold ? AppColors.textMain(context) : AppColors.textSub(context)),
+                fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              color: valueColor ?? (isBold ? AppColors.textPrimary : AppColors.textSecondary),
-              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

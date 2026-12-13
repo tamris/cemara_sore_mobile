@@ -19,9 +19,9 @@ class TabletCartPanel extends StatelessWidget {
     return Container(
       width: 410,
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          left: BorderSide(color: AppColors.lightBorder, width: 1.5),
+        color: AppColors.card(context),
+        border: Border(
+          left: BorderSide(color: AppColors.border(context), width: 1.5),
         ),
         boxShadow: [
           BoxShadow(
@@ -36,10 +36,10 @@ class TabletCartPanel extends StatelessWidget {
           // 1. Header Bar (Pesanan Aktif & Clear Button)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: AppColors.card(context),
               border: Border(
-                bottom: BorderSide(color: AppColors.lightBorder, width: 1),
+                bottom: BorderSide(color: AppColors.border(context), width: 1),
               ),
             ),
             child: Row(
@@ -51,13 +51,13 @@ class TabletCartPanel extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.shopping_bag_outlined,
                           size: 20,
-                          color: AppColors.primary,
+                          color: AppColors.accent(context),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -65,20 +65,20 @@ class TabletCartPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Pesanan Aktif',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textMain(context),
                               ),
                             ),
                             Obx(
                               () => Text(
                                 '${cartController.totalItemsCount} item dalam keranjang',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSub(context),
                                 ),
                               ),
                             ),
@@ -141,7 +141,7 @@ class TabletCartPanel extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.warningSoft,
+                color: AppColors.warningBg(context),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.warning.withAlpha(150)),
               ),
@@ -176,16 +176,16 @@ class TabletCartPanel extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.card(context),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: AppColors.border(context)),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Tutup',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSub(context),
                         ),
                       ),
                     ),
@@ -215,8 +215,8 @@ class TabletCartPanel extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(16),
-                          decoration: const BoxDecoration(
-                            color: AppColors.lightBackground,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface(context),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -226,22 +226,22 @@ class TabletCartPanel extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Keranjang Masih Kosong',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textMain(context),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Ketuk menu di sebelah kiri untuk memesan',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSub(context),
                           ),
                         ),
                       ],
@@ -264,10 +264,10 @@ class TabletCartPanel extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.card(context),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: AppColors.lightBorder,
+                        color: AppColors.border(context),
                         width: 1.2,
                       ),
                       boxShadow: [
@@ -288,20 +288,20 @@ class TabletCartPanel extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 item.product.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.textMain(context),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.format(item.subtotal),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
+                                color: AppColors.accentDark(context),
                               ),
                             ),
                           ],
@@ -324,33 +324,33 @@ class TabletCartPanel extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primarySoft,
+                                color: AppColors.accentSoft(context),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.tune_rounded,
                                     size: 12,
-                                    color: AppColors.primary,
+                                    color: AppColors.accent(context),
                                   ),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       item.customizationSummary,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.primaryDark,
+                                        color: AppColors.accentDark(context),
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  const Icon(
+                                  Icon(
                                     Icons.edit_outlined,
                                     size: 12,
-                                    color: AppColors.primary,
+                                    color: AppColors.accent(context),
                                   ),
                                 ],
                               ),
@@ -369,9 +369,9 @@ class TabletCartPanel extends StatelessWidget {
                               children: [
                                 Text(
                                   CurrencyFormatter.format(item.price),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.textSub(context),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -385,7 +385,7 @@ class TabletCartPanel extends StatelessWidget {
                                       existingItem: item,
                                       itemIndex: index,
                                     ),
-                                    child: const Padding(
+                                    child: Padding(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 4,
                                         vertical: 2,
@@ -395,14 +395,14 @@ class TabletCartPanel extends StatelessWidget {
                                           Icon(
                                             Icons.edit_note_rounded,
                                             size: 15,
-                                            color: AppColors.primary,
+                                            color: AppColors.accent(context),
                                           ),
                                           SizedBox(width: 2),
                                           Text(
                                             'Catatan',
                                             style: TextStyle(
                                               fontSize: 11,
-                                              color: AppColors.primary,
+                                              color: AppColors.accent(context),
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -417,10 +417,10 @@ class TabletCartPanel extends StatelessWidget {
                             // Quantity Stepper (Pill Container)
                             Container(
                               decoration: BoxDecoration(
-                                color: AppColors.lightBackground,
+                                color: AppColors.surface(context),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: AppColors.lightBorder,
+                                  color: AppColors.border(context),
                                 ),
                               ),
                               child: Row(
@@ -451,7 +451,7 @@ class TabletCartPanel extends StatelessWidget {
                                         size: 16,
                                         color: item.quantity == 1
                                             ? AppColors.danger
-                                            : AppColors.textPrimary,
+                                            : AppColors.textMain(context),
                                       ),
                                     ),
                                   ),
@@ -463,10 +463,10 @@ class TabletCartPanel extends StatelessWidget {
                                     alignment: Alignment.center,
                                     child: Text(
                                       '${item.quantity}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
+                                        color: AppColors.textMain(context),
                                       ),
                                     ),
                                   ),
@@ -484,10 +484,10 @@ class TabletCartPanel extends StatelessWidget {
                                         horizontal: 8,
                                         vertical: 5,
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.add_rounded,
                                         size: 16,
-                                        color: AppColors.primary,
+                                        color: AppColors.accent(context),
                                       ),
                                     ),
                                   ),
@@ -508,9 +508,9 @@ class TabletCartPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: const Border(
-                top: BorderSide(color: AppColors.lightBorder, width: 1.2),
+              color: AppColors.card(context),
+              border: Border(
+                top: BorderSide(color: AppColors.border(context), width: 1.2),
               ),
               boxShadow: [
                 BoxShadow(
@@ -549,7 +549,7 @@ class TabletCartPanel extends StatelessWidget {
                     _buildSummaryRow(
                       'Voucher (${cartController.appliedVoucherCode.value})',
                       '-${CurrencyFormatter.format(cartController.voucherDiscountAmount)}',
-                      color: AppColors.primaryDark,
+                      color: AppColors.accentDark(context),
                     ),
                   if (cartController.taxAmount > 0 && cartController.taxMode.value != 'include')
                     _buildSummaryRow(
@@ -558,29 +558,29 @@ class TabletCartPanel extends StatelessWidget {
                       color: AppColors.info,
                     ),
 
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: Divider(height: 1, color: AppColors.lightBorder),
+                    child: Divider(height: 1, color: AppColors.border(context)),
                   ),
 
                   // Total Tagihan Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Total Tagihan',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textMain(context),
                         ),
                       ),
                       Text(
                         CurrencyFormatter.format(cartController.grandTotal),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: AppColors.accent(context),
                         ),
                       ),
                     ],
@@ -639,7 +639,7 @@ class TabletCartPanel extends StatelessWidget {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: AppColors.accentFill(context),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(
@@ -661,27 +661,29 @@ class TabletCartPanel extends StatelessWidget {
   }
 
   Widget _buildSummaryRow(String label, String value, {Color? color}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.5),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSecondary,
+    return Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSub(context),
+              ),
             ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: color ?? AppColors.textPrimary,
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: color ?? AppColors.textMain(context),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -698,10 +700,10 @@ class TabletCartPanel extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasDisc ? AppColors.primarySoft : AppColors.lightBackground,
+            color: hasDisc ? AppColors.accentSoft(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasDisc ? AppColors.primary : AppColors.lightBorder,
+              color: hasDisc ? AppColors.accent(context) : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -710,7 +712,7 @@ class TabletCartPanel extends StatelessWidget {
               Icon(
                 Icons.discount_outlined,
                 size: 15,
-                color: hasDisc ? AppColors.primary : AppColors.textSecondary,
+                color: hasDisc ? AppColors.accent(context) : AppColors.textSub(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -719,8 +721,8 @@ class TabletCartPanel extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: hasDisc
-                      ? AppColors.primaryDark
-                      : AppColors.textPrimary,
+                      ? AppColors.accentDark(context)
+                      : AppColors.textMain(context),
                 ),
               ),
             ],
@@ -743,10 +745,10 @@ class TabletCartPanel extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasTax ? AppColors.infoSoft : AppColors.lightBackground,
+            color: hasTax ? AppColors.infoBg(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasTax ? AppColors.info : AppColors.lightBorder,
+              color: hasTax ? AppColors.info : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -755,7 +757,7 @@ class TabletCartPanel extends StatelessWidget {
               Icon(
                 Icons.receipt_long_outlined,
                 size: 15,
-                color: hasTax ? AppColors.info : AppColors.textSecondary,
+                color: hasTax ? AppColors.info : AppColors.textSub(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -763,7 +765,7 @@ class TabletCartPanel extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: hasTax ? AppColors.info : AppColors.textPrimary,
+                  color: hasTax ? AppColors.info : AppColors.textMain(context),
                 ),
               ),
             ],
@@ -788,10 +790,10 @@ class TabletCartPanel extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: hasVoucher ? AppColors.primarySoft : AppColors.lightBackground,
+            color: hasVoucher ? AppColors.accentSoft(context) : AppColors.surface(context),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: hasVoucher ? AppColors.primary : AppColors.lightBorder,
+              color: hasVoucher ? AppColors.accent(context) : AppColors.border(context),
             ),
           ),
           child: Row(
@@ -800,7 +802,7 @@ class TabletCartPanel extends StatelessWidget {
               Icon(
                 Icons.confirmation_number_rounded,
                 size: 15,
-                color: hasVoucher ? AppColors.primary : AppColors.textSecondary,
+                color: hasVoucher ? AppColors.accent(context) : AppColors.textSub(context),
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -811,7 +813,7 @@ class TabletCartPanel extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: hasVoucher ? AppColors.primaryDark : AppColors.textPrimary,
+                    color: hasVoucher ? AppColors.accentDark(context) : AppColors.textMain(context),
                   ),
                 ),
               ),
@@ -841,7 +843,7 @@ class TabletCartPanel extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primarySoft : Colors.transparent,
+                color: isSelected ? AppColors.accentSoft(context) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -855,14 +857,14 @@ class TabletCartPanel extends StatelessWidget {
                           ? FontWeight.bold
                           : FontWeight.normal,
                       color: isSelected
-                          ? AppColors.primaryDark
-                          : AppColors.textPrimary,
+                          ? AppColors.accentDark(context)
+                          : AppColors.textMain(context),
                     ),
                   ),
                   if (isSelected)
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                       size: 18,
                     ),
                 ],
@@ -893,7 +895,7 @@ class TabletCartPanel extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.infoSoft : Colors.transparent,
+                color: isSelected ? AppColors.infoBg(context) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -908,7 +910,7 @@ class TabletCartPanel extends StatelessWidget {
                           : FontWeight.normal,
                       color: isSelected
                           ? AppColors.info
-                          : AppColors.textPrimary,
+                          : AppColors.textMain(context),
                     ),
                   ),
                   if (isSelected)
@@ -935,9 +937,9 @@ class TabletCartPanel extends StatelessWidget {
           'Kosongkan Keranjang?',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
+        content: Text(
           'Seluruh item akan dihapus dari keranjang pesanan aktif.',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: AppColors.textSub(context)),
         ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Batal')),

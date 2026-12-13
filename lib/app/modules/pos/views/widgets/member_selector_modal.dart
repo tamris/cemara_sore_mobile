@@ -232,8 +232,8 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
           maxHeight: MediaQuery.of(context).size.height * 0.88,
         ),
         child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
@@ -246,7 +246,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.lightBorder,
+                    color: AppColors.border(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -262,17 +262,17 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: AppColors.accentSoft(context),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.card_membership_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.accent(context),
                           size: 22,
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -280,14 +280,14 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                           Text(
                             'Cari atau daftarkan member via WhatsApp',
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSub(context),
                             ),
                           ),
                         ],
@@ -310,7 +310,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                 decoration: InputDecoration(
                   hintText: 'Ketik No. WhatsApp (08...) atau Nama...',
                   hintStyle: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary, size: 22),
+                  prefixIcon: Icon(Icons.search_rounded, color: AppColors.accent(context), size: 22),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear_rounded, size: 18),
@@ -321,19 +321,19 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                         )
                       : null,
                   filled: true,
-                  fillColor: AppColors.lightBackground,
+                  fillColor: AppColors.surface(context),
                   contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.lightBorder),
+                    borderSide: BorderSide(color: AppColors.border(context)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.lightBorder),
+                    borderSide: BorderSide(color: AppColors.border(context)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    borderSide: BorderSide(color: AppColors.accent(context), width: 1.5),
                   ),
                 ),
                 onChanged: _onSearchChanged,
@@ -348,10 +348,10 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                     _showRegisterForm
                         ? 'Form Pendaftaran Baru:'
                         : (_lastQuery.length >= 2 ? 'Hasil Pencarian:' : 'Pilih Cepat / Terakhir:'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSub(context),
                     ),
                   ),
                   TextButton.icon(
@@ -372,14 +372,14 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                     icon: Icon(
                       _showRegisterForm ? Icons.arrow_back_rounded : Icons.person_add_alt_1_rounded,
                       size: 16,
-                      color: AppColors.primary,
+                      color: AppColors.accent(context),
                     ),
                     label: Text(
                       _showRegisterForm ? 'Kembali' : '+ Member Baru',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.accent(context),
                       ),
                     ),
                   ),
@@ -406,13 +406,13 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
     final activeCustomer = _cartController.selectedCustomer.value;
 
     if (_isLoadingRecent) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 36),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+              CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.accent(context)),
               SizedBox(height: 10),
               Text('Memuat pelanggan terakhir...', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ],
@@ -430,15 +430,15 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
             children: [
               Icon(Icons.people_outline_rounded, size: 40, color: AppColors.textMuted.withAlpha(120)),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Belum Ada Riwayat Pelanggan',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Gunakan kolom pencarian di atas atau klik "+ Member Baru".',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSub(context)),
               ),
             ],
           ),
@@ -455,9 +455,13 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.amber.shade50,
+              color: AppColors.warningBg(context),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.amber.shade200),
+              border: Border.all(
+                color: AppColors.isDark(context)
+                    ? AppColors.warning.withAlpha(100)
+                    : Colors.amber.shade200,
+              ),
             ),
             child: Row(
               children: [
@@ -466,7 +470,13 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                 Expanded(
                   child: Text(
                     'Aktif saat ini: ${activeCustomer.displayName} (${activeCustomer.formattedPhone})',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.amber.shade900),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.isDark(context)
+                          ? Colors.amber.shade200
+                          : Colors.amber.shade900,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -501,10 +511,10 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
 
   Widget _buildSearchResultsList() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24.0),
-          child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2.5),
+          child: CircularProgressIndicator(color: AppColors.accent(context), strokeWidth: 2.5),
         ),
       );
     }
@@ -527,12 +537,12 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
               const SizedBox(height: 8),
               Text(
                 'Tidak ada member "$_lastQuery"',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Pelanggan ini belum terdaftar sebagai member loyalitas.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
               ),
               const SizedBox(height: 14),
               ElevatedButton.icon(
@@ -550,7 +560,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
                 label: const Text('Daftarkan Sekarang (1 Ketukan)'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.accentFill(context),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -576,7 +586,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
     final isAlreadySelected = _cartController.selectedCustomer.value?.id == member.id;
 
     return Material(
-      color: isAlreadySelected ? AppColors.primarySoft : Colors.white,
+      color: isAlreadySelected ? AppColors.accentSoft(context) : AppColors.card(context),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -586,7 +596,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isAlreadySelected ? AppColors.primary : AppColors.lightBorder,
+              color: isAlreadySelected ? AppColors.accent(context) : AppColors.border(context),
               width: isAlreadySelected ? 1.5 : 1.0,
             ),
           ),
@@ -599,8 +609,8 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isAlreadySelected
-                        ? [AppColors.primary, AppColors.primaryDark]
-                        : [AppColors.lightBackground, AppColors.lightBorder],
+                        ? [AppColors.accentFill(context), AppColors.primaryLight]
+                        : [AppColors.surface(context), AppColors.border(context)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -612,7 +622,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: isAlreadySelected ? Colors.white : AppColors.primaryDark,
+                      color: isAlreadySelected ? Colors.white : AppColors.accentDark(context),
                     ),
                   ),
                 ),
@@ -631,10 +641,10 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                             member.displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textMain(context),
                             ),
                           ),
                         ),
@@ -643,7 +653,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: AppColors.primary,
+                              color: AppColors.accentFill(context),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text(
@@ -657,11 +667,11 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        const Icon(Icons.phone_iphone_rounded, size: 13, color: AppColors.textSecondary),
+                        Icon(Icons.phone_iphone_rounded, size: 13, color: AppColors.textSub(context)),
                         const SizedBox(width: 4),
                         Text(
                           member.formattedPhone,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
                         ),
                       ],
                     ),
@@ -676,9 +686,13 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
+                      color: AppColors.warningBg(context),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.amber.shade200),
+                      border: Border.all(
+                        color: AppColors.isDark(context)
+                            ? AppColors.warning.withAlpha(100)
+                            : Colors.amber.shade200,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -690,7 +704,9 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
-                            color: Colors.amber.shade900,
+                            color: AppColors.isDark(context)
+                                ? Colors.amber.shade200
+                                : Colors.amber.shade900,
                           ),
                         ),
                       ],
@@ -699,7 +715,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
                   const SizedBox(height: 2),
                   Text(
                     member.pointsRupiahFormatted,
-                    style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 10.5, color: AppColors.textSub(context)),
                   ),
                 ],
               ),
@@ -717,9 +733,9 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // No WhatsApp (Wajib)
-          const Text(
+          Text(
             'Nomor WhatsApp Pelanggan *',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -728,22 +744,22 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
               hintText: 'Misal: 081234567890',
-              prefixIcon: const Icon(Icons.phone_android_rounded, color: AppColors.primary, size: 20),
+              prefixIcon: Icon(Icons.phone_android_rounded, color: AppColors.accent(context), size: 20),
               filled: true,
-              fillColor: AppColors.lightBackground,
+              fillColor: AppColors.surface(context),
               contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.lightBorder),
+                borderSide: BorderSide(color: AppColors.border(context)),
               ),
             ),
           ),
           const SizedBox(height: 14),
 
           // Nama Pelanggan (Wajib)
-          const Text(
+          Text(
             'Nama Pelanggan *',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textMain(context)),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -751,13 +767,13 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               hintText: 'Misal: Kak Rian Pratama',
-              prefixIcon: const Icon(Icons.person_outline_rounded, color: AppColors.textSecondary, size: 20),
+              prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.textSub(context), size: 20),
               filled: true,
-              fillColor: AppColors.lightBackground,
+              fillColor: AppColors.surface(context),
               contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.lightBorder),
+                borderSide: BorderSide(color: AppColors.border(context)),
               ),
             ),
           ),
@@ -770,7 +786,7 @@ class _MemberSelectorModalState extends State<MemberSelectorModal> {
             child: ElevatedButton(
               onPressed: _isRegistering ? null : _registerNewMember,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.accentFill(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
