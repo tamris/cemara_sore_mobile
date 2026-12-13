@@ -75,13 +75,35 @@ class StorageService extends GetxService {
     await _prefs.setString(_keyBaseUrl, url.trim());
   }
 
-  // --- Auth Token ---
+  // --- Auth Token & Business-Day Cutoff (05:00 WIB) ---
+  static const String _keyLoginTimestamp = 'login_timestamp_iso';
+
   String? get token => _prefs.getString(_keyToken);
   bool get hasToken => token != null && token!.isNotEmpty;
   bool get isOfflineToken => token != null && token!.startsWith('offline_token_');
 
   Future<void> saveToken(String token) async {
     await _prefs.setString(_keyToken, token);
+    await _prefs.setString(_keyLoginTimestamp, DateTime.now().toIso8601String());
+  }
+
+  /// Cek apakah sesi login sudah melewati batas hari operasional (default jam 05:00 pagi).
+  /// Contoh: Login 22:00 → jam 01:30 masih hari yang sama (AMAN); jam 05:01 → hari baru (AUTO-LOGOUT).
+  bool isSessionExpiredByCutoff({int cutoffHour = 5, DateTime? now}) {
+    if (!hasToken) return false;
+    final raw = _prefs.getString(_keyLoginTimestamp);
+    if (raw == null || raw.isEmpty) {
+      _prefs.setString(_keyLoginTimestamp, (now ?? DateTime.now()).toIso8601String());
+      return false;
+    }
+    final loginAt = DateTime.tryParse(raw);
+    if (loginAt == null) return false;
+    final current = now ?? DateTime.now();
+    final loginBiz = loginAt.subtract(Duration(hours: cutoffHour));
+    final nowBiz = current.subtract(Duration(hours: cutoffHour));
+    return loginBiz.year != nowBiz.year ||
+        loginBiz.month != nowBiz.month ||
+        loginBiz.day != nowBiz.day;
   }
 
   // --- Active Cashier PIN for Auto Re-Auth ---
@@ -95,6 +117,7 @@ class StorageService extends GetxService {
   Future<void> clearAuth({bool keepActiveShift = true}) async {
     await _prefs.remove(_keyToken);
     await _prefs.remove(_keyUser);
+    await _prefs.remove(_keyLoginTimestamp);
     if (!keepActiveShift) {
       await _prefs.remove(_keyActiveShift);
     }

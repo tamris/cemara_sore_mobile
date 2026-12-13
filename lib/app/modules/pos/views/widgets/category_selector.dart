@@ -13,13 +13,15 @@ class CategorySelector extends GetView<PosController> {
       final selectedId = controller.selectedCategoryId.value;
       final totalAllProducts = controller.products.length;
 
-      return SizedBox(
-        height: 44,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 44,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.zero,
+            children: [
             // "Semua Menu" Pill
             _buildCategoryChip(
               id: 0,
@@ -49,6 +51,7 @@ class CategorySelector extends GetView<PosController> {
               );
             }),
           ],
+        ),
         ),
       );
     });

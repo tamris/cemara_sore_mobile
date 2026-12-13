@@ -12,6 +12,7 @@ import '../../../data/services/offline_sync_service.dart';
 import '../../../data/services/storage_service.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../routes/app_routes.dart';
 import '../../shift/controllers/shift_controller.dart';
 
 class PosController extends GetxController with WidgetsBindingObserver {
@@ -40,27 +41,53 @@ class PosController extends GetxController with WidgetsBindingObserver {
   final TextEditingController searchController = TextEditingController();
   Timer? _searchDebounce;
   Timer? _autoSyncTimer;
+  bool _isHandlingAutoLogout = false;
+
+  Future<bool> _checkSessionCutoff() async {
+    if (_isHandlingAutoLogout) return true;
+    if (_storageService.isSessionExpiredByCutoff(cutoffHour: 5)) {
+      _isHandlingAutoLogout = true;
+      _autoSyncTimer?.cancel();
+      await _storageService.clearAuth(keepActiveShift: false);
+      AppSnackbar.info(
+        'Sesi Berakhir (05:00)',
+        'Hari operasional baru dimulai. Silakan login kembali dengan PIN kasir.',
+      );
+      Get.offAllNamed(AppRoutes.pinLogin);
+      return true;
+    }
+    return false;
+  }
 
   @override
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
     showCupCapacity.value = _storageService.showCupCapacity;
-    // 1. Muat cache lokal terlebih dahulu agar UI instan dan siap offline
-    _loadCachedBootstrap();
-    // 2. Ambil data terbaru dari backend
-    fetchBootstrap();
-    fetchOpenBillsCount();
-    // 3. Silent background sync setiap 30 detik agar perubahan pajak/harga dari Admin Web langsung sinkron
-    _autoSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      fetchBootstrap(isSilent: true);
+    // 0. Cek auto-logout harian jam 05:00 pagi
+    _checkSessionCutoff().then((expired) {
+      if (expired) return;
+      // 1. Muat cache lokal terlebih dahulu agar UI instan dan siap offline
+      _loadCachedBootstrap();
+      // 2. Ambil data terbaru dari backend
+      fetchBootstrap();
+      fetchOpenBillsCount();
+      // 3. Silent background sync setiap 30 detik agar perubahan pajak/harga & cutoff 05:00 langsung sinkron
+      _autoSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
+        if (await _checkSessionCutoff()) return;
+        fetchBootstrap(isSilent: true);
+      });
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      fetchBootstrap(isSilent: true);
+      _checkSessionCutoff().then((expired) {
+        if (!expired) {
+          fetchBootstrap(isSilent: true);
+        }
+      });
     }
   }
 

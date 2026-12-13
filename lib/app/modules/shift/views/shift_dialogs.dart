@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../pos/controllers/pos_controller.dart';
 import '../controllers/shift_controller.dart';
 import '../../../data/services/offline_sync_service.dart';
 import '../../../data/services/storage_service.dart';
@@ -1300,7 +1301,37 @@ class ShiftDialogs {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  if (Get.isRegistered<PosController>() &&
+                      Get.find<PosController>().activeOpenBillsCount.value > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.warning.withAlpha(140)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline_rounded, color: AppColors.warningDark, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Masih ada ${Get.find<PosController>().activeOpenBillsCount.value} Open Bill aktif. Saat tutup shift, bill tersebut otomatis diserahkan (Handover) ke shift berikutnya.',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.warningDark,
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
                   // Banner Status Mode Offline / Sinkronisasi Transaksi
                   Obx(() {

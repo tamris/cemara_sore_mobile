@@ -410,23 +410,40 @@ class PosView extends GetView<PosController> {
               );
             }
 
-            return RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: () => controller.fetchBootstrap(),
-              child: GridView.builder(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: childAspectRatio,
-                ),
-                itemCount: products.length,
-                itemBuilder: (context, index) {
-                  return ProductCard(product: products[index]);
-                },
-              ),
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final panelWidth = constraints.maxWidth;
+                final responsiveCrossAxisCount = panelWidth < 460
+                    ? 2
+                    : panelWidth < 680
+                        ? 3
+                        : panelWidth < 920
+                            ? 4
+                            : 5;
+
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () => controller.fetchBootstrap(),
+                  child: GridView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    cacheExtent: 600,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: responsiveCrossAxisCount,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: childAspectRatio,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      return ProductCard(product: products[index]);
+                    },
+                  ),
+                );
+              },
             );
           }),
         ),

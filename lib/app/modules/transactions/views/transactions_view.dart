@@ -175,7 +175,10 @@ class TransactionsView extends GetView<TransactionsController> {
 
                     return CustomScrollView(
                       controller: controller.scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      cacheExtent: 600,
                       slivers: [
                         if (isTabletOrDesktop)
                           SliverPadding(

@@ -730,6 +730,7 @@ class TabletCartPanel extends StatelessWidget {
     });
   }
 
+  // ignore: unused_element
   Widget _buildTaxButton(BuildContext context) {
     final cartController = Get.find<CartController>();
     return Obx(() {

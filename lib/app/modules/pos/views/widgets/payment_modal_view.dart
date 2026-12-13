@@ -48,6 +48,8 @@ class _PaymentModalViewState extends State<PaymentModalView> {
   @override
   void initState() {
     super.initState();
+    // Jangan pre-select metode pembayaran agar kasir wajib memilih (mencegah salah input Tunai vs QRIS)
+    cartController.paymentMethod.value = '';
     // Default selalu uang pas saat membuka modal pembayaran
     cartController.setPaidAmount(cartController.grandTotal);
     _paidInputController = TextEditingController(
@@ -477,9 +479,11 @@ class _PaymentModalViewState extends State<PaymentModalView> {
           // Tombol Proses Transaksi
           const SizedBox(height: 12),
           Obx(() {
-            final isCash = cartController.paymentMethod.value == 'cash';
+            final method = cartController.paymentMethod.value;
+            final hasMethod = method.isNotEmpty;
+            final isCash = method == 'cash';
             final isCashEnough = cartController.paidAmount.value >= cartController.grandTotal;
-            final canProceed = !isCash || isCashEnough;
+            final canProceed = hasMethod && (!isCash || isCashEnough);
 
             return SizedBox(
               width: double.infinity,
@@ -518,7 +522,9 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                           const Icon(Icons.check_circle_outline_rounded, size: 20),
                           const SizedBox(width: 8),
                           Text(
-                            'Selesaikan & Bayar (${CurrencyFormatter.format(cartController.grandTotal)})',
+                            hasMethod
+                                ? 'Selesaikan & Bayar (${CurrencyFormatter.format(cartController.grandTotal)})'
+                                : 'Pilih Metode Pembayaran',
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ],
