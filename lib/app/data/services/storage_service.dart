@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
+import '../models/printer_profile_model.dart';
 import '../models/shift_model.dart';
 import '../../core/constants/api_constants.dart';
 
@@ -18,6 +19,12 @@ class StorageService extends GetxService {
   static const String _keyOfflineQueue = 'offline_transactions_queue';
   static const String _keyPrinterMac = 'selected_printer_mac';
   static const String _keyPrinterName = 'selected_printer_name';
+  static const String _keyKitchenPrinterMode = 'kitchen_printer_mode'; // 'same' | 'bluetooth' | 'lan'
+  static const String _keyKitchenPrinterMac = 'kitchen_printer_mac';
+  static const String _keyKitchenPrinterName = 'kitchen_printer_name';
+  static const String _keyKitchenPrinterIp = 'kitchen_printer_ip';
+  static const String _keyKitchenPrinterPort = 'kitchen_printer_port';
+  static const String _keyPrinterProfiles = 'printer_profiles_v1';
   static const String _keyCustomSoundPath = 'custom_order_sound_path';
   static const String _keyCustomSoundName = 'custom_order_sound_name';
   static const String _keySelectedSoundPreset = 'selected_sound_preset';
@@ -229,6 +236,95 @@ class StorageService extends GetxService {
   Future<void> clearPrinter() async {
     await _prefs.remove(_keyPrinterMac);
     await _prefs.remove(_keyPrinterName);
+  }
+
+  // --- Kitchen Printer Setting (Same / Separate Bluetooth / LAN TCP 9100) ---
+  String get kitchenPrinterMode => _prefs.getString(_keyKitchenPrinterMode) ?? 'same';
+  String? get kitchenPrinterMac => _prefs.getString(_keyKitchenPrinterMac);
+  String? get kitchenPrinterName => _prefs.getString(_keyKitchenPrinterName);
+  String get kitchenPrinterIp => _prefs.getString(_keyKitchenPrinterIp) ?? '';
+  int get kitchenPrinterPort => _prefs.getInt(_keyKitchenPrinterPort) ?? 9100;
+
+  Future<void> saveKitchenPrinterMode(String mode) async {
+    await _prefs.setString(_keyKitchenPrinterMode, mode);
+  }
+
+  Future<void> saveKitchenBluetoothPrinter(String mac, String name) async {
+    await _prefs.setString(_keyKitchenPrinterMac, mac);
+    await _prefs.setString(_keyKitchenPrinterName, name);
+  }
+
+  Future<void> clearKitchenBluetoothPrinter() async {
+    await _prefs.remove(_keyKitchenPrinterMac);
+    await _prefs.remove(_keyKitchenPrinterName);
+  }
+
+  Future<void> saveKitchenLanPrinter(String ip, int port) async {
+    await _prefs.setString(_keyKitchenPrinterIp, ip.trim());
+    await _prefs.setInt(_keyKitchenPrinterPort, port);
+  }
+
+  // --- Multi-Printer Profiles (Scalable 1..N Printers: BT & LAN/WiFi) ---
+  List<PrinterProfileModel> get printerProfiles {
+    final raw = _prefs.getString(_keyPrinterProfiles);
+    if (raw != null && raw.isNotEmpty) {
+      return PrinterProfileModel.decodeList(raw);
+    }
+
+    // Auto-migrate sekali dari konfigurasi printer lama jika ada
+    final migrated = <PrinterProfileModel>[];
+    final legacyMac = printerMac;
+    final legacyName = printerName;
+    final kMode = kitchenPrinterMode;
+
+    if (legacyMac != null && legacyMac.isNotEmpty) {
+      migrated.add(
+        PrinterProfileModel(
+          id: 'migrated_cashier',
+          name: 'Printer Kasir',
+          connectionType: PrinterConnectionType.bluetooth,
+          macAddress: legacyMac,
+          deviceName: legacyName ?? 'Printer Kasir',
+          printCustomer: true,
+          printBarista: kMode == 'same',
+          printKitchen: kMode == 'same',
+        ),
+      );
+    }
+
+    if (kMode == 'bluetooth' && (kitchenPrinterMac?.isNotEmpty ?? false)) {
+      migrated.add(
+        PrinterProfileModel(
+          id: 'migrated_kitchen_bt',
+          name: 'Printer Dapur',
+          connectionType: PrinterConnectionType.bluetooth,
+          macAddress: kitchenPrinterMac,
+          deviceName: kitchenPrinterName ?? 'Printer Dapur',
+          printCustomer: false,
+          printBarista: true,
+          printKitchen: true,
+        ),
+      );
+    } else if (kMode == 'lan' && kitchenPrinterIp.isNotEmpty) {
+      migrated.add(
+        PrinterProfileModel(
+          id: 'migrated_kitchen_lan',
+          name: 'Printer Dapur (LAN)',
+          connectionType: PrinterConnectionType.lan,
+          ipAddress: kitchenPrinterIp,
+          port: kitchenPrinterPort,
+          printCustomer: false,
+          printBarista: true,
+          printKitchen: true,
+        ),
+      );
+    }
+
+    return migrated;
+  }
+
+  Future<void> savePrinterProfiles(List<PrinterProfileModel> profiles) async {
+    await _prefs.setString(_keyPrinterProfiles, PrinterProfileModel.encodeList(profiles));
   }
 
   // --- Offline Transaction Queue ---

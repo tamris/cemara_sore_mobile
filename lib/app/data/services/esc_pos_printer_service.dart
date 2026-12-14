@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image/image.dart' as img;
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'storage_service.dart';
+import '../models/printer_profile_model.dart';
 import '../../core/utils/app_snackbar.dart';
 import '../../modules/pos/controllers/pos_controller.dart';
 
@@ -15,11 +19,303 @@ class EscPosPrinterService extends GetxService {
   final RxString connectedMacAddress = ''.obs;
   final RxList<BluetoothInfo> availableDevices = <BluetoothInfo>[].obs;
   final RxBool isScanning = false.obs;
+  final RxList<PrinterProfileModel> profiles = <PrinterProfileModel>[].obs;
+
+  Timer? _autoReconnectTimer;
+  bool _isAutoReconnecting = false;
+  bool _isPrinting = false;
 
   @override
   void onInit() {
     super.onInit();
+    profiles.assignAll(_storageService.printerProfiles);
     _checkInitialConnection();
+    _startAutoReconnectWatcher();
+  }
+
+  @override
+  void onClose() {
+    _autoReconnectTimer?.cancel();
+    super.onClose();
+  }
+
+  /// Pantau & sambungkan otomatis printer Bluetooth utama saat printer baru dinyalakan
+  void _startAutoReconnectWatcher() {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      _tryAutoReconnectPrimaryBt();
+    });
+  }
+
+  Future<void> _tryAutoReconnectPrimaryBt() async {
+    if (kIsWeb || _isAutoReconnecting || _isPrinting || isScanning.value) return;
+
+    // Cari profil Bluetooth aktif (prioritaskan printer Struk Customer)
+    final btProfiles = profiles
+        .where((p) =>
+            p.isEnabled &&
+            p.connectionType == PrinterConnectionType.bluetooth &&
+            (p.macAddress?.isNotEmpty ?? false))
+        .toList();
+    if (btProfiles.isEmpty) return;
+
+    // Urutkan: printer Struk Customer di depan, diikuti printer BT aktif lainnya
+    btProfiles.sort((a, b) => (b.printCustomer ? 1 : 0).compareTo(a.printCustomer ? 1 : 0));
+
+    _isAutoReconnecting = true;
+    try {
+      final liveConnected = await PrintBluetoothThermal.connectionStatus;
+      if (liveConnected) {
+        isConnected.value = true;
+        return;
+      }
+
+      isConnected.value = false;
+      for (final profile in btProfiles) {
+        final targetMac = profile.macAddress!;
+        final ok = await PrintBluetoothThermal.connect(macPrinterAddress: targetMac);
+        if (ok) {
+          isConnected.value = true;
+          connectedMacAddress.value = targetMac;
+          connectedDeviceName.value = profile.deviceName ?? profile.name;
+          AppSnackbar.success(
+            'Printer Terhubung',
+            '${profile.name} (${connectedDeviceName.value}) berhasil terhubung otomatis.',
+          );
+          return;
+        }
+      }
+    } catch (_) {
+      // Diamkan saat printer masih mati agar tidak spam error
+    } finally {
+      _isAutoReconnecting = false;
+    }
+  }
+
+  Future<void> saveProfilesList(List<PrinterProfileModel> list) async {
+    profiles.assignAll(list);
+    await _storageService.savePrinterProfiles(list);
+  }
+
+  Future<void> addOrUpdateProfile(PrinterProfileModel profile) async {
+    final idx = profiles.indexWhere((p) => p.id == profile.id);
+    if (idx >= 0) {
+      profiles[idx] = profile;
+    } else {
+      profiles.add(profile);
+    }
+    await _storageService.savePrinterProfiles(profiles.toList());
+
+    // Jika baru menambahkan/mengaktifkan printer Bluetooth, langsung coba sambungkan otomatis di background
+    if (profile.isEnabled && profile.connectionType == PrinterConnectionType.bluetooth) {
+      Future<void>(() => _tryAutoReconnectPrimaryBt());
+    }
+  }
+
+  Future<void> deleteProfile(String id) async {
+    final removed = profiles.firstWhereOrNull((p) => p.id == id);
+    profiles.removeWhere((p) => p.id == id);
+    await _storageService.savePrinterProfiles(profiles.toList());
+
+    // Jika printer yang dihapus sedang aktif terhubung di Bluetooth, langsung putuskan koneksinya
+    if (removed != null &&
+        removed.connectionType == PrinterConnectionType.bluetooth &&
+        removed.macAddress != null &&
+        connectedMacAddress.value.toUpperCase() == removed.macAddress!.toUpperCase()) {
+      await disconnect();
+    }
+
+    // Jika semua profil printer sudah dihapus, bersihkan juga sisa config legacy agar tidak muncul lagi
+    if (profiles.isEmpty) {
+      await _storageService.clearPrinter();
+      await _storageService.clearKitchenBluetoothPrinter();
+      await _storageService.saveKitchenPrinterMode('same');
+      if (isConnected.value) {
+        await disconnect();
+      }
+    }
+  }
+
+  Future<void> toggleProfileEnabled(String id, bool enabled) async {
+    final idx = profiles.indexWhere((p) => p.id == id);
+    if (idx >= 0) {
+      profiles[idx] = profiles[idx].copyWith(isEnabled: enabled);
+      await _storageService.savePrinterProfiles(profiles.toList());
+    }
+  }
+
+  bool hasPrinterForRole(PrinterRole role) {
+    return profiles.any((p) => p.handlesRole(role));
+  }
+
+  /// Kirim raw ESC/POS bytes ke satu profil printer spesifik (BT atau LAN/WiFi)
+  Future<bool> sendBytesToProfile(
+    PrinterProfileModel profile,
+    List<int> bytes, {
+    String label = 'Struk',
+  }) async {
+    if (profile.connectionType == PrinterConnectionType.lan) {
+      if (kIsWeb) {
+        AppSnackbar.warning(
+          'Tidak Didukung di Web',
+          'Cetak printer LAN/WiFi hanya tersedia di aplikasi Android/Desktop.',
+        );
+        return false;
+      }
+      final ip = (profile.ipAddress ?? '').trim();
+      final port = profile.port;
+      if (ip.isEmpty) {
+        AppSnackbar.warning('IP Printer Kosong', 'Isi IP untuk ${profile.name}.');
+        return false;
+      }
+      Socket? socket;
+      try {
+        socket = await Socket.connect(
+          ip,
+          port,
+          timeout: const Duration(seconds: 4),
+        );
+        socket.add(bytes);
+        await socket.flush();
+        await socket.close();
+        return true;
+      } catch (_) {
+        try {
+          socket?.destroy();
+        } catch (_) {}
+        AppSnackbar.danger(
+          'Gagal Cetak ke ${profile.name}',
+          'Tidak dapat terhubung ke $ip:$port. Pastikan printer menyala & 1 jaringan WiFi.',
+        );
+        return false;
+      }
+    }
+
+    // Bluetooth (cek status koneksi nyata dulu agar tidak mengirim ke printer mati/buffer lama)
+    final targetMac = (profile.macAddress ?? '').trim();
+    if (targetMac.isEmpty) {
+      AppSnackbar.warning('Printer Belum Dipilih', 'Pilih perangkat Bluetooth untuk ${profile.name}.');
+      return false;
+    }
+
+    _isPrinting = true;
+    try {
+      final liveConnected = await PrintBluetoothThermal.connectionStatus;
+      if (!liveConnected) {
+        isConnected.value = false;
+      }
+
+      final prevMac = connectedMacAddress.value;
+      final prevName = connectedDeviceName.value;
+      final needSwitch = !liveConnected || prevMac.toUpperCase() != targetMac.toUpperCase();
+
+      if (needSwitch) {
+        try {
+          await PrintBluetoothThermal.disconnect;
+        } catch (_) {}
+        await Future.delayed(const Duration(milliseconds: 400));
+
+        final connected = await PrintBluetoothThermal.connect(
+          macPrinterAddress: targetMac,
+        );
+        if (!connected) {
+          isConnected.value = false;
+          AppSnackbar.warning(
+            'Printer ${profile.name} Tidak Aktif',
+            'Transaksi tetap tersimpan. Nyalakan printer lalu cetak ulang dari Riwayat jika perlu.',
+          );
+          if (liveConnected && prevMac.isNotEmpty && prevMac.toUpperCase() != targetMac.toUpperCase()) {
+            await Future.delayed(const Duration(milliseconds: 400));
+            await connect(prevMac, prevName);
+          }
+          return false;
+        }
+        isConnected.value = true;
+        connectedMacAddress.value = targetMac;
+        connectedDeviceName.value = profile.deviceName ?? profile.name;
+      }
+
+      final ok = await PrintBluetoothThermal.writeBytes(bytes);
+      if (!ok) {
+        isConnected.value = false;
+        AppSnackbar.warning(
+          'Gagal Cetak ke ${profile.name}',
+          'Koneksi printer terputus. Cetak ulang dari Riwayat setelah printer menyala.',
+        );
+      }
+      return ok;
+    } catch (e) {
+      isConnected.value = false;
+      AppSnackbar.danger('Gagal Cetak $label', e.toString());
+      return false;
+    } finally {
+      _isPrinting = false;
+    }
+  }
+
+  /// Routing otomatis ke semua printer aktif yang menangani role tertentu
+  Future<bool> printToRole(
+    PrinterRole role,
+    List<int> bytes, {
+    String label = 'Struk',
+  }) async {
+    final targets = profiles.where((p) => p.handlesRole(role)).toList();
+
+    if (targets.isNotEmpty) {
+      bool anySuccess = false;
+      // Jalankan semua printer LAN secara paralel terlebih dahulu (instan!)
+      final lanTargets = targets
+          .where((p) => p.connectionType == PrinterConnectionType.lan)
+          .toList();
+      final btTargets = targets
+          .where((p) => p.connectionType == PrinterConnectionType.bluetooth)
+          .toList();
+
+      if (lanTargets.isNotEmpty) {
+        final results = await Future.wait(
+          lanTargets.map((p) => sendBytesToProfile(p, bytes, label: label)),
+        );
+        if (results.any((ok) => ok)) anySuccess = true;
+      }
+
+      // Jalankan printer Bluetooth secara berurutan (auto-switch)
+      for (final p in btTargets) {
+        final ok = await sendBytesToProfile(p, bytes, label: label);
+        if (ok) anySuccess = true;
+      }
+      return anySuccess;
+    }
+
+    // Tidak ada profil printer aktif untuk role ini
+    AppSnackbar.warning(
+      'Printer Belum Diatur',
+      'Tambahkan & aktifkan printer di Pengaturan → Manajemen Printer.',
+    );
+    return false;
+  }
+
+  /// Tes cetak langsung ke satu profil printer tertentu
+  Future<bool> printTestProfile(PrinterProfileModel profile) async {
+    final StringBuffer buffer = StringBuffer();
+    buffer.write(init);
+    buffer.write(alignCenter);
+    buffer.write('\x1bE\x01');
+    buffer.write(doubleHeight);
+    buffer.write('TES PRINTER\n');
+    buffer.write(fontNormal);
+    buffer.write(resetBold);
+    buffer.write('Cemara Sore POS\n');
+    buffer.write('--------------------------------\n');
+    buffer.write(alignLeft);
+    buffer.write('Nama   : ${profile.name}\n');
+    buffer.write('Koneksi: ${profile.connectionType == PrinterConnectionType.lan ? "LAN/WiFi" : "Bluetooth"}\n');
+    buffer.write('Tugas  : ${profile.roleLabels.isEmpty ? "-" : profile.roleLabels.join(", ")}\n');
+    buffer.write('Status : Koneksi Berhasil!\n');
+    buffer.write('--------------------------------\n\n\n');
+    buffer.write(cutPaper);
+
+    final bytes = List<int>.from(safeEncodeEscPos(buffer.toString()));
+    return sendBytesToProfile(profile, bytes, label: 'Tes ${profile.name}');
   }
 
   Future<void> _checkInitialConnection() async {
@@ -335,6 +631,11 @@ class EscPosPrinterService extends GetxService {
   static const String doubleHeight = '\x1b!\x10';
   static const String resetBold = '\x1bE\x00\x1bG\x00';
   static const String cutPaper = '\n\n\n\n\x1d\x56\x00';
+  // Perintah ESC/POS standar buka Cash Drawer (Pin 2 + Pin 5, durasi standar 50ms agar pasti terbuka)
+  static const List<int> cashDrawerKickBytes = [
+    0x1B, 0x70, 0x00, 0x19, 0x7D, // Pin 2: 50ms ON, 250ms OFF
+    0x1B, 0x70, 0x01, 0x19, 0x7D, // Pin 5: 50ms ON, 250ms OFF
+  ];
 
   /// Format tanggal & waktu ke susunan standar Indonesia (hari/bulan/tahun jam:menit)
   static String formatDateTimeDMY(String raw) {
@@ -1092,9 +1393,126 @@ class EscPosPrinterService extends GetxService {
     return safeEncodeEscPos(buffer.toString());
   }
 
-  /// Eksekusi cetak struk dapur ke printer Bluetooth
-  /// Cetak langsung raw ESC/POS base64 dari backend (misal: Tiket Barista & Tiket Dapur terpisah)
-  Future<bool> printRawBase64(String base64Str, {String label = 'Tiket'}) async {
+  /// Kirim raw ESC/POS bytes ke Printer Dapur sesuai mode yang dipilih di Pengaturan:
+  /// - 'same': cetak ke printer Bluetooth kasir yang sedang terhubung
+  /// - 'bluetooth': auto-switch ke printer Bluetooth dapur (putus -> konek dapur -> cetak -> konek balik kasir)
+  /// - 'lan': kirim paralel via TCP Socket (IP:Port 9100) tanpa mengganggu Bluetooth kasir
+  Future<bool> _sendToKitchenPrinter(
+    List<int> bytes, {
+    String label = 'Tiket Dapur',
+  }) async {
+    final mode = _storageService.kitchenPrinterMode;
+
+    // 1. Mode LAN / WiFi (TCP Socket 9100)
+    if (mode == 'lan') {
+      if (kIsWeb) {
+        AppSnackbar.warning(
+          'Tidak Didukung di Web',
+          'Cetak printer LAN/WiFi hanya tersedia di aplikasi Android/Desktop.',
+        );
+        return false;
+      }
+      final ip = _storageService.kitchenPrinterIp.trim();
+      final port = _storageService.kitchenPrinterPort;
+      if (ip.isEmpty) {
+        AppSnackbar.warning(
+          'IP Printer Dapur Kosong',
+          'Isi alamat IP Printer Dapur di Pengaturan terlebih dahulu.',
+        );
+        return false;
+      }
+      Socket? socket;
+      try {
+        socket = await Socket.connect(
+          ip,
+          port,
+          timeout: const Duration(seconds: 4),
+        );
+        socket.add(bytes);
+        await socket.flush();
+        await socket.close();
+        return true;
+      } catch (e) {
+        try {
+          socket?.destroy();
+        } catch (_) {}
+        AppSnackbar.danger(
+          'Gagal Cetak $label (LAN)',
+          'Tidak dapat terhubung ke $ip:$port. Pastikan printer menyala & 1 jaringan WiFi.',
+        );
+        return false;
+      }
+    }
+
+    // 2. Mode Bluetooth Terpisah (Auto-Switch)
+    if (mode == 'bluetooth') {
+      final kitchenMac = _storageService.kitchenPrinterMac ?? '';
+      final kitchenName = _storageService.kitchenPrinterName ?? 'Printer Dapur';
+      if (kitchenMac.isEmpty) {
+        AppSnackbar.warning(
+          'Printer Dapur Belum Dipilih',
+          'Pilih perangkat Bluetooth Printer Dapur di Pengaturan terlebih dahulu.',
+        );
+        return false;
+      }
+
+      final String prevMac = connectedMacAddress.value;
+      final String prevName = connectedDeviceName.value;
+      final bool wasConnectedToOther =
+          isConnected.value && prevMac.isNotEmpty && prevMac != kitchenMac;
+
+      try {
+        // Jika saat ini belum terhubung ke printer dapur, lakukan auto-switch
+        if (!isConnected.value || prevMac != kitchenMac) {
+          try {
+            await PrintBluetoothThermal.disconnect;
+          } catch (_) {}
+          await Future.delayed(const Duration(milliseconds: 500));
+
+          bool switched = await PrintBluetoothThermal.connect(
+            macPrinterAddress: kitchenMac,
+          );
+          if (!switched) {
+            await Future.delayed(const Duration(milliseconds: 600));
+            switched = await PrintBluetoothThermal.connect(
+              macPrinterAddress: kitchenMac,
+            );
+          }
+
+          if (!switched) {
+            AppSnackbar.danger(
+              'Gagal Konek Printer Dapur',
+              'Tidak dapat terhubung ke $kitchenName. Pastikan printer aktif & dalam jangkauan Bluetooth.',
+            );
+            // Kembalikan koneksi ke printer kasir jika sebelumnya terhubung
+            if (wasConnectedToOther) {
+              await Future.delayed(const Duration(milliseconds: 400));
+              await connect(prevMac, prevName);
+            }
+            return false;
+          }
+        }
+
+        final bool result = await PrintBluetoothThermal.writeBytes(bytes);
+
+        // Kembalikan koneksi ke printer kasir agar siap cetak struk customer berikutnya
+        if (wasConnectedToOther) {
+          await Future.delayed(const Duration(milliseconds: 400));
+          try {
+            await PrintBluetoothThermal.disconnect;
+          } catch (_) {}
+          await Future.delayed(const Duration(milliseconds: 400));
+          await connect(prevMac, prevName);
+        }
+
+        return result;
+      } catch (e) {
+        AppSnackbar.danger('Gagal Cetak $label', e.toString());
+        return false;
+      }
+    }
+
+    // 3. Mode Default ('same') — cetak ke printer Bluetooth kasir
     if (!isConnected.value) {
       AppSnackbar.warning(
         'Printer Belum Terhubung',
@@ -1103,24 +1521,79 @@ class EscPosPrinterService extends GetxService {
       return false;
     }
     try {
-      final bytes = base64Decode(base64Str);
-      final bool result = await PrintBluetoothThermal.writeBytes(bytes.toList());
-      return result;
+      return await PrintBluetoothThermal.writeBytes(bytes);
     } catch (e) {
-      AppSnackbar.warning('Gagal Cetak $label', 'Terjadi kesalahan saat mengirim data ke printer.');
+      AppSnackbar.warning(
+        'Gagal Cetak $label',
+        'Terjadi kesalahan saat mengirim data ke printer.',
+      );
+      return false;
+    }
+  }
+
+  /// Tes cetak khusus ke Printer Dapur (sesuai mode BT / LAN / Same)
+  Future<bool> printTestKitchenReceipt() async {
+    final StringBuffer buffer = StringBuffer();
+    buffer.write(init);
+    buffer.write(alignCenter);
+    buffer.write('\x1bE\x01');
+    buffer.write(doubleHeight);
+    buffer.write('TES PRINTER DAPUR\n');
+    buffer.write(fontNormal);
+    buffer.write(resetBold);
+    buffer.write('Cemara Sore POS\n');
+    buffer.write('--------------------------------\n');
+    buffer.write(alignLeft);
+    buffer.write('Mode: ${_storageService.kitchenPrinterMode.toUpperCase()}\n');
+    if (_storageService.kitchenPrinterMode == 'lan') {
+      buffer.write('Host: ${_storageService.kitchenPrinterIp}:${_storageService.kitchenPrinterPort}\n');
+    } else if (_storageService.kitchenPrinterMode == 'bluetooth') {
+      buffer.write('Device: ${_storageService.kitchenPrinterName ?? "-"}\n');
+    }
+    buffer.write('Status: Koneksi Berhasil!\n');
+    buffer.write('--------------------------------\n\n\n');
+    buffer.write(cutPaper);
+
+    final bytes = List<int>.from(safeEncodeEscPos(buffer.toString()));
+    return _sendToKitchenPrinter(bytes, label: 'Tes Printer Dapur');
+  }
+
+  /// Eksekusi cetak struk dapur ke printer (mengikuti mode Printer Dapur: Same / BT Terpisah / LAN)
+  /// Cetak langsung raw ESC/POS base64 dari backend (misal: Tiket Barista & Tiket Dapur terpisah)
+  Future<bool> printRawBase64(
+    String base64Str, {
+    String label = 'Tiket',
+    PrinterRole role = PrinterRole.kitchen,
+  }) async {
+    try {
+      final bytes = List<int>.from(base64Decode(base64Str));
+      return await printToRole(role, bytes, label: label);
+    } catch (e) {
+      AppSnackbar.warning('Gagal Cetak $label', 'Data tiket tidak valid.');
+      return false;
+    }
+  }
+
+  /// Cetak beberapa tiket dapur/barista sekaligus dalam 1 sesi koneksi (hemat waktu switch Bluetooth)
+  Future<bool> printRawBase64Batch(
+    List<String> base64List, {
+    String label = 'Tiket Dapur & Barista',
+    PrinterRole role = PrinterRole.kitchen,
+  }) async {
+    if (base64List.isEmpty) return false;
+    try {
+      final List<int> combined = [];
+      for (final b64 in base64List) {
+        combined.addAll(base64Decode(b64));
+      }
+      return await printToRole(role, combined, label: label);
+    } catch (e) {
+      AppSnackbar.warning('Gagal Cetak $label', 'Data tiket tidak valid.');
       return false;
     }
   }
 
   Future<bool> printKitchenReceipt(Map<String, dynamic> kitchenPayload) async {
-    if (!isConnected.value) {
-      AppSnackbar.warning(
-        'Printer Belum Terhubung',
-        'Silakan hubungkan printer Bluetooth di Pengaturan.',
-      );
-      return false;
-    }
-
     try {
       final List<int> rawBytes = await generateKitchenReceiptBytes(
         kitchenPayload,
@@ -1128,33 +1601,76 @@ class EscPosPrinterService extends GetxService {
       // Wajib konversi ke standard List<int> (bukan Uint8List) agar Android MethodChannel
       // menerimanya sebagai java.util.List dan tidak crash ClassCastException
       final List<int> intList = List<int>.from(rawBytes);
-      final bool result = await PrintBluetoothThermal.writeBytes(intList);
-      return result;
+      return await printToRole(PrinterRole.kitchen, intList, label: 'Tiket Dapur');
     } catch (e) {
       AppSnackbar.danger('Gagal Mencetak Dapur', e.toString());
       return false;
     }
   }
 
-  /// Eksekusi cetak struk ke printer Bluetooth
-  Future<bool> printReceipt(Map<String, dynamic> receiptPayload) async {
-    if (!isConnected.value) {
-      AppSnackbar.warning(
-        'Printer Belum Terhubung',
-        'Silakan hubungkan printer Bluetooth 58mm di menu Pengaturan.',
+  bool hasCashDrawerPrinter() {
+    return profiles.any((p) => p.isEnabled && p.openCashDrawer);
+  }
+
+  /// Kirim perintah ESC/POS buka laci kas (Cash Drawer RJ11/RJ12)
+  Future<bool> openCashDrawer({PrinterProfileModel? profile}) async {
+    if (profile != null) {
+      return sendBytesToProfile(
+        profile,
+        List<int>.from(cashDrawerKickBytes),
+        label: 'Buka Laci (${profile.name})',
       );
-      return false;
     }
 
+    final targets = profiles.where((p) => p.isEnabled && p.openCashDrawer).toList();
+    if (targets.isEmpty) return false;
+
+    bool anySuccess = false;
+    for (final p in targets) {
+      final ok = await sendBytesToProfile(
+        p,
+        List<int>.from(cashDrawerKickBytes),
+        label: 'Buka Laci (${p.name})',
+      );
+      if (ok) anySuccess = true;
+    }
+    return anySuccess;
+  }
+
+  /// Eksekusi cetak struk customer (mengikuti profil Printer Customer / fallback BT aktif)
+  Future<bool> printReceipt(
+    Map<String, dynamic> receiptPayload, {
+    bool triggerCashDrawer = false,
+  }) async {
     try {
       final List<int> rawBytes = await generateCustomerReceiptBytes(
         receiptPayload,
       );
-      // Wajib konversi ke standard List<int> (bukan Uint8List) agar Android MethodChannel
-      // menerimanya sebagai java.util.List dan tidak crash ClassCastException
       final List<int> intList = List<int>.from(rawBytes);
-      final bool result = await PrintBluetoothThermal.writeBytes(intList);
-      return result;
+
+      if (triggerCashDrawer) {
+        final targets = profiles.where((p) => p.handlesRole(PrinterRole.customer)).toList();
+        if (targets.isNotEmpty) {
+          bool anySuccess = false;
+          for (final p in targets) {
+            final bytesToSend = p.openCashDrawer
+                ? <int>[...cashDrawerKickBytes, ...intList]
+                : intList;
+            final ok = await sendBytesToProfile(p, bytesToSend, label: 'Struk Customer');
+            if (ok) anySuccess = true;
+          }
+          // Jika ada printer lain khusus Cash Drawer (bukan printer customer), buka juga lacinya
+          final extraDrawers = profiles
+              .where((p) => p.isEnabled && p.openCashDrawer && !p.printCustomer)
+              .toList();
+          for (final d in extraDrawers) {
+            await openCashDrawer(profile: d);
+          }
+          return anySuccess;
+        }
+      }
+
+      return await printToRole(PrinterRole.customer, intList, label: 'Struk Customer');
     } catch (e) {
       AppSnackbar.danger('Gagal Mencetak', e.toString());
       return false;

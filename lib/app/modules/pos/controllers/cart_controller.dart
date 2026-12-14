@@ -5,6 +5,7 @@ import '../../../data/models/addon_model.dart';
 import '../../../data/models/cart_item_model.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/models/product_model.dart';
+import '../../../data/models/printer_profile_model.dart';
 import '../../../data/models/open_bill_model.dart';
 import '../../../data/providers/api_provider.dart';
 import '../../../data/services/storage_service.dart';
@@ -590,43 +591,85 @@ class CartController extends GetxController {
         final txData = response.data['data'];
         final receiptPayload = response.data['receipt_payload'];
 
-        // Auto print mengikuti pengaturan cetak struk dari Admin Web
+        // Auto print berjalan di background (non-blocking) agar tombol Selesaikan & Bayar
+        // langsung menutup modal & menampilkan dialog sukses secara instan tanpa menunggu printer BT.
         final cafeSettings = Get.isRegistered<PosController>()
             ? Get.find<PosController>().cafeSettings.value
             : null;
         final shouldAutoPrintReceipt = cafeSettings?.autoPrintReceipt ?? true;
         final shouldAutoPrintKitchen = cafeSettings?.autoPrintKitchen ?? false;
 
-        if (_printerService.isConnected.value && receiptPayload != null) {
-          if (shouldAutoPrintReceipt) {
-            await _printerService.printReceipt(receiptPayload);
-          }
-          if (shouldAutoPrintKitchen) {
-            final txId = (txData is Map) ? int.tryParse(txData['id']?.toString() ?? '') : null;
-            if (txId != null && txId > 0) {
-              try {
-                final kRes = await _apiProvider.get(ApiConstants.kitchenTickets(txId));
-                if (kRes.statusCode == 200 && kRes.data['success'] == true) {
-                  final kData = kRes.data['data'] as Map<String, dynamic>;
-                  final barista = kData['barista'] as Map<String, dynamic>?;
-                  final kitchen = kData['kitchen'] as Map<String, dynamic>?;
-                  int printed = 0;
-                  if (barista != null && barista['has_items'] == true && barista['escpos_base64'] != null) {
-                    await _printerService.printRawBase64(barista['escpos_base64'].toString(), label: 'Tiket Barista');
-                    printed++;
-                  }
-                  if (kitchen != null && kitchen['has_items'] == true && kitchen['escpos_base64'] != null) {
-                    if (printed > 0) await Future.delayed(const Duration(milliseconds: 500));
-                    await _printerService.printRawBase64(kitchen['escpos_base64'].toString(), label: 'Tiket Dapur');
-                  }
-                }
-              } catch (_) {
-                await _printerService.printKitchenReceipt(receiptPayload);
+        final isCashPayment = currentPaymentMethod.toLowerCase() == 'cash';
+        final shouldOpenDrawer =
+            isCashPayment && grandTotal > 0 && _printerService.hasCashDrawerPrinter();
+
+        if (receiptPayload != null &&
+            (shouldAutoPrintReceipt || shouldAutoPrintKitchen || shouldOpenDrawer)) {
+          final dynamic capturedTxData = txData;
+          final dynamic capturedReceiptPayload = receiptPayload;
+          Future<void>(() async {
+            try {
+              if (shouldAutoPrintReceipt &&
+                  _printerService.hasPrinterForRole(PrinterRole.customer)) {
+                await _printerService.printReceipt(
+                  capturedReceiptPayload,
+                  triggerCashDrawer: shouldOpenDrawer,
+                );
+              } else if (shouldOpenDrawer) {
+                await _printerService.openCashDrawer();
               }
-            } else {
-              await _printerService.printKitchenReceipt(receiptPayload);
-            }
-          }
+              final hasBaristaOrKitchenPrinter =
+                  _printerService.hasPrinterForRole(PrinterRole.barista) ||
+                  _printerService.hasPrinterForRole(PrinterRole.kitchen) ||
+                  _storageService.kitchenPrinterMode != 'same';
+              if (shouldAutoPrintKitchen && hasBaristaOrKitchenPrinter) {
+                final txId = int.tryParse(
+                  ((capturedTxData is Map
+                              ? (capturedTxData['id'] ?? capturedTxData['transaction_id'])
+                              : null) ??
+                          (capturedReceiptPayload is Map
+                              ? capturedReceiptPayload['transaction_id']
+                              : null) ??
+                          '')
+                      .toString(),
+                );
+                if (txId != null && txId > 0) {
+                  try {
+                    final kRes = await _apiProvider.get(ApiConstants.kitchenTickets(txId));
+                    if (kRes.statusCode == 200 && kRes.data['success'] == true) {
+                      final kData = kRes.data['data'] as Map<String, dynamic>;
+                      final barista = kData['barista'] as Map<String, dynamic>?;
+                      final kitchen = kData['kitchen'] as Map<String, dynamic>?;
+                      if (_printerService.hasPrinterForRole(PrinterRole.barista) &&
+                          barista != null &&
+                          barista['has_items'] == true &&
+                          barista['escpos_base64'] != null) {
+                        await _printerService.printRawBase64(
+                          barista['escpos_base64'].toString(),
+                          label: 'Tiket Barista',
+                          role: PrinterRole.barista,
+                        );
+                      }
+                      if (_printerService.hasPrinterForRole(PrinterRole.kitchen) &&
+                          kitchen != null &&
+                          kitchen['has_items'] == true &&
+                          kitchen['escpos_base64'] != null) {
+                        await _printerService.printRawBase64(
+                          kitchen['escpos_base64'].toString(),
+                          label: 'Tiket Dapur',
+                          role: PrinterRole.kitchen,
+                        );
+                      }
+                    }
+                  } catch (_) {
+                    await _printerService.printKitchenReceipt(capturedReceiptPayload);
+                  }
+                } else {
+                  await _printerService.printKitchenReceipt(capturedReceiptPayload);
+                }
+              }
+            } catch (_) {}
+          });
         }
 
         // Bebaskan meja jika sebelumnya open bill / dine in

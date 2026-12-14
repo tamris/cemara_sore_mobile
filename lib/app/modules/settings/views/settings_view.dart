@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/settings_controller.dart';
 import '../../../core/services/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
+import 'printer_management_view.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 
@@ -26,8 +27,8 @@ class SettingsView extends GetView<SettingsController> {
           _buildThemeSection(context),
           const SizedBox(height: 16),
 
-          // Section 2: Printer Bluetooth Thermal 58mm
-          _buildPrinterSection(context),
+          // Section 2: Manajemen Printer (Halaman Khusus: 1..N Printer BT & LAN/WiFi)
+          _buildPrinterManagementEntry(context),
           const SizedBox(height: 16),
 
           // Section 3: Tampilan Menu & Kasir (Estimasi Sisa Porsi Menu)
@@ -241,181 +242,76 @@ class SettingsView extends GetView<SettingsController> {
     );
   }
 
-  Widget _buildPrinterSection(BuildContext context) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.border(context), width: 1.2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildPrinterManagementEntry(BuildContext context) {
+    return Obx(() {
+      final profiles = controller.printerService.profiles;
+      final activeCount = profiles.where((p) => p.isEnabled).length;
+      final subtitle = profiles.isEmpty
+          ? 'Belum ada printer. Ketuk untuk tambah printer BT atau LAN/WiFi'
+          : '$activeCount Printer Aktif • ${profiles.where((p) => p.isEnabled).map((p) => p.name).join(", ")}';
+
+      return Card(
+        elevation: 0,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Get.to(() => const PrinterManagementView()),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.print_rounded, color: AppColors.accent(context)),
-                    SizedBox(width: 8),
-                    Text(
-                      'Printer Thermal 58mm (Bluetooth)',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentSoft(context),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.accent(context).withAlpha(60),
                     ),
-                  ],
+                  ),
+                  child: Icon(
+                    Icons.print_rounded,
+                    color: AppColors.accent(context),
+                    size: 22,
+                  ),
                 ),
-                Obx(() {
-                  final isScanning = controller.printerService.isScanning.value;
-                  return IconButton(
-                    icon: isScanning
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.sync_rounded),
-                    tooltip: 'Pindai Perangkat',
-                    onPressed: () => controller.scanPrinters(),
-                  );
-                }),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Manajemen Printer',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textMain(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSub(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textSub(context),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
-
-            // Status Printer Saat Ini
-            Obx(() {
-              final isConnected = controller.printerService.isConnected.value;
-              final deviceName = controller.printerService.connectedDeviceName.value;
-
-              return Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isConnected ? AppColors.accentSoft(context) : AppColors.surface(context),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isConnected ? AppColors.primaryLight : AppColors.border(context)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      isConnected ? Icons.bluetooth_connected_rounded : Icons.bluetooth_disabled_rounded,
-                      color: isConnected ? AppColors.accent(context) : AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isConnected ? 'Terhubung ke: $deviceName' : 'Belum Ada Printer Terhubung',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: isConnected ? AppColors.accentDark(context) : AppColors.textMain(context),
-                            ),
-                          ),
-                          Text(
-                            isConnected
-                                ? 'Standar lebar kertas 58mm ESC/POS aktif.'
-                                : 'Pastikan Bluetooth HP aktif dan printer thermal sudah dipasangkan (paired).',
-                            style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isConnected)
-                      TextButton(
-                        onPressed: () => controller.disconnectPrinter(),
-                        child: const Text('Putuskan', style: TextStyle(color: AppColors.danger, fontSize: 12)),
-                      ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 12),
-
-            // Tombol Uji Cetak Struk Tester
-            Obx(() {
-              if (!controller.printerService.isConnected.value) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.secondary),
-                    icon: const Icon(Icons.receipt_long_rounded, size: 18),
-                    label: const Text('Uji Cetak Struk 58mm (Test Print)'),
-                    onPressed: () => controller.printTest(),
-                  ),
-                ),
-              );
-            }),
-
-            // List Perangkat Bluetooth Terdeteksi
-            Obx(() {
-              final devices = controller.printerService.availableDevices;
-              if (devices.isEmpty) {
-                return OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    minimumSize: const Size(double.infinity, 44),
-                  ),
-                  icon: const Icon(Icons.bluetooth_searching_rounded, size: 18),
-                  label: const Text('Cari & Pasangkan Printer Bluetooth'),
-                  onPressed: () => controller.scanPrinters(),
-                );
-              }
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Perangkat Bluetooth Terpasang:',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSub(context)),
-                  ),
-                  const SizedBox(height: 6),
-                  ...(() {
-                    final printerKeywords = [
-                      'rpp', 'printer', 'pos', 'thermal', 'mpt', 'mtp',
-                      'xp-', '58', '80', 'epson', 'panda', 'vsc',
-                      'kassen', 'iware', 'gprinter', 'sunmi', 'bt-',
-                    ];
-                    final filtered = devices.where((d) {
-                      final lower = d.name.toLowerCase();
-                      return printerKeywords.any((kw) => lower.contains(kw)) ||
-                          controller.printerService.connectedMacAddress.value == d.macAdress;
-                    }).toList();
-                    final displayList = filtered.isNotEmpty ? filtered : devices;
-                    return displayList.map((d) {
-                      final isThisConnected = controller.printerService.isConnected.value &&
-                          controller.printerService.connectedMacAddress.value == d.macAdress;
-                      return ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.print_outlined, color: AppColors.accent(context)),
-                        title: Text(d.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                        subtitle: Text(d.macAdress, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                        trailing: isThisConnected
-                            ? Icon(Icons.check_circle, color: AppColors.accent(context), size: 20)
-                            : ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                  textStyle: const TextStyle(fontSize: 11),
-                                ),
-                                onPressed: () => controller.connectPrinter(d),
-                                child: const Text('Hubungkan'),
-                              ),
-                      );
-                    });
-                  })(),
-                ],
-              );
-            }),
-          ],
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   /// Section: Tampilan Menu & Kasir (Estimasi Sisa Porsi Menu)

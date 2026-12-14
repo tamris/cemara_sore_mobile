@@ -43,6 +43,56 @@ class SettingsController extends GetxController {
   final RxBool showCupCapacity = true.obs;
   final Rx<ThemeMode> themeMode = ThemeMode.system.obs;
 
+  // State Printer Dapur (Sama Kasir / Bluetooth Terpisah / LAN WiFi TCP 9100)
+  final RxString kitchenPrinterMode = 'same'.obs;
+  final RxString kitchenPrinterMac = ''.obs;
+  final RxString kitchenPrinterName = ''.obs;
+  final TextEditingController kitchenIpController = TextEditingController();
+  final TextEditingController kitchenPortController = TextEditingController();
+
+  Future<void> setKitchenPrinterMode(String mode) async {
+    kitchenPrinterMode.value = mode;
+    await _storageService.saveKitchenPrinterMode(mode);
+  }
+
+  Future<void> selectKitchenBluetoothPrinter(BluetoothInfo device) async {
+    kitchenPrinterMac.value = device.macAdress;
+    kitchenPrinterName.value = device.name;
+    await _storageService.saveKitchenBluetoothPrinter(device.macAdress, device.name);
+    AppSnackbar.success(
+      'Printer Dapur Dipilih',
+      '${device.name} (${device.macAdress}) disimpan sebagai Printer Dapur.',
+    );
+  }
+
+  Future<void> clearKitchenBluetoothPrinter() async {
+    kitchenPrinterMac.value = '';
+    kitchenPrinterName.value = '';
+    await _storageService.clearKitchenBluetoothPrinter();
+  }
+
+  Future<void> saveKitchenLanConfig() async {
+    final ip = kitchenIpController.text.trim();
+    final port = int.tryParse(kitchenPortController.text.trim()) ?? 9100;
+    if (ip.isEmpty) {
+      AppSnackbar.warning('IP Kosong', 'Masukkan alamat IP Printer Dapur terlebih dahulu.');
+      return;
+    }
+    await _storageService.saveKitchenLanPrinter(ip, port);
+    kitchenPortController.text = '$port';
+    AppSnackbar.success(
+      'Printer Dapur LAN Disimpan',
+      'Tiket dapur akan dicetak ke $ip:$port.',
+    );
+  }
+
+  Future<void> testKitchenPrint() async {
+    final ok = await printerService.printTestKitchenReceipt();
+    if (ok) {
+      AppSnackbar.success('Tes Cetak Dapur Berhasil', 'Tiket tes berhasil dikirim ke Printer Dapur.');
+    }
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     themeMode.value = mode;
     await _storageService.saveThemeMode(mode);
@@ -59,6 +109,11 @@ class SettingsController extends GetxController {
     customSoundPath.value = _storageService.customSoundPath ?? '';
     showCupCapacity.value = _storageService.showCupCapacity;
     themeMode.value = _storageService.themeMode;
+    kitchenPrinterMode.value = _storageService.kitchenPrinterMode;
+    kitchenPrinterMac.value = _storageService.kitchenPrinterMac ?? '';
+    kitchenPrinterName.value = _storageService.kitchenPrinterName ?? '';
+    kitchenIpController.text = _storageService.kitchenPrinterIp;
+    kitchenPortController.text = '${_storageService.kitchenPrinterPort}';
   }
 
   /// Atur preferensi visibilitas badge kapasitas porsi di POS
@@ -73,6 +128,8 @@ class SettingsController extends GetxController {
   @override
   void onClose() {
     baseUrlController.dispose();
+    kitchenIpController.dispose();
+    kitchenPortController.dispose();
     super.onClose();
   }
 
