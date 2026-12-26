@@ -414,6 +414,12 @@ class CartBottomSheet extends StatelessWidget {
                       '+${CurrencyFormatter.format(cartController.taxAmount)}',
                       color: AppColors.info,
                     ),
+                  if (cartController.takeawayFee > 0)
+                    _buildSummaryRow(
+                      'Biaya Take Away',
+                      '+${CurrencyFormatter.format(cartController.takeawayFee)}',
+                      color: AppColors.warning,
+                    ),
                   const Divider(height: 12),
                   _buildSummaryRow(
                     'Total Tagihan',

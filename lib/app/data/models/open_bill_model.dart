@@ -119,6 +119,7 @@ class OpenBillModel {
   final double subtotal;
   final double discount;
   final double tax;
+  final double takeawayFee;
   final int itemsCount;
   final String createdAt;
   final String? time;
@@ -138,6 +139,7 @@ class OpenBillModel {
     this.subtotal = 0.0,
     this.discount = 0.0,
     this.tax = 0.0,
+    this.takeawayFee = 0.0,
     this.itemsCount = 0,
     required this.createdAt,
     this.time,
@@ -228,6 +230,9 @@ class OpenBillModel {
     final tx = double.tryParse(
             (json['tax'] ?? json['tax_amount'] ?? '0').toString()) ??
         0.0;
+    final taFee = double.tryParse(
+            (json['takeaway_fee'] ?? '0').toString()) ??
+        0.0;
 
     return OpenBillModel(
       id: json['id'] is int
@@ -247,6 +252,7 @@ class OpenBillModel {
       subtotal: sub,
       discount: disc,
       tax: tx,
+      takeawayFee: taFee,
       itemsCount: json['items_count'] is int
           ? json['items_count']
           : int.tryParse(json['items_count']?.toString() ?? '0') ??
@@ -273,6 +279,7 @@ class OpenBillModel {
       'subtotal': subtotal,
       'discount': discount,
       'tax': tax,
+      'takeaway_fee': takeawayFee,
       'items_count': itemsCount,
       'created_at': createdAt,
       'time': time,

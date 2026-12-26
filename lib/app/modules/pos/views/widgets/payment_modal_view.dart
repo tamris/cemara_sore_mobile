@@ -196,13 +196,28 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Obx(() => Text(
-                              CurrencyFormatter.format(cartController.grandTotal),
-                              style: TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.accentDark(context),
-                              ),
+                        Obx(() => Column(
+                              children: [
+                                Text(
+                                  CurrencyFormatter.format(cartController.grandTotal),
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.accentDark(context),
+                                  ),
+                                ),
+                                if (cartController.takeawayFee > 0) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Termasuk Biaya Take Away +${CurrencyFormatter.format(cartController.takeawayFee)}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.warningDark,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             )),
                       ],
                     ),
@@ -494,9 +509,14 @@ class _PaymentModalViewState extends State<PaymentModalView> {
                 onPressed: (canProceed && !cartController.isProcessing.value)
                     ? () async {
                         HapticFeedback.mediumImpact();
-                        // Tutup modal pembayaran terlebih dahulu agar tidak menumpuk di latar belakang dialog sukses
-                        Navigator.of(context).pop();
-                        await cartController.processCheckout(context: context);
+                        await cartController.processCheckout(
+                          context: context,
+                          onBeforeShowSuccess: () {
+                            if (mounted && Navigator.of(context).canPop()) {
+                              Navigator.of(context).pop();
+                            }
+                          },
+                        );
                       }
                     : null,
                 style: ElevatedButton.styleFrom(

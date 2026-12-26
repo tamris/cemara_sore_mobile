@@ -35,8 +35,8 @@ class CategorySelector extends GetView<PosController> {
             ),
             const SizedBox(width: 8),
 
-            // Dynamic categories from backend
-            ...controller.categories.map((cat) {
+            // Dynamic categories from backend (terurut Minuman -> Snacks -> Makanan)
+            ...controller.sortedCategories.map((cat) {
               final isSelected = selectedId == cat.id;
               final categoryItemCount = controller.products
                   .where((p) => p.categoryId == cat.id)

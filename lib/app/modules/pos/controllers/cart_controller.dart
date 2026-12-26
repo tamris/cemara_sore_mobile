@@ -156,21 +156,28 @@ class CartController extends GetxController {
 
   final RxString taxName = 'Pajak'.obs;
   final RxString taxMode = 'exclude'.obs;
+  final RxDouble takeawayFeeConfig = 0.0.obs;
 
   void applyTaxSettings({
     required bool enabled,
     required String name,
     required double rate,
     required String mode,
+    double takeawayFee = 0.0,
   }) {
     taxPercent.value = enabled ? rate : 0.0;
     taxName.value = name.isNotEmpty ? name : 'Pajak';
     taxMode.value = mode.isNotEmpty ? mode : 'exclude';
+    takeawayFeeConfig.value = takeawayFee > 0 ? takeawayFee : 0.0;
   }
 
   // --- Kalkulasi Realtime ---
   double get subtotal => items.fold(0.0, (sum, item) => sum + item.subtotal);
   double get discountAmount => (subtotal * discountPercent.value) / 100.0;
+  double get takeawayFee =>
+      (orderType.value == 'take_away' && items.isNotEmpty && takeawayFeeConfig.value > 0)
+          ? takeawayFeeConfig.value
+          : 0.0;
   double get taxAmount {
     final taxableBase = max(0.0, subtotal - discountAmount - pointsDiscountAmount - voucherDiscountAmount);
     if (taxPercent.value <= 0 || taxableBase <= 0) return 0.0;
@@ -181,7 +188,8 @@ class CartController extends GetxController {
   }
   double get grandTotal {
     final base = max(0.0, subtotal - discountAmount - pointsDiscountAmount - voucherDiscountAmount);
-    return taxMode.value == 'include' ? base : base + taxAmount;
+    final withTax = taxMode.value == 'include' ? base : base + taxAmount;
+    return withTax + takeawayFee;
   }
   double get changeAmount => (paymentMethod.value == 'cash') ? max(0.0, paidAmount.value - grandTotal) : 0.0;
   int get totalItemsCount => items.fold(0, (sum, item) => sum + item.quantity);
@@ -585,7 +593,10 @@ class CartController extends GetxController {
   }
 
   /// Proses Checkout / Pembayaran Transaksi
-  Future<bool> processCheckout({BuildContext? context}) async {
+  Future<bool> processCheckout({
+    BuildContext? context,
+    VoidCallback? onBeforeShowSuccess,
+  }) async {
     if (isCartEmpty) {
       AppSnackbar.warning('Keranjang Kosong', 'Pilih menu terlebih dahulu untuk checkout.');
       return false;
@@ -616,6 +627,7 @@ class CartController extends GetxController {
         'payment_method': currentPaymentMethod,
         'discount_percent': discountPercent.value,
         'tax_percent': taxPercent.value,
+        if (takeawayFee > 0) 'takeaway_fee': takeawayFee,
         'paid': currentPaid,
         'items': itemsPayload,
         if (hasVoucher) 'voucher_code': appliedVoucherCode.value,
@@ -625,6 +637,7 @@ class CartController extends GetxController {
       final response = await _apiProvider.post(
         ApiConstants.checkout,
         data: payload,
+        options: _apiProvider.fastPosOptions(),
       );
 
       if (response.data != null && response.data['success'] == true) {
@@ -750,6 +763,7 @@ class CartController extends GetxController {
         };
 
         // Tampilkan dialog sukses transaksi
+        onBeforeShowSuccess?.call();
         PaymentSuccessDialog.show(
           invoiceNumber: txData['invoice_number'] ?? 'INV',
           total: grandTotal,
@@ -785,6 +799,7 @@ class CartController extends GetxController {
         paymentMethod: currentPaymentMethod,
         discountPercent: discountPercent.value,
         taxPercent: taxPercent.value,
+        takeawayFee: takeawayFee,
         total: grandTotal,
         paid: currentPaid,
         items: itemsPayload,
@@ -932,6 +947,7 @@ class CartController extends GetxController {
         });
       }
 
+      onBeforeShowSuccess?.call();
       PaymentSuccessDialog.show(
         invoiceNumber: offlineId,
         total: grandTotal,

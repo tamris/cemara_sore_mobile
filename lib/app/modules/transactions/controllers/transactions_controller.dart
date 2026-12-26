@@ -138,10 +138,14 @@ class TransactionsController extends GetxController {
 
       final discountPercent = (item['discount_percent'] as num?)?.toDouble() ?? 0.0;
       final taxPercent = (item['tax_percent'] as num?)?.toDouble() ?? 0.0;
+      final takeawayFee = (item['takeaway_fee'] as num?)?.toDouble() ?? 0.0;
       final discountAmount = subtotalCalc * (discountPercent / 100);
       final taxAmount = (subtotalCalc - discountAmount) * (taxPercent / 100);
-      final total = subtotalCalc - discountAmount + taxAmount;
-      final change = max(0.0, paid - total);
+      final storedTotal = (item['total'] as num?)?.toDouble();
+      final total = (storedTotal != null && storedTotal > 0)
+          ? storedTotal
+          : (subtotalCalc - discountAmount + taxAmount + takeawayFee);
+      final change = (paymentMethod.toLowerCase() == 'cash') ? max(0.0, paid - total) : 0.0;
 
       // Synthetic negative ID based on index: -1, -2, -3...
       final syntheticId = -(i + 1);
@@ -157,6 +161,10 @@ class TransactionsController extends GetxController {
         tableNumber: tableNumber,
         customerName: customerName,
         paymentMethod: paymentMethod.toUpperCase() == 'CASH' ? 'TUNAI' : paymentMethod.toUpperCase(),
+        subtotal: subtotalCalc,
+        discount: discountAmount,
+        tax: taxAmount,
+        takeawayFee: takeawayFee,
         total: total,
         paid: paid,
         change: change,
@@ -342,8 +350,14 @@ class TransactionsController extends GetxController {
     final phone = cafeSettings?.phone ?? '';
 
     final cashierName = _storageService.user?.name ?? 'Kasir';
-    final subtotal = tx.details.fold<double>(0.0, (sum, d) => sum + d.subtotal);
-    final discount = (subtotal - tx.total) > 0 ? (subtotal - tx.total) : 0.0;
+    final subtotal = tx.subtotal > 0
+        ? tx.subtotal
+        : tx.details.fold<double>(0.0, (sum, d) => sum + d.subtotal);
+    final tax = tx.tax;
+    final takeawayFee = tx.takeawayFee;
+    final discount = tx.discount > 0
+        ? tx.discount
+        : max(0.0, subtotal + tax + takeawayFee - tx.total - tx.pointsDiscountAmount);
 
     String cleanPayMethod = tx.paymentMethod.replaceAll('(OFFLINE)', '').replaceAll('OFFLINE', '').trim();
     if (cleanPayMethod.isEmpty || cleanPayMethod == 'CASH' || cleanPayMethod == 'TUNAI') {
@@ -374,7 +388,10 @@ class TransactionsController extends GetxController {
       'summary': {
         'subtotal': subtotal,
         'discount': discount,
-        'tax': 0.0,
+        if (tx.pointsDiscountAmount > 0) 'points_discount': tx.pointsDiscountAmount,
+        if (tx.pointsRedeemed > 0) 'points_redeemed': tx.pointsRedeemed,
+        'tax': tax,
+        if (takeawayFee > 0) 'takeaway_fee': takeawayFee,
         'total': tx.total,
         'payment_method': cleanPayMethod,
         'paid': tx.paid,
@@ -663,54 +680,29 @@ class TransactionsController extends GetxController {
   }
 
   /// Ambil data struk dan cetak ulang / tampilkan preview (Offline & Online)
-  /// Cetak ulang tiket terpisah Barista & Dapur dari backend (/pos/transactions/{id}/kitchen-tickets)
+  /// Cetak ulang tiket terpisah Barista & Dapur (mendukung BT & LAN + auto-reconnect, Online & Offline)
   Future<void> printKitchenReceipt(int transactionId) async {
-    if (!_printerService.isConnected.value) {
+    if (!_printerService.hasKitchenOrBaristaPrinter) {
       AppSnackbar.warning(
-        'Printer Belum Terhubung',
-        'Hubungkan printer thermal Bluetooth di Pengaturan untuk mencetak struk dapur.',
+        'Printer Belum Diatur',
+        'Tambahkan & aktifkan printer Barista/Dapur di Pengaturan → Manajemen Printer.',
       );
       return;
     }
 
-    // 1. Online: gunakan endpoint kitchen-tickets agar Barista & Dapur tercetak terpisah sesuai Web
-    if (transactionId > 0 && !_storageService.isOfflineToken) {
-      try {
-        final response = await _apiProvider.get(ApiConstants.kitchenTickets(transactionId));
-        if (response.statusCode == 200 && response.data['success'] == true) {
-          final data = response.data['data'] as Map<String, dynamic>;
-          final barista = data['barista'] as Map<String, dynamic>?;
-          final kitchen = data['kitchen'] as Map<String, dynamic>?;
-          int printed = 0;
-
-          if (barista != null && barista['has_items'] == true && barista['escpos_base64'] != null) {
-            await _printerService.printRawBase64(barista['escpos_base64'].toString(), label: 'Tiket Barista');
-            printed++;
-          }
-          if (kitchen != null && kitchen['has_items'] == true && kitchen['escpos_base64'] != null) {
-            if (printed > 0) await Future.delayed(const Duration(milliseconds: 500));
-            await _printerService.printRawBase64(kitchen['escpos_base64'].toString(), label: 'Tiket Dapur');
-            printed++;
-          }
-
-          if (printed > 0) {
-            AppSnackbar.success('Berhasil', 'Tiket Barista & Dapur berhasil dicetak terpisah.');
-            return;
-          }
-        }
-      } catch (_) {
-        // Fallback ke cetak lokal di bawah jika gagal mengambil dari server
-      }
-    }
-
-    // 2. Fallback offline / lokal
     final localTx = transactions.firstWhereOrNull((t) => t.id == transactionId);
     if (localTx == null) {
       AppSnackbar.warning('Gagal', 'Data transaksi tidak ditemukan.');
       return;
     }
 
+    final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
+    final shopName = (posCtrl?.cafeSettings.value.shopName.isNotEmpty == true)
+        ? posCtrl!.cafeSettings.value.shopName
+        : 'CEMARA SORE';
+
     final kitchenPayload = <String, dynamic>{
+      'header': {'shop_name': shopName},
       'invoice_number': localTx.invoiceNumber,
       'date': '${localTx.date} ${localTx.time}'.trim(),
       'cashier_name': _storageService.user?.name ?? 'Kasir',
@@ -719,17 +711,26 @@ class TransactionsController extends GetxController {
           ? 'Meja ${localTx.tableNumber}'
           : null,
       'customer_name': localTx.customerName,
-      'items': localTx.details
-          .map((item) => {
-                'name': item.name,
-                'quantity': item.quantity,
-                'notes': item.notes ?? '',
-                'addons': item.addons.map((a) => a.toJson()).toList(),
-              })
-          .toList(),
+      'items': localTx.details.map((item) {
+        final matchedProduct = posCtrl?.products.firstWhereOrNull(
+          (p) => p.name.toLowerCase() == item.name.toLowerCase(),
+        );
+        return {
+          'name': item.name,
+          'category_name': matchedProduct?.categoryName ?? '',
+          'quantity': item.quantity,
+          'notes': item.notes ?? '',
+          'addons': item.addons.map((a) => a.toJson()).toList(),
+        };
+      }).toList(),
     };
 
-    await _printerService.printKitchenReceipt(kitchenPayload);
+    final printed = await _printerService.printBaristaAndKitchenTickets(kitchenPayload);
+    if (printed) {
+      AppSnackbar.success('Tiket Dicetak', 'Tiket pesanan berhasil dikirim ke printer Barista/Dapur.');
+    } else {
+      await _printerService.printKitchenReceipt(kitchenPayload);
+    }
   }
 
   Future<void> printOrPreviewReceipt(int transactionId) async {
@@ -738,9 +739,9 @@ class TransactionsController extends GetxController {
       final localTx = transactions.firstWhereOrNull((t) => t.id == transactionId);
       if (localTx != null) {
         final payload = _buildOfflineReceiptPayload(localTx);
-        if (_printerService.isConnected.value) {
-          await _printerService.printReceipt(payload);
-          AppSnackbar.success('Cetak Struk', 'Struk transaksi dicetak.');
+        if (_printerService.hasCustomerPrinter) {
+          final ok = await _printerService.printReceipt(payload);
+          if (ok) AppSnackbar.success('Cetak Struk', 'Struk transaksi dicetak.');
         } else {
           ReceiptViewDialog.show(payload);
         }
@@ -753,7 +754,7 @@ class TransactionsController extends GetxController {
       final response = await _apiProvider.get(ApiConstants.receiptData(transactionId));
       if (response.data != null && response.data['success'] == true) {
         final payload = response.data['data'];
-        if (_printerService.isConnected.value) {
+        if (_printerService.hasCustomerPrinter) {
           await _printerService.printReceipt(payload);
         } else {
           ReceiptViewDialog.show(payload);
@@ -764,9 +765,9 @@ class TransactionsController extends GetxController {
       final localTx = transactions.firstWhereOrNull((t) => t.id == transactionId);
       if (localTx != null) {
         final payload = _buildOfflineReceiptPayload(localTx);
-        if (_printerService.isConnected.value) {
-          await _printerService.printReceipt(payload);
-          AppSnackbar.success('Cetak Struk', 'Struk transaksi dicetak.');
+        if (_printerService.hasCustomerPrinter) {
+          final ok = await _printerService.printReceipt(payload);
+          if (ok) AppSnackbar.success('Cetak Struk', 'Struk transaksi dicetak.');
         } else {
           ReceiptViewDialog.show(payload);
         }

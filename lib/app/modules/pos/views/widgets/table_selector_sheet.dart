@@ -47,7 +47,7 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
   bool _isCustomTable(String tbl) {
     if (tbl.isEmpty) return false;
     final intNum = int.tryParse(tbl);
-    return intNum == null || intNum < 1 || intNum > 20;
+    return intNum == null || intNum < 1 || intNum > 10;
   }
 
   bool _isSameTable(String a, String b) {
@@ -246,6 +246,16 @@ class _TableSelectorSheetState extends State<TableSelectorSheet> {
                 ),
                 TextButton.icon(
                   onPressed: () {
+                    // Simpan pilihan tipe pesanan & nomor meja terlebih dahulu agar tidak hilang saat pindah ke Pilih Member WA
+                    final cartController = Get.find<CartController>();
+                    final tableVal = _customTableController.text.trim().isNotEmpty
+                        ? _customTableController.text.trim()
+                        : _selectedTable.trim();
+                    cartController.setOrderDetails(
+                      type: _selectedOrderType,
+                      table: _selectedOrderType == 'dine_in' ? tableVal : '',
+                      name: _customerController.text.trim(),
+                    );
                     Navigator.of(context).pop();
                     MemberSelectorModal.show(context);
                   },

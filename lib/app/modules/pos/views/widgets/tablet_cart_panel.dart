@@ -557,6 +557,12 @@ class TabletCartPanel extends StatelessWidget {
                       '+${CurrencyFormatter.format(cartController.taxAmount)}',
                       color: AppColors.info,
                     ),
+                  if (cartController.takeawayFee > 0)
+                    _buildSummaryRow(
+                      'Biaya Take Away',
+                      '+${CurrencyFormatter.format(cartController.takeawayFee)}',
+                      color: AppColors.warning,
+                    ),
 
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 8.0),

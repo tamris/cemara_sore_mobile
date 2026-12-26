@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:uuid/uuid.dart';
 import 'storage_service.dart';
 import '../models/shift_model.dart';
 import '../providers/api_provider.dart';
@@ -15,7 +14,6 @@ import '../../modules/open_bills/controllers/open_bills_controller.dart';
 class OfflineSyncService extends GetxService {
   final StorageService _storageService = Get.find<StorageService>();
   final ApiProvider _apiProvider = Get.find<ApiProvider>();
-  final Uuid _uuid = const Uuid();
 
   final RxInt pendingCount = 0.obs;
   final RxInt pendingTxCount = 0.obs;
@@ -66,13 +64,21 @@ class OfflineSyncService extends GetxService {
     required String paymentMethod,
     double discountPercent = 0.0,
     double taxPercent = 0.0,
+    double takeawayFee = 0.0,
     double? total,
     required double paid,
     required List<Map<String, dynamic>> items,
     int? openBillId,
     int? shiftId,
   }) async {
-    final offlineId = 'OFF-${DateTime.now().millisecondsSinceEpoch}-${_uuid.v4().substring(0, 5).toUpperCase()}';
+    final now = DateTime.now();
+    final yy = (now.year % 100).toString().padLeft(2, '0');
+    final mm = now.month.toString().padLeft(2, '0');
+    final dd = now.day.toString().padLeft(2, '0');
+    final dayKey = '$yy$mm$dd';
+    final seq = await _storageService.nextOfflineSequence(dayKey);
+    final offlineId = 'CS-$dayKey-$seq';
+    final clientUuid = 'OFF-$dayKey-$seq-${now.microsecondsSinceEpoch}';
 
     double calculatedTotal = total ?? 0.0;
     if (calculatedTotal <= 0) {
@@ -82,12 +88,13 @@ class OfflineSyncService extends GetxService {
         final qty = int.tryParse(itm['quantity']?.toString() ?? '1') ?? 1;
         sub += p * qty;
       }
-      calculatedTotal = sub - (sub * discountPercent / 100) + (sub * taxPercent / 100);
+      calculatedTotal = sub - (sub * discountPercent / 100) + (sub * taxPercent / 100) + takeawayFee;
       if (calculatedTotal <= 0) calculatedTotal = paid;
     }
 
     final payload = {
       'offline_id': offlineId,
+      'client_uuid': clientUuid,
       'order_type': orderType,
       'table_number': tableNumber,
       'customer_name': customerName,
@@ -97,6 +104,7 @@ class OfflineSyncService extends GetxService {
       'payment_method': paymentMethod,
       'discount_percent': discountPercent,
       'tax_percent': taxPercent,
+      'takeaway_fee': takeawayFee,
       'total': calculatedTotal,
       'paid': paid,
       'items': items,
@@ -381,7 +389,23 @@ class OfflineSyncService extends GetxService {
         );
 
         if (response.data != null && response.data['success'] == true) {
-          await _storageService.clearOfflineQueue();
+          // Hapus HANYA transaksi yang benar-benar dikonfirmasi server
+          final results = response.data['results'] as List?;
+          final confirmedIds = <String>{};
+          if (results != null && results.isNotEmpty) {
+            for (final r in results) {
+              if (r is Map && r['offline_id'] != null) {
+                confirmedIds.add(r['offline_id'].toString());
+              }
+            }
+          } else {
+            for (final q in queue) {
+              if (q['offline_id'] != null) {
+                confirmedIds.add(q['offline_id'].toString());
+              }
+            }
+          }
+          await _storageService.removeOfflineTransactionsByIds(confirmedIds);
           await _storageService.clearOfflineCompletedServerBillIds();
         }
       } else {

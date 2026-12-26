@@ -11,7 +11,9 @@ import '../../../data/providers/api_provider.dart';
 import '../../../data/services/offline_sync_service.dart';
 import '../../../data/services/storage_service.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/widgets/release_notes_dialog.dart';
 import '../../../routes/app_routes.dart';
 import '../../shift/controllers/shift_controller.dart';
 
@@ -42,6 +44,7 @@ class PosController extends GetxController with WidgetsBindingObserver {
   Timer? _searchDebounce;
   Timer? _autoSyncTimer;
   bool _isHandlingAutoLogout = false;
+  bool _isFetchingOpenBillsCount = false;
 
   Future<bool> _checkSessionCutoff() async {
     if (_isHandlingAutoLogout) return true;
@@ -69,14 +72,27 @@ class PosController extends GetxController with WidgetsBindingObserver {
       if (expired) return;
       // 1. Muat cache lokal terlebih dahulu agar UI instan dan siap offline
       _loadCachedBootstrap();
-      // 2. Ambil data terbaru dari backend
+      // 2. Ambil data terbaru dari backend (bootstrap sudah menyertakan open_bills_count & occupied_tables)
       fetchBootstrap();
-      fetchOpenBillsCount();
+      // 2B. Tampilkan popup Pembaruan Aplikasi 1x otomatis saat baru update ke versi terbaru
+      _checkAndShowReleaseNotesIfUpdated();
       // 3. Silent background sync setiap 30 detik agar perubahan pajak/harga & cutoff 05:00 langsung sinkron
       _autoSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
         if (await _checkSessionCutoff()) return;
         fetchBootstrap(isSilent: true);
       });
+    });
+  }
+
+  void _checkAndShowReleaseNotesIfUpdated() {
+    final lastSeen = _storageService.lastSeenAppVersion;
+    if (lastSeen == AppConstants.appVersion) return;
+    _storageService.saveLastSeenAppVersion(AppConstants.appVersion);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      final ctx = Get.context;
+      if (ctx != null && ctx.mounted && Get.isDialogOpen != true) {
+        ReleaseNotesDialog.show(ctx, latestOnly: true);
+      }
     });
   }
 
@@ -110,12 +126,16 @@ class PosController extends GetxController with WidgetsBindingObserver {
 
   /// Terapkan payload data bootstrap ke state aplikasi
   void _applyBootstrapData(Map<String, dynamic> data) {
-    // 1. Categories
+    // 1. Categories — Best Practice POS Kafe: Minuman dulu (Coffee -> Non-Coffee), lalu Snacks, lalu Main Course
     if (data['categories'] != null) {
       final List catList = data['categories'];
-      categories.assignAll(
-        catList.map((e) => CategoryModel.fromJson(e)).toList(),
-      );
+      final parsedCats = catList.map((e) => CategoryModel.fromJson(e)).toList();
+      parsedCats.sort((a, b) {
+        final prioDiff = _categorySortPriority(a.name).compareTo(_categorySortPriority(b.name));
+        if (prioDiff != 0) return prioDiff;
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+      categories.assignAll(parsedCats);
     }
 
     // 2. Products
@@ -154,6 +174,7 @@ class PosController extends GetxController with WidgetsBindingObserver {
           name: s.taxName,
           rate: s.taxRate,
           mode: s.taxMode,
+          takeawayFee: s.takeawayFee,
         );
       }
     }
@@ -331,14 +352,44 @@ class PosController extends GetxController with WidgetsBindingObserver {
       return nameMatch || skuMatch || barcodeMatch;
     }).toList();
 
-    // Sort: Produk aktif (true) di urutan awal, non-aktif (false) di paling bawah
+    // Sort: Produk aktif (true) di atas, non-aktif (false) di bawah;
+    // di dalam masing-masing grup diurutkan tetap A-Z agar posisi tombol tidak berubah-ubah (muscle memory kasir).
     list.sort((a, b) {
       if (a.isActive && !b.isActive) return -1;
       if (!a.isActive && b.isActive) return 1;
-      return 0;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
 
     return list;
+  }
+
+  /// Daftar kategori terurut otomatis (Coffee -> Non-Coffee/Tea -> Snacks -> Main Course/Food)
+  List<CategoryModel> get sortedCategories {
+    final list = List<CategoryModel>.from(categories);
+    list.sort((a, b) {
+      final prioDiff = _categorySortPriority(a.name).compareTo(_categorySortPriority(b.name));
+      if (prioDiff != 0) return prioDiff;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    return list;
+  }
+
+  /// Prioritas urutan tab kategori kasir kafe: Coffee -> Non-Coffee/Tea -> Snacks -> Main Course/Food
+  int _categorySortPriority(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('non-coffee') || lower.contains('non coffee') || lower.contains('tea') || lower.contains('teh') || lower.contains('minuman') || lower.contains('drink')) {
+      return 2;
+    }
+    if (lower.contains('espresso') || lower.contains('coffee') || lower.contains('kopi')) {
+      return 1;
+    }
+    if (lower.contains('snack') || lower.contains('side') || lower.contains('pastry') || lower.contains('dessert') || lower.contains('cemilan') || lower.contains('bakery')) {
+      return 3;
+    }
+    if (lower.contains('main') || lower.contains('food') || lower.contains('makanan') || lower.contains('rice') || lower.contains('nasi') || lower.contains('mie') || lower.contains('pasta')) {
+      return 4;
+    }
+    return 5;
   }
 
   void selectCategory(int categoryId) {
@@ -403,18 +454,24 @@ class PosController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  /// Tandai meja terisi setelah save open bill / checkout dine in
-  void markTableOccupied(String table) {
-    if (!occupiedTables.contains(table)) {
+  /// Tandai meja terisi secara instan di UI
+  void markTableOccupied(String table, {bool refreshFromServer = true}) {
+    if (table.isNotEmpty && !occupiedTables.contains(table)) {
       occupiedTables.add(table);
     }
-    fetchOpenBillsCount();
+    if (refreshFromServer) {
+      fetchOpenBillsCount();
+    }
   }
 
-  /// Hapus meja dari daftar terisi setelah selesai bayar / void
-  void freeTable(String table) {
-    occupiedTables.remove(table);
-    fetchOpenBillsCount();
+  /// Hapus meja dari daftar terisi secara instan di UI
+  void freeTable(String table, {bool refreshFromServer = true}) {
+    if (table.isNotEmpty) {
+      occupiedTables.remove(table);
+    }
+    if (refreshFromServer) {
+      fetchOpenBillsCount();
+    }
   }
 
 
@@ -423,8 +480,18 @@ class PosController extends GetxController with WidgetsBindingObserver {
     activeOpenBillsCount.value = newCount;
   }
 
-  /// Ambil jumlah open bill aktif (Server + Offline Lokal)
+  /// Ambil jumlah open bill aktif (Server + Offline Lokal) dengan guard anti-request ganda
   Future<void> fetchOpenBillsCount() async {
+    if (_isFetchingOpenBillsCount) return;
+    _isFetchingOpenBillsCount = true;
+    try {
+      await _fetchOpenBillsCountInternal();
+    } finally {
+      _isFetchingOpenBillsCount = false;
+    }
+  }
+
+  Future<void> _fetchOpenBillsCountInternal() async {
     final completedIds = _storageService.getOfflineCompletedServerBillIds();
     final offlineBills = _storageService.getOfflineOpenBills()
         .where((e) {
@@ -459,7 +526,10 @@ class PosController extends GetxController with WidgetsBindingObserver {
         return;
       }
 
-      final response = await _apiProvider.get(ApiConstants.openBills);
+      final response = await _apiProvider.get(
+        ApiConstants.openBills,
+        options: _apiProvider.fastPosOptions(),
+      );
       if (response.data != null && response.data['success'] == true) {
         final List list = response.data['data'] ?? [];
 

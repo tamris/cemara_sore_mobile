@@ -328,6 +328,78 @@ class TransactionDetailDialog {
                 ),
                 child: Column(
                   children: [
+                    if (tx.discount > 0 || tx.pointsDiscountAmount > 0 || tx.tax > 0 || tx.takeawayFee > 0) ...[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Subtotal', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
+                          Text(
+                            CurrencyFormatter.format(
+                              tx.subtotal > 0
+                                  ? tx.subtotal
+                                  : tx.details.fold<double>(0.0, (s, d) => s + d.subtotal),
+                            ),
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                      if (tx.discount > 0) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Diskon', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
+                            Text(
+                              '-${CurrencyFormatter.format(tx.discount)}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (tx.pointsDiscountAmount > 0) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              tx.pointsRedeemed > 0 ? 'Tukar Poin (${tx.pointsRedeemed} pt)' : 'Tukar Poin',
+                              style: TextStyle(fontSize: 12, color: AppColors.textSub(context)),
+                            ),
+                            Text(
+                              '-${CurrencyFormatter.format(tx.pointsDiscountAmount)}',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accentDark(context)),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (tx.tax > 0) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Pajak', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
+                            Text(
+                              '+${CurrencyFormatter.format(tx.tax)}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.info),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (tx.takeawayFee > 0) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Biaya Take Away', style: TextStyle(fontSize: 12, color: AppColors.textSub(context))),
+                            Text(
+                              '+${CurrencyFormatter.format(tx.takeawayFee)}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const Divider(height: 12),
+                    ],
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [

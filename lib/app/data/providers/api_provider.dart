@@ -46,9 +46,9 @@ class ApiProvider extends getx.GetxService {
     _dio = Dio(
       BaseOptions(
         baseUrl: _storageService.baseUrl,
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
-        sendTimeout: const Duration(seconds: 15),
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 12),
+        sendTimeout: const Duration(seconds: 10),
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
@@ -156,6 +156,10 @@ class ApiProvider extends getx.GetxService {
           'pin': pin,
           'device_name': 'POS-Mobile-App',
         },
+        options: Options(
+          sendTimeout: const Duration(milliseconds: 2500),
+          receiveTimeout: const Duration(milliseconds: 3000),
+        ),
       );
 
       if (response.data != null && response.data['success'] == true) {
@@ -163,13 +167,31 @@ class ApiProvider extends getx.GetxService {
         final realToken = data['token'];
         if (realToken != null && realToken.toString().isNotEmpty) {
           await _storageService.saveToken(realToken.toString());
+          isOnline.value = true;
           return true;
         }
       }
     } catch (_) {
       // Server belum online
+      isOnline.value = false;
     }
     return false;
+  }
+
+  /// Opsi timeout cepat untuk operasi kasir interaktif (Checkout, Simpan Bill, Buka/Batal Bill)
+  /// agar kasir tidak pernah menunggu 15 detik saat WiFi tiba-tiba putus atau lemot.
+  Options fastPosOptions() {
+    if (!isOnline.value) {
+      // Saat status sudah terdeteksi offline, probe singkat 1.5 detik saja
+      return Options(
+        sendTimeout: const Duration(milliseconds: 1500),
+        receiveTimeout: const Duration(milliseconds: 2000),
+      );
+    }
+    return Options(
+      sendTimeout: const Duration(milliseconds: 4500),
+      receiveTimeout: const Duration(milliseconds: 5500),
+    );
   }
 
   /// Reload Dio Base Options when user changes Server IP in Settings

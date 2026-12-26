@@ -2,7 +2,7 @@ import 'dart:convert';
 
 enum PrinterConnectionType { bluetooth, lan }
 
-enum PrinterRole { customer, barista, kitchen }
+enum PrinterRole { customer, barista, kitchen, captain }
 
 class PrinterProfileModel {
   final String id;
@@ -15,6 +15,7 @@ class PrinterProfileModel {
   final bool printCustomer;
   final bool printBarista;
   final bool printKitchen;
+  final bool printCaptain;
   final bool openCashDrawer;
   final bool isEnabled;
 
@@ -29,6 +30,7 @@ class PrinterProfileModel {
     this.printCustomer = false,
     this.printBarista = false,
     this.printKitchen = false,
+    this.printCaptain = false,
     this.openCashDrawer = false,
     this.isEnabled = true,
   });
@@ -42,6 +44,8 @@ class PrinterProfileModel {
         return printBarista;
       case PrinterRole.kitchen:
         return printKitchen;
+      case PrinterRole.captain:
+        return printCaptain;
     }
   }
 
@@ -59,6 +63,7 @@ class PrinterProfileModel {
     if (printCustomer) labels.add('Struk Customer');
     if (printBarista) labels.add('Barista');
     if (printKitchen) labels.add('Dapur');
+    if (printCaptain) labels.add('Captain Order');
     if (openCashDrawer) labels.add('Cash Drawer');
     return labels;
   }
@@ -74,6 +79,7 @@ class PrinterProfileModel {
     bool? printCustomer,
     bool? printBarista,
     bool? printKitchen,
+    bool? printCaptain,
     bool? openCashDrawer,
     bool? isEnabled,
   }) {
@@ -88,6 +94,7 @@ class PrinterProfileModel {
       printCustomer: printCustomer ?? this.printCustomer,
       printBarista: printBarista ?? this.printBarista,
       printKitchen: printKitchen ?? this.printKitchen,
+      printCaptain: printCaptain ?? this.printCaptain,
       openCashDrawer: openCashDrawer ?? this.openCashDrawer,
       isEnabled: isEnabled ?? this.isEnabled,
     );
@@ -105,6 +112,7 @@ class PrinterProfileModel {
       'print_customer': printCustomer,
       'print_barista': printBarista,
       'print_kitchen': printKitchen,
+      'print_captain': printCaptain,
       'open_cash_drawer': openCashDrawer,
       'is_enabled': isEnabled,
     };
@@ -125,6 +133,7 @@ class PrinterProfileModel {
       printCustomer: json['print_customer'] == true,
       printBarista: json['print_barista'] == true,
       printKitchen: json['print_kitchen'] == true,
+      printCaptain: json['print_captain'] == true,
       openCashDrawer: json['open_cash_drawer'] == true,
       isEnabled: json['is_enabled'] != false,
     );

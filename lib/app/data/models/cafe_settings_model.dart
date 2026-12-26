@@ -14,6 +14,7 @@ class CafeSettingsModel {
   final String taxName;
   final double taxRate;
   final String taxMode;
+  final double takeawayFee;
 
   CafeSettingsModel({
     this.shopName = 'POS Cafe',
@@ -31,6 +32,7 @@ class CafeSettingsModel {
     this.taxName = 'Pajak',
     this.taxRate = 0.0,
     this.taxMode = 'exclude',
+    this.takeawayFee = 0.0,
   });
 
   factory CafeSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -52,6 +54,7 @@ class CafeSettingsModel {
       taxName: (json['tax_name']?.toString().isNotEmpty == true) ? json['tax_name'].toString() : 'Pajak',
       taxRate: (json['tax_rate'] as num?)?.toDouble() ?? double.tryParse(json['tax_rate']?.toString() ?? '0') ?? 0.0,
       taxMode: (json['tax_mode']?.toString().isNotEmpty == true) ? json['tax_mode'].toString() : 'exclude',
+      takeawayFee: (json['takeaway_fee'] as num?)?.toDouble() ?? double.tryParse(json['takeaway_fee']?.toString() ?? '0') ?? 0.0,
     );
   }
 
@@ -72,6 +75,7 @@ class CafeSettingsModel {
       'tax_name': taxName,
       'tax_rate': taxRate,
       'tax_mode': taxMode,
+      'takeaway_fee': takeawayFee,
     };
   }
 }

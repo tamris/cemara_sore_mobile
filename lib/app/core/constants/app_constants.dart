@@ -12,8 +12,8 @@ class ReleaseNote {
 
 class AppConstants {
   static const String appName = 'Cemara Sore POS';
-  static const String appVersion = '1.0.0';
-  static const String appBuild = '1';
+  static const String appVersion = '1.0.5';
+  static const String appBuild = '6';
   static const String appReleaseType = 'Stabil';
 
   static String get fullVersion => 'v$appVersion+$appBuild';
@@ -23,14 +23,51 @@ class AppConstants {
   /// Catatan pembaruan aplikasi (tambahkan versi baru di paling atas)
   static const List<ReleaseNote> releaseNotes = [
     ReleaseNote(
+      version: '1.0.5',
+      date: '26 Des 2026',
+      highlights: [
+        'Dukungan penuh biaya Take Away di POS, Modal Pembayaran, Open Bill, Riwayat Transaksi, dan sinkronisasi offline.',
+        'Perbaikan input nomor/nama meja kustom saat memilih tipe pesanan.',
+      ],
+    ),
+    ReleaseNote(
+      version: '1.0.4',
+      date: '24 Des 2026',
+      highlights: [
+        'Penambahan peran printer Captain Order untuk tiket pesanan gabungan.',
+        'Pengurutan kategori dan produk A–Z yang lebih rapi untuk operasional kafe.',
+      ],
+    ),
+    ReleaseNote(
+      version: '1.0.3',
+      date: '20 Des 2026',
+      highlights: [
+        'Penguatan mode offline: nomor urut harian persisten, token idempotensi anti dobel, dan timeout kasir super cepat.',
+      ],
+    ),
+    ReleaseNote(
+      version: '1.0.2',
+      date: '18 Des 2026',
+      highlights: [
+        'Penambahan QR Code Feedback pelanggan pada struk belanja.',
+        'Popup otomatis Catatan Pembaruan 1x setelah update versi aplikasi.',
+      ],
+    ),
+    ReleaseNote(
+      version: '1.0.1',
+      date: '16 Des 2026',
+      highlights: [
+        'Antrean cetak Bluetooth anti-tabrakan (mutex queue), auto-wake printer, sinkronisasi logo admin, dan nomor order di tiket Barista/Dapur.',
+        'Optimasi kecepatan checkout, Open Bill, dan riwayat transaksi.',
+      ],
+    ),
+    ReleaseNote(
       version: '1.0.0',
       date: '15 Des 2026',
       highlights: [
         'Rilis awal aplikasi kasir Cemara Sore POS.',
         'Manajemen Multi-Printer (Bluetooth & LAN/WiFi) untuk Kasir, Barista, Dapur, dan Cash Drawer RJ11.',
-        'Cetak tiket Barista & Dapur terpisah otomatis (termasuk saat Simpan Open Bill & mode Offline).',
-        'Integrasi Member Loyalty: Sesi Spin Wheel 6 digit & Validasi Voucher (Produk Gratis, Diskon, Hadiah Fisik).',
-        'Tutup shift tetap aman dilakukan meski masih ada Open Bill aktif.',
+        'Integrasi Member Loyalty: Sesi Spin Wheel 6 digit & Validasi Voucher.',
         'Dukungan tampilan Light Mode, Dark Mode, dan Ikuti Perangkat.',
       ],
     ),

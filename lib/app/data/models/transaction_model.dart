@@ -89,6 +89,12 @@ class TransactionModel {
   final String? tableNumber;
   final String? customerName;
   final String paymentMethod;
+  final double subtotal;
+  final double discount;
+  final double tax;
+  final double takeawayFee;
+  final double pointsDiscountAmount;
+  final int pointsRedeemed;
   final double total;
   final double paid;
   final double change;
@@ -105,6 +111,12 @@ class TransactionModel {
     this.tableNumber,
     this.customerName,
     required this.paymentMethod,
+    this.subtotal = 0.0,
+    this.discount = 0.0,
+    this.tax = 0.0,
+    this.takeawayFee = 0.0,
+    this.pointsDiscountAmount = 0.0,
+    this.pointsRedeemed = 0,
     required this.total,
     this.paid = 0.0,
     this.change = 0.0,
@@ -188,6 +200,24 @@ class TransactionModel {
       paymentMethod: (json['payment_method'] != null && json['payment_method'].toString().trim().isNotEmpty)
           ? json['payment_method'].toString().trim()
           : ((json['status']?.toString().toLowerCase() == 'pending') ? 'unpaid' : 'cash'),
+      subtotal: (json['subtotal'] != null)
+          ? double.tryParse(json['subtotal'].toString()) ?? 0.0
+          : 0.0,
+      discount: (json['discount'] != null)
+          ? double.tryParse(json['discount'].toString()) ?? 0.0
+          : 0.0,
+      tax: (json['tax'] != null)
+          ? double.tryParse(json['tax'].toString()) ?? 0.0
+          : 0.0,
+      takeawayFee: (json['takeaway_fee'] != null)
+          ? double.tryParse(json['takeaway_fee'].toString()) ?? 0.0
+          : 0.0,
+      pointsDiscountAmount: (json['points_discount_amount'] != null)
+          ? double.tryParse(json['points_discount_amount'].toString()) ?? 0.0
+          : 0.0,
+      pointsRedeemed: json['points_redeemed'] is int
+          ? json['points_redeemed']
+          : int.tryParse(json['points_redeemed']?.toString() ?? '0') ?? 0,
       total: (json['total'] != null)
           ? double.tryParse(json['total'].toString()) ?? 0.0
           : 0.0,
@@ -215,6 +245,12 @@ class TransactionModel {
       'table_number': tableNumber,
       'customer_name': customerName,
       'payment_method': paymentMethod,
+      'subtotal': subtotal,
+      'discount': discount,
+      'tax': tax,
+      'takeaway_fee': takeawayFee,
+      'points_discount_amount': pointsDiscountAmount,
+      'points_redeemed': pointsRedeemed,
       'total': total,
       'paid': paid,
       'change': change,

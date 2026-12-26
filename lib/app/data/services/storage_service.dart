@@ -42,10 +42,49 @@ class StorageService extends GetxService {
   static const String _keyCachedTodayStats = 'cached_today_stats';
   static const String _keyCachedTodayDate = 'cached_today_date';
   static const String _keyShowCupCapacity = 'pos_show_cup_capacity';
+  static const String _keyLastSeenAppVersion = 'last_seen_app_version';
+  static const String _keyOfflineSeqDate = 'offline_seq_date';
+  static const String _keyOfflineSeqCounter = 'offline_seq_counter';
 
   Future<StorageService> init() async {
     _prefs = await SharedPreferences.getInstance();
     return this;
+  }
+
+  // --- App Version / Release Notes ---
+  String? get lastSeenAppVersion => _prefs.getString(_keyLastSeenAppVersion);
+
+  Future<void> saveLastSeenAppVersion(String version) async {
+    await _prefs.setString(_keyLastSeenAppVersion, version);
+  }
+
+  /// Nomor urut transaksi offline harian yang persisten (901, 902, 903, ...)
+  /// Tidak pernah reset ke 901 setelah antrean offline selesai disinkronkan.
+  Future<int> nextOfflineSequence(String dayKey) async {
+    final savedDate = _prefs.getString(_keyOfflineSeqDate);
+    int next = 901;
+    if (savedDate == dayKey) {
+      next = (_prefs.getInt(_keyOfflineSeqCounter) ?? 900) + 1;
+    }
+    await _prefs.setString(_keyOfflineSeqDate, dayKey);
+    await _prefs.setInt(_keyOfflineSeqCounter, next);
+    return next;
+  }
+
+  /// Hapus hanya transaksi offline tertentu yang sudah dikonfirmasi tersinkronisasi oleh server
+  /// (mencegah transaksi baru yang masuk saat sync sedang berjalan ikut terhapus).
+  Future<void> removeOfflineTransactionsByIds(Set<String> syncedOfflineIds) async {
+    if (syncedOfflineIds.isEmpty) return;
+    final current = getOfflineQueue();
+    final remaining = current.where((tx) {
+      final id = tx['offline_id']?.toString() ?? '';
+      return !syncedOfflineIds.contains(id);
+    }).toList();
+    if (remaining.isEmpty) {
+      await _prefs.remove(_keyOfflineQueue);
+    } else {
+      await _prefs.setString(_keyOfflineQueue, jsonEncode(remaining));
+    }
   }
 
   // --- Notification Sound Settings (Presets & Custom) ---

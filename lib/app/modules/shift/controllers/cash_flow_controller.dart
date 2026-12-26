@@ -42,7 +42,8 @@ class CashFlowController extends GetxController {
     super.onInit();
     // Inisialisasi status auto-print jika printer bluetooth terhubung
     if (Get.isRegistered<EscPosPrinterService>()) {
-      autoPrintReceipt.value = Get.find<EscPosPrinterService>().isConnected.value;
+      final printer = Get.find<EscPosPrinterService>();
+      autoPrintReceipt.value = printer.hasCustomerPrinter || printer.hasAnyActivePrinter;
     }
     fetchCategories();
   }
@@ -272,10 +273,10 @@ class CashFlowController extends GetxController {
         // Fetch shift terbaru di background
         _shiftController.fetchCurrentShift();
 
-        // Cetak struk otomatis jika opsi aktif & printer bluetooth terhubung
+        // Cetak struk otomatis jika opsi aktif & ada profil printer aktif (BT / LAN)
         if (autoPrintReceipt.value && receiptPayload != null && Get.isRegistered<EscPosPrinterService>()) {
           final printer = Get.find<EscPosPrinterService>();
-          if (printer.isConnected.value) {
+          if (printer.hasCustomerPrinter || printer.hasAnyActivePrinter) {
             printer.printCashMovementSlip(receiptPayload);
           }
         }
@@ -328,8 +329,8 @@ class CashFlowController extends GetxController {
   Future<void> reprintMovementSlip(int movementId) async {
     if (!Get.isRegistered<EscPosPrinterService>()) return;
     final printer = Get.find<EscPosPrinterService>();
-    if (!printer.isConnected.value) {
-      AppSnackbar.warning('Printer Belum Terhubung', 'Hubungkan printer Bluetooth di Pengaturan.');
+    if (!printer.hasCustomerPrinter && !printer.hasAnyActivePrinter) {
+      AppSnackbar.warning('Printer Belum Diatur', 'Tambahkan & aktifkan printer di Manajemen Printer.');
       return;
     }
 

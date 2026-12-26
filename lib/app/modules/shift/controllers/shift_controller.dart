@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../../../data/models/shift_model.dart';
 import '../../../data/providers/api_provider.dart';
@@ -418,7 +417,7 @@ class ShiftController extends GetxController {
           // Cetak struk rekapitulasi shift jika server mengembalikan receipt_payload
           if (response.data['receipt_payload'] != null && Get.isRegistered<EscPosPrinterService>()) {
             final printer = Get.find<EscPosPrinterService>();
-            if (printer.isConnected.value) {
+            if (printer.hasCustomerPrinter || printer.hasAnyActivePrinter) {
               await printer.printShiftReport(response.data['receipt_payload']);
             }
           }
@@ -526,8 +525,11 @@ class ShiftController extends GetxController {
       'is_offline': true,
     };
 
-    // 1. Simpan ke antrean offline closed shifts
+    // 1. Simpan ke antrean offline closed shifts & perbarui badge sinkronisasi
     await _storageService.addOfflineClosedShift(closedShiftPayload);
+    if (Get.isRegistered<OfflineSyncService>()) {
+      Get.find<OfflineSyncService>().refreshCount();
+    }
 
     // 2. Cetak Struk Rekapitulasi Shift Kasir
     final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
@@ -553,7 +555,7 @@ class ShiftController extends GetxController {
 
     if (Get.isRegistered<EscPosPrinterService>()) {
       final printer = Get.find<EscPosPrinterService>();
-      if (printer.isConnected.value) {
+      if (printer.hasCustomerPrinter || printer.hasAnyActivePrinter) {
         await printer.printShiftReport(receiptPayload);
       }
     }
@@ -570,14 +572,5 @@ class ShiftController extends GetxController {
     return true;
   }
 
-  bool _isNetworkError(dynamic e) {
-    if (e is DioException) {
-      return e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.sendTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.connectionError ||
-          e.type == DioExceptionType.unknown;
-    }
-    return true;
-  }
+  bool _isNetworkError(dynamic e) => ApiProvider.isNetworkError(e);
 }

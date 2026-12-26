@@ -447,6 +447,7 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
   late bool _printCustomer;
   late bool _printBarista;
   late bool _printKitchen;
+  late bool _printCaptain;
   late bool _openCashDrawer;
 
   static const _printerKeywords = [
@@ -468,6 +469,7 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
     _printCustomer = e?.printCustomer ?? (e == null && _printerService.profiles.isEmpty);
     _printBarista = e?.printBarista ?? false;
     _printKitchen = e?.printKitchen ?? (e == null && _printerService.profiles.isNotEmpty);
+    _printCaptain = e?.printCaptain ?? false;
     _openCashDrawer = e?.openCashDrawer ?? false;
   }
 
@@ -505,6 +507,7 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
       printCustomer: _printCustomer,
       printBarista: _printBarista,
       printKitchen: _printKitchen,
+      printCaptain: _printCaptain,
       openCashDrawer: _openCashDrawer,
       isEnabled: widget.existing?.isEnabled ?? true,
     );
@@ -813,6 +816,21 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
                 ),
                 value: _printKitchen,
                 onChanged: (v) => setState(() => _printKitchen = v ?? false),
+              ),
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                activeColor: AppColors.accentFill(context),
+                title: Text(
+                  'Captain Order (Pesanan Gabungan)',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
+                ),
+                subtitle: Text(
+                  'Cetak 1 tiket lengkap semua menu (minuman + makanan) untuk runner/checker',
+                  style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
+                ),
+                value: _printCaptain,
+                onChanged: (v) => setState(() => _printCaptain = v ?? false),
               ),
               CheckboxListTile(
                 dense: true,
