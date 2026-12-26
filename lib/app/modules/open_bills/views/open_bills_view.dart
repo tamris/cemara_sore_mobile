@@ -596,6 +596,27 @@ class OpenBillsView extends GetView<OpenBillsController> {
                         ),
                         onPressed: () => controller.printBill(bill),
                       ),
+                      const SizedBox(width: 6),
+                      Tooltip(
+                        message: 'Cetak Tiket Barista / Dapur',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => controller.printKitchenTicket(bill),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface(context),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.border(context)),
+                            ),
+                            child: Icon(
+                              Icons.restaurant_menu_rounded,
+                              size: 15,
+                              color: AppColors.accent(context),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],

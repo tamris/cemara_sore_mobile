@@ -28,8 +28,12 @@ class OpenBillsController extends GetxController {
   }
 
   /// Ambil daftar seluruh bill aktif (pending) dari Server + Offline Storage
+  /// Stale-while-revalidate: tampilkan cache lokal instan (0ms), lalu sinkronkan server di background
   Future<void> fetchOpenBills() async {
-    isLoading.value = true;
+    final hasExisting = openBills.isNotEmpty;
+    if (!hasExisting) {
+      isLoading.value = true;
+    }
     try {
       final completedIds = _storageService.getOfflineCompletedServerBillIds();
 
@@ -53,8 +57,22 @@ class OpenBillsController extends GetxController {
           .where((b) => !completedIds.contains(b.id) && !offlineIds.contains(b.id))
           .toList();
 
-      // Gabungan lokal (offline + cached server)
+      // Gabungan lokal (offline + cached server) -> langsung tampilkan instan (0ms)
       final combinedLocal = [...offlineList, ...cachedServerList];
+      if (combinedLocal.isNotEmpty) {
+        final q = searchQuery.value.trim().toLowerCase();
+        openBills.assignAll(
+          q.isEmpty
+              ? combinedLocal
+              : combinedLocal.where((b) {
+                  final table = (b.tableNumber ?? '').toLowerCase();
+                  final cust = (b.customerName ?? '').toLowerCase();
+                  final inv = b.invoiceNumber.toLowerCase();
+                  return table.contains(q) || cust.contains(q) || inv.contains(q);
+                }).toList(),
+        );
+        isLoading.value = false;
+      }
 
       // Helper filter pencarian
       final query = searchQuery.value.trim().toLowerCase();
@@ -168,14 +186,18 @@ class OpenBillsController extends GetxController {
     }
   }
 
-  /// Buka kembali bill pesanan ke keranjang kasir (Resume Bill)
+  /// Buka kembali bill pesanan ke keranjang kasir (Resume Bill) — instan 0ms
   Future<void> resumeBill(OpenBillModel bill) async {
-    isLoading.value = true;
+    final needsFetch = bill.details.isEmpty && bill.id > 0 && !_storageService.isOfflineToken;
+    if (needsFetch) {
+      isLoading.value = true;
+    }
     try {
       OpenBillModel detailedBill = bill;
 
-      // Jika bill dibuat secara online dan memiliki ID > 0, coba ambil data detail
-      if (bill.id > 0 && !_storageService.isOfflineToken) {
+      // Muat instan (0 ms network wait) jika rincian item sudah tersedia dari daftar Open Bill.
+      // Hanya panggil API detail jika rincian item belum lengkap.
+      if (needsFetch) {
         try {
           final response = await _apiProvider.get(
             ApiConstants.openBillDetail(bill.id),
@@ -195,13 +217,8 @@ class OpenBillsController extends GetxController {
 
       cartController.loadFromOpenBill(detailedBill, posController.products);
 
-      // Kembali ke layar POS
+      // Kembali ke layar POS secara instan tanpa tunggu network
       Get.back();
-
-      // Refresh counter
-      if (Get.isRegistered<PosController>()) {
-        Get.find<PosController>().fetchOpenBillsCount();
-      }
 
       AppSnackbar.success(
         'Bill Dimuat',
@@ -210,7 +227,9 @@ class OpenBillsController extends GetxController {
     } catch (e) {
       AppSnackbar.danger('Gagal Memuat Bill', ApiProvider.getErrorMessage(e));
     } finally {
-      isLoading.value = false;
+      if (needsFetch) {
+        isLoading.value = false;
+      }
     }
   }
 
@@ -306,6 +325,67 @@ class OpenBillsController extends GetxController {
   void onSearchChanged(String query) {
     searchQuery.value = query;
     fetchOpenBills();
+  }
+
+  /// Cetak ulang tiket Barista & Dapur untuk Open Bill aktif
+  Future<void> printKitchenTicket(OpenBillModel bill) async {
+    try {
+      OpenBillModel detailedBill = bill;
+      if (detailedBill.details.isEmpty && detailedBill.id > 0 && !_storageService.isOfflineToken) {
+        try {
+          final response = await _apiProvider.get(ApiConstants.openBillDetail(bill.id));
+          if (response.data != null &&
+              response.data['success'] == true &&
+              response.data['data'] != null) {
+            detailedBill = OpenBillModel.fromJson(response.data['data']);
+          }
+        } catch (_) {}
+      }
+
+      final posCtrl = Get.isRegistered<PosController>() ? Get.find<PosController>() : null;
+      final shopName = (posCtrl?.cafeSettings.value.shopName.isNotEmpty == true)
+          ? posCtrl!.cafeSettings.value.shopName
+          : 'CEMARA SORE';
+
+      final kitchenPayload = {
+        'header': {'shop_name': shopName},
+        'invoice_number': detailedBill.invoiceNumber,
+        'date': detailedBill.createdAt.length >= 16
+            ? detailedBill.createdAt.substring(0, 16)
+            : DateTime.now().toString().substring(0, 16),
+        'order_type': detailedBill.orderType,
+        'table_number': detailedBill.tableNumber,
+        'customer_name': detailedBill.customerName,
+        'cashier_name': _storageService.user?.name ?? 'Kasir',
+        'items': detailedBill.details
+            .map((d) {
+              final matchedProduct = posCtrl?.products.firstWhereOrNull((p) => p.id == d.productId);
+              return {
+                'name': d.name,
+                'category_name': matchedProduct?.categoryName ?? '',
+                'quantity': d.quantity,
+                'notes': d.notes ?? '',
+                'addons': d.addons.map((a) => {'name': a.name}).toList(),
+              };
+            })
+            .toList(),
+      };
+
+      final ok = await _printerService.printBaristaAndKitchenTickets(kitchenPayload);
+      if (ok) {
+        AppSnackbar.success(
+          'Tiket Dapur/Barista Dicetak',
+          'Tiket pesanan ${detailedBill.billTitle} berhasil dikirim ke printer.',
+        );
+      } else {
+        AppSnackbar.warning(
+          'Printer Belum Siap',
+          'Pastikan printer Barista/Dapur sudah aktif di Manajemen Printer.',
+        );
+      }
+    } catch (e) {
+      AppSnackbar.danger('Gagal Cetak Tiket', e.toString());
+    }
   }
 
   /// Cetak struk tagihan bill ke printer Bluetooth atau tampilkan preview

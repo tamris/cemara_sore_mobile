@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image/image.dart' as img;
@@ -332,8 +333,53 @@ class EscPosPrinterService extends GetxService {
     }
   }
 
+  static const MethodChannel _permissionChannel =
+      MethodChannel('com.cemarasore.pos/permissions');
+
+  /// Meminta izin Perangkat Terdekat (Bluetooth Android 12+) secara native
+  Future<bool> ensureBluetoothPermission({bool showFeedback = true}) async {
+    if (kIsWeb || !Platform.isAndroid) return true;
+    try {
+      final status = await _permissionChannel.invokeMethod<String>(
+        'requestBluetoothPermissions',
+      );
+      if (status == 'granted') return true;
+
+      if (showFeedback) {
+        if (status == 'permanently_denied') {
+          Get.snackbar(
+            'Izin Perangkat Terdekat Ditolak',
+            'Aktifkan izin Perangkat Terdekat (Bluetooth) agar printer bisa ditemukan.',
+            snackPosition: SnackPosition.TOP,
+            duration: const Duration(seconds: 5),
+            mainButton: TextButton(
+              onPressed: () {
+                _permissionChannel.invokeMethod('openAppSettings');
+              },
+              child: const Text(
+                'Buka Pengaturan',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          );
+        } else {
+          AppSnackbar.warning(
+            'Izin Bluetooth Diperlukan',
+            'Izinkan akses Perangkat Terdekat agar kasir dapat memindai & terhubung ke printer.',
+          );
+        }
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Scan daftar printer Bluetooth yang telah ter-pairing
   Future<List<BluetoothInfo>> scanDevices() async {
+    final granted = await ensureBluetoothPermission();
+    if (!granted) return [];
+
     isScanning.value = true;
     try {
       final List<BluetoothInfo> devices =
@@ -353,6 +399,9 @@ class EscPosPrinterService extends GetxService {
 
   /// Hubungkan ke Printer Bluetooth berdasarkan MAC Address
   Future<bool> connect(String macAddress, String deviceName) async {
+    final granted = await ensureBluetoothPermission();
+    if (!granted) return false;
+
     try {
       // Pastikan socket Bluetooth lama bersih sebelum koneksi baru (mencegah gagal saat putus-sambung cepat)
       await PrintBluetoothThermal.disconnect;
@@ -826,6 +875,8 @@ class EscPosPrinterService extends GetxService {
       final lastPart = invoice.split('-').last.trim();
       if (RegExp(r'^\d+$').hasMatch(lastPart)) {
         orderNumber = '#${lastPart.padLeft(3, '0')}';
+      } else if (RegExp(r'^[A-Za-z0-9]{2,6}$').hasMatch(lastPart)) {
+        orderNumber = '#${lastPart.toUpperCase()}';
       }
     } else if (orderNumber.isNotEmpty && !orderNumber.startsWith('#')) {
       orderNumber = '#$orderNumber';
@@ -838,7 +889,7 @@ class EscPosPrinterService extends GetxService {
       buffer.write('--------------------------------\n');
     }
     buffer.write(alignLeft);
-    buffer.write('${line32("No. Inv", invoice)}\n');
+    buffer.write('${line32("No. Nota", invoice)}\n');
     buffer.write('${line32("Waktu", date)}\n');
     buffer.write('${line32("Kasir", cashier)}\n');
 
@@ -1274,13 +1325,16 @@ class EscPosPrinterService extends GetxService {
 
     // 1. HEADER DAPUR / KITCHEN
     buffer.write(alignCenter);
-    buffer.write('*** TIKET DAPUR ***\n');
+    final ticketTitle = (payload['ticket_title']?.toString().isNotEmpty == true)
+        ? payload['ticket_title'].toString()
+        : '*** TIKET DAPUR ***';
+    buffer.write('$ticketTitle\n');
     buffer.write('$shopName\n');
     buffer.write('--------------------------------\n');
 
     // 2. METADATA ORDER
     buffer.write(alignLeft);
-    buffer.write('${line32("No. Inv", invoice)}\n');
+    buffer.write('${line32("No. Nota", invoice)}\n');
     buffer.write('${line32("Waktu", date)}\n');
     buffer.write('${line32("Kasir", cashier)}\n');
 
@@ -1604,6 +1658,87 @@ class EscPosPrinterService extends GetxService {
       return await printToRole(PrinterRole.kitchen, intList, label: 'Tiket Dapur');
     } catch (e) {
       AppSnackbar.danger('Gagal Mencetak Dapur', e.toString());
+      return false;
+    }
+  }
+
+  bool _isKitchenFoodItem(Map<String, dynamic> item) {
+    final station = (item['station'] ?? '').toString().toLowerCase();
+    if (station == 'kitchen' || station == 'dapur' || station == 'food') return true;
+    if (station == 'barista' || station == 'bar' || station == 'drink') return false;
+
+    final cat = (item['category_name'] ?? '').toString().toLowerCase();
+    const foodKeywords = [
+      'food',
+      'makanan',
+      'main course',
+      'snack',
+      'pastry',
+      'dessert',
+      'rice',
+      'nasi',
+      'mie',
+      'pasta',
+      'kitchen',
+      'dapur',
+      'toast',
+      'croissant',
+      'cake',
+      'roti',
+      'cemilan',
+      'bakery',
+    ];
+    for (final kw in foodKeywords) {
+      if (cat.contains(kw)) return true;
+    }
+    return false;
+  }
+
+  /// Cetak tiket TERPISAH untuk Barista (Minuman) dan Dapur (Makanan) secara lokal di Flutter
+  /// (0ms network wait & 100% mendukung mode Offline & Open Bill)
+  Future<bool> printBaristaAndKitchenTickets(Map<String, dynamic> payload) async {
+    try {
+      final rawItems = (payload['items'] as List?) ?? [];
+      final baristaItems = <Map<String, dynamic>>[];
+      final kitchenItems = <Map<String, dynamic>>[];
+
+      for (final raw in rawItems) {
+        if (raw is Map) {
+          final item = Map<String, dynamic>.from(raw);
+          if (_isKitchenFoodItem(item)) {
+            kitchenItems.add(item);
+          } else {
+            baristaItems.add(item);
+          }
+        }
+      }
+
+      bool anyPrinted = false;
+      final hasBarista = hasPrinterForRole(PrinterRole.barista);
+      final hasKitchen = hasPrinterForRole(PrinterRole.kitchen);
+
+      // 1. Tiket Barista: HANYA dicetak jika ada printer dengan role Barista aktif
+      if (hasBarista && baristaItems.isNotEmpty) {
+        final baristaPayload = Map<String, dynamic>.from(payload)
+          ..['ticket_title'] = '*** TIKET BARISTA ***'
+          ..['items'] = baristaItems;
+        final bytes = List<int>.from(await generateKitchenReceiptBytes(baristaPayload));
+        final ok = await printToRole(PrinterRole.barista, bytes, label: 'Tiket Barista');
+        if (ok) anyPrinted = true;
+      }
+
+      // 2. Tiket Dapur: HANYA dicetak jika ada printer dengan role Dapur aktif
+      if (hasKitchen && kitchenItems.isNotEmpty) {
+        final kitchenPayload = Map<String, dynamic>.from(payload)
+          ..['ticket_title'] = '*** TIKET DAPUR ***'
+          ..['items'] = kitchenItems;
+        final bytes = List<int>.from(await generateKitchenReceiptBytes(kitchenPayload));
+        final ok = await printToRole(PrinterRole.kitchen, bytes, label: 'Tiket Dapur');
+        if (ok) anyPrinted = true;
+      }
+
+      return anyPrinted;
+    } catch (_) {
       return false;
     }
   }
