@@ -35,6 +35,15 @@ class OrderHeaderCard extends StatelessWidget {
 
       final tableLabel = table.isNotEmpty ? 'Meja $table • $orderTypeFull' : orderTypeFull;
 
+      final isDineInMissingTable =
+          cartController.orderType.value == 'dine_in' && table.trim().isEmpty;
+      final isTakeAwayMissingName =
+          (cartController.orderType.value == 'take_away' ||
+              cartController.orderType.value == 'delivery') &&
+          guestName.trim().isEmpty &&
+          !hasMember;
+      final isMissingOrderInfo = isDineInMissingTable || isTakeAwayMissingName;
+
       final typeIcon = cartController.orderType.value == 'dine_in'
           ? Icons.table_restaurant_rounded
           : cartController.orderType.value == 'take_away'
@@ -68,69 +77,101 @@ class OrderHeaderCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Row 1: Tipe Pesanan & Meja + Tombol Ubah
-              Row(
-                children: [
-                  Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: AppColors.accentSoft(context),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Icon(
-                      typeIcon,
-                      size: 15,
-                      color: AppColors.accent(context),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      tableLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textMain(context),
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  TableSelectorSheet.show(context);
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: isMissingOrderInfo
+                            ? AppColors.warningBg(context)
+                            : AppColors.accentSoft(context),
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Icon(
+                        typeIcon,
+                        size: 15,
+                        color: isMissingOrderInfo
+                            ? AppColors.warning
+                            : AppColors.accent(context),
                       ),
                     ),
-                  ),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(6),
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      TableSelectorSheet.show(context);
-                    },
-                    child: Container(
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tableLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textMain(context),
+                            ),
+                          ),
+                          if (isMissingOrderInfo)
+                            Text(
+                              isDineInMissingTable
+                                  ? 'Belum pilih meja'
+                                  : 'Belum isi nama pelanggan',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.warning,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.surface(context),
+                        color: isMissingOrderInfo
+                            ? AppColors.warningBg(context)
+                            : AppColors.surface(context),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.border(context)),
+                        border: Border.all(
+                          color: isMissingOrderInfo
+                              ? AppColors.warning.withAlpha(120)
+                              : AppColors.border(context),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Ubah',
+                            isMissingOrderInfo
+                                ? (isDineInMissingTable ? 'Pilih Meja' : 'Isi Nama')
+                                : 'Ubah',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.accent(context),
+                              color: isMissingOrderInfo
+                                  ? AppColors.warning
+                                  : AppColors.accent(context),
                             ),
                           ),
-                          SizedBox(width: 2),
+                          const SizedBox(width: 2),
                           Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 9,
-                            color: AppColors.accent(context),
+                            color: isMissingOrderInfo
+                                ? AppColors.warning
+                                : AppColors.accent(context),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
 
               // Separator Halus Rata Tengah

@@ -50,6 +50,15 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
   }
 
   Future<void> _validateVoucher() async {
+    final activeCustomer = widget.customer ?? _cartController.selectedCustomer.value;
+    if (activeCustomer == null) {
+      setState(() {
+        _errorMessage = 'Pilih member pemilik voucher terlebih dahulu sebelum mengecek voucher.';
+        _validatedVoucher = null;
+      });
+      return;
+    }
+
     final raw = _codeController.text.replaceAll(' ', '').trim().toUpperCase().replaceFirst(RegExp(r'^VCR-?'), '');
     if (raw.isEmpty) {
       setState(() {
@@ -79,7 +88,7 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
         ApiConstants.validateVoucher,
         data: {
           'code': code,
-          if (widget.customer != null) 'customer_id': widget.customer!.id,
+          'customer_id': activeCustomer.id,
           'subtotal': _cartController.subtotal,
           'cart': cartItems,
         },
@@ -219,19 +228,29 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                         expands: true,
                         maxLines: null,
                         minLines: null,
+                        keyboardType: TextInputType.number,
                         textAlignVertical: TextAlignVertical.center,
-                        textCapitalization: TextCapitalization.characters,
                         inputFormatters: [
-                          TextInputFormatter.withFunction(
-                            (oldValue, newValue) => newValue.copyWith(
-                              text: newValue.text.toUpperCase(),
-                            ),
-                          ),
+                          TextInputFormatter.withFunction((oldValue, newValue) {
+                            final stripped = newValue.text
+                                .toUpperCase()
+                                .replaceFirst(RegExp(r'^VCR\s*-?\s*'), '')
+                                .replaceAll(RegExp(r'[^0-9]'), '');
+                            final limited = stripped.length > 6
+                                ? stripped.substring(0, 6)
+                                : stripped;
+                            return TextEditingValue(
+                              text: limited,
+                              selection: TextSelection.collapsed(
+                                offset: limited.length,
+                              ),
+                            );
+                          }),
                         ],
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
+                          letterSpacing: 1.5,
                         ),
                         decoration: InputDecoration(
                           prefixText: 'VCR - ',
@@ -241,11 +260,11 @@ class _VoucherValidationDialogState extends State<VoucherValidationDialog> {
                             color: AppColors.accent(context),
                             letterSpacing: 0.8,
                           ),
-                          hintText: 'DXAAPB',
+                          hintText: '482910',
                           hintStyle: const TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8,
+                            letterSpacing: 1.5,
                             color: AppColors.textMuted,
                           ),
                           filled: true,

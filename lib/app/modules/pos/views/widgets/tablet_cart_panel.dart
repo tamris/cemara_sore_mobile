@@ -7,6 +7,7 @@ import '../../controllers/cart_controller.dart';
 import 'payment_modal_view.dart';
 import 'product_customization_sheet.dart';
 import 'order_header_card.dart';
+import 'table_selector_sheet.dart';
 import 'voucher_validation_dialog.dart';
 
 class TabletCartPanel extends StatelessWidget {
@@ -602,8 +603,13 @@ class TabletCartPanel extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: cartController.isCartEmpty
                               ? null
-                              : () {
+                              : () async {
                                   HapticFeedback.lightImpact();
+                                  final ok = await TableSelectorSheet.ensureTableSelected(
+                                    context,
+                                    actionLabel: 'Lanjut Simpan Bill',
+                                  );
+                                  if (!ok || !context.mounted) return;
                                   cartController.saveOpenBill(context: context);
                                 },
                           icon: const Icon(
@@ -632,8 +638,13 @@ class TabletCartPanel extends StatelessWidget {
                         child: ElevatedButton.icon(
                           onPressed: cartController.isCartEmpty
                               ? null
-                              : () {
+                              : () async {
                                   HapticFeedback.lightImpact();
+                                  final ok = await TableSelectorSheet.ensureTableSelected(
+                                    context,
+                                    actionLabel: 'Lanjut Bayar',
+                                  );
+                                  if (!ok || !context.mounted) return;
                                   PaymentModalView.show(context);
                                 },
                           icon: const Icon(Icons.payments_outlined, size: 18),

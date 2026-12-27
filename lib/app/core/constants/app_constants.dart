@@ -12,8 +12,8 @@ class ReleaseNote {
 
 class AppConstants {
   static const String appName = 'Cemara Sore POS';
-  static const String appVersion = '1.0.5';
-  static const String appBuild = '6';
+  static const String appVersion = '1.0.6';
+  static const String appBuild = '7';
   static const String appReleaseType = 'Stabil';
 
   static String get fullVersion => 'v$appVersion+$appBuild';
@@ -22,6 +22,14 @@ class AppConstants {
 
   /// Catatan pembaruan aplikasi (tambahkan versi baru di paling atas)
   static const List<ReleaseNote> releaseNotes = [
+    ReleaseNote(
+      version: '1.0.6',
+      date: '27 Des 2026',
+      highlights: [
+        'Validasi wajib nomor meja untuk pesanan Dine In dan wajib nama pelanggan untuk Take Away / Delivery sebelum Bayar atau Simpan Bill.',
+        'Indikator status "Belum pilih meja" / "Belum isi nama pelanggan" langsung di header keranjang.',
+      ],
+    ),
     ReleaseNote(
       version: '1.0.5',
       date: '26 Des 2026',
