@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'storage_service.dart';
@@ -55,12 +56,14 @@ class OfflineSyncService extends GetxService {
 
   /// Simpan transaksi ke antrean offline jika koneksi server gagal / offline mode
   Future<String> enqueueTransaction({
+    String? clientUuid,
     required String orderType,
     String? tableNumber,
     String? customerName,
     String? customerPhone,
     int? customerId,
     int? redeemPoints,
+    String? voucherCode,
     required String paymentMethod,
     double discountPercent = 0.0,
     double taxPercent = 0.0,
@@ -78,7 +81,9 @@ class OfflineSyncService extends GetxService {
     final dayKey = '$yy$mm$dd';
     final seq = await _storageService.nextOfflineSequence(dayKey);
     final offlineId = 'CS-$dayKey-$seq';
-    final clientUuid = 'OFF-$dayKey-$seq-${now.microsecondsSinceEpoch}';
+    final resolvedClientUuid = (clientUuid != null && clientUuid.trim().isNotEmpty)
+        ? clientUuid.trim()
+        : 'OFF-$dayKey-$seq-${now.microsecondsSinceEpoch}';
 
     double calculatedTotal = total ?? 0.0;
     if (calculatedTotal <= 0) {
@@ -94,13 +99,14 @@ class OfflineSyncService extends GetxService {
 
     final payload = {
       'offline_id': offlineId,
-      'client_uuid': clientUuid,
+      'client_uuid': resolvedClientUuid,
       'order_type': orderType,
       'table_number': tableNumber,
       'customer_name': customerName,
       if (customerPhone != null) 'customer_phone': customerPhone,
       if (customerId != null) 'customer_id': customerId,
-      if (redeemPoints != null && redeemPoints > 0) 'redeem_points': redeemPoints,
+      if (voucherCode != null && voucherCode.trim().isNotEmpty)
+        'voucher_code': voucherCode.trim(),
       'payment_method': paymentMethod,
       'discount_percent': discountPercent,
       'tax_percent': taxPercent,
@@ -317,6 +323,33 @@ class OfflineSyncService extends GetxService {
         for (final bill in offlineBills) {
           try {
             final bId = int.tryParse(bill['id']?.toString() ?? '0') ?? 0;
+            final validBillItems = <Map<String, dynamic>>[];
+            for (final d in (bill['details'] as List? ?? [])) {
+              int pId = int.tryParse(d['product_id']?.toString() ?? d['id']?.toString() ?? '0') ?? 0;
+              double itemPrice = (d['price'] as num?)?.toDouble() ??
+                  double.tryParse(d['price']?.toString() ?? '0') ??
+                  0.0;
+              if (pId <= 0 && Get.isRegistered<PosController>()) {
+                final pos = Get.find<PosController>();
+                final name = d['name']?.toString() ?? '';
+                final match = pos.products.firstWhereOrNull((p) => p.name.toLowerCase() == name.toLowerCase());
+                if (match != null) {
+                  pId = match.id;
+                  if (itemPrice <= 0) itemPrice = match.price;
+                }
+              }
+              if (pId <= 0) continue;
+              validBillItems.add({
+                'id': pId,
+                'quantity': int.tryParse(d['quantity']?.toString() ?? '1') ?? 1,
+                'price': itemPrice,
+                'notes': d['notes'],
+                'addons': d['addons'] ?? [],
+              });
+            }
+
+            if (validBillItems.isEmpty) continue;
+
             final billPayload = {
               'order_type': bill['order_type'] ?? 'dine_in',
               'table_number': bill['table_number'],
@@ -324,26 +357,7 @@ class OfflineSyncService extends GetxService {
               'discount_percent': bill['discount_percent'] ?? 0.0,
               'tax_percent': bill['tax_percent'] ?? 0.0,
               if (bId > 0) 'open_bill_id': bId,
-              'items': (bill['details'] as List? ?? []).map((d) {
-                int pId = int.tryParse(d['product_id']?.toString() ?? d['id']?.toString() ?? '0') ?? 0;
-                if (pId <= 0 && Get.isRegistered<PosController>()) {
-                  final pos = Get.find<PosController>();
-                  final name = d['name']?.toString() ?? '';
-                  final match = pos.products.firstWhereOrNull((p) => p.name.toLowerCase() == name.toLowerCase());
-                  if (match != null) {
-                    pId = match.id;
-                  } else if (pos.products.isNotEmpty) {
-                    pId = pos.products.first.id;
-                  }
-                }
-                if (pId <= 0) pId = 1;
-                return {
-                  'id': pId,
-                  'quantity': d['quantity'] ?? 1,
-                  'notes': d['notes'],
-                  'addons': d['addons'] ?? [],
-                };
-              }).toList(),
+              'items': validBillItems,
             };
 
             final billRes = await _apiProvider.post(ApiConstants.openBills, data: billPayload);
@@ -356,64 +370,68 @@ class OfflineSyncService extends GetxService {
 
       // 4. Sinkronisasi Transaksi Offline (jika ada)
       if (queue.isNotEmpty) {
-        final sanitizedQueue = queue.map((rawTx) {
+        final sanitizedQueue = <Map<String, dynamic>>[];
+        for (final rawTx in queue) {
           final tx = Map<String, dynamic>.from(rawTx);
           if (tx['items'] != null && tx['items'] is List) {
-            final itemsList = (tx['items'] as List).map((rawItem) {
+            final itemsList = <Map<String, dynamic>>[];
+            for (final rawItem in (tx['items'] as List)) {
               final item = Map<String, dynamic>.from(rawItem);
-              int pId = int.tryParse(item['id']?.toString() ?? '0') ?? 0;
+              int pId = int.tryParse(item['id']?.toString() ?? item['product_id']?.toString() ?? '0') ?? 0;
               if (pId <= 0 && Get.isRegistered<PosController>()) {
                 final pos = Get.find<PosController>();
                 final name = item['name']?.toString() ?? '';
                 final match = pos.products.firstWhereOrNull((p) => p.name.toLowerCase() == name.toLowerCase());
                 if (match != null) {
                   pId = match.id;
-                } else if (pos.products.isNotEmpty) {
-                  pId = pos.products.first.id;
                 }
               }
-              if (pId <= 0) pId = 1;
+              if (pId <= 0) continue;
               item['id'] = pId;
-              return item;
-            }).toList();
+              itemsList.add(item);
+            }
+            if (itemsList.isEmpty) continue;
             tx['items'] = itemsList;
+            sanitizedQueue.add(tx);
           }
-          return tx;
-        }).toList();
+        }
 
-        final response = await _apiProvider.post(
-          ApiConstants.syncOffline,
-          data: {
-            'transactions': sanitizedQueue,
-          },
-        );
+        if (sanitizedQueue.isNotEmpty) {
+          final response = await _apiProvider.post(
+            ApiConstants.syncOffline,
+            data: {
+              'transactions': sanitizedQueue,
+            },
+          );
 
-        if (response.data != null && response.data['success'] == true) {
-          // Hapus HANYA transaksi yang benar-benar dikonfirmasi server
-          final results = response.data['results'] as List?;
-          final confirmedIds = <String>{};
-          if (results != null && results.isNotEmpty) {
-            for (final r in results) {
-              if (r is Map && r['offline_id'] != null) {
-                confirmedIds.add(r['offline_id'].toString());
+          if (response.data != null && response.data['success'] == true) {
+            // Hapus HANYA transaksi yang benar-benar dikonfirmasi server
+            final results = response.data['results'] as List?;
+            final confirmedIds = <String>{};
+            if (results != null && results.isNotEmpty) {
+              for (final r in results) {
+                if (r is Map && r['offline_id'] != null) {
+                  confirmedIds.add(r['offline_id'].toString());
+                }
+              }
+            } else {
+              for (final q in sanitizedQueue) {
+                if (q['offline_id'] != null) {
+                  confirmedIds.add(q['offline_id'].toString());
+                }
               }
             }
-          } else {
-            for (final q in queue) {
-              if (q['offline_id'] != null) {
-                confirmedIds.add(q['offline_id'].toString());
-              }
-            }
+            await _storageService.removeOfflineTransactionsByIds(confirmedIds);
+            await _storageService.clearOfflineCompletedServerBillIds();
           }
-          await _storageService.removeOfflineTransactionsByIds(confirmedIds);
-          await _storageService.clearOfflineCompletedServerBillIds();
         }
       } else {
         await _storageService.clearOfflineCompletedServerBillIds();
       }
 
-      // 5. Sinkronisasi Offline Closed Shifts (Tutup shift resmi di server)
+      // 5. Sinkronisasi Offline Closed Shifts (Tutup shift resmi di server — hapus hanya yang sukses)
       if (closedShifts.isNotEmpty) {
+        final unsyncedClosedShifts = <Map<String, dynamic>>[];
         for (final cs in closedShifts) {
           try {
             final actualCash = (cs['summary']?['actual_cash'] as num?)?.toDouble() ?? 0.0;
@@ -430,9 +448,19 @@ class OfflineSyncService extends GetxService {
                 if (shiftId != null && shiftId > 0) 'shift_id': shiftId,
               },
             );
-          } catch (_) {}
+          } catch (e) {
+            // Jika 404 (shift sudah tertutup di server), anggap sudah sinkron; selain itu simpan kembali agar tidak hilang
+            final isAlreadyClosed404 = e is DioException && e.response?.statusCode == 404;
+            if (!isAlreadyClosed404) {
+              unsyncedClosedShifts.add(cs);
+            }
+          }
         }
-        await _storageService.clearOfflineClosedShifts();
+        if (unsyncedClosedShifts.isEmpty) {
+          await _storageService.clearOfflineClosedShifts();
+        } else {
+          await _storageService.saveOfflineClosedShifts(unsyncedClosedShifts);
+        }
       }
 
       refreshCount();

@@ -715,9 +715,16 @@ class TransactionsController extends GetxController {
         final matchedProduct = posCtrl?.products.firstWhereOrNull(
           (p) => p.name.toLowerCase() == item.name.toLowerCase(),
         );
+        final matchedCat = matchedProduct != null
+            ? posCtrl?.categories.firstWhereOrNull((c) => c.id == matchedProduct.categoryId)
+            : null;
+        final resolvedStation = (matchedProduct != null && matchedProduct.station.isNotEmpty)
+            ? matchedProduct.station
+            : (matchedCat?.station ?? '');
         return {
           'name': item.name,
           'category_name': matchedProduct?.categoryName ?? '',
+          if (resolvedStation.isNotEmpty) 'station': resolvedStation,
           'quantity': item.quantity,
           'notes': item.notes ?? '',
           'addons': item.addons.map((a) => a.toJson()).toList(),

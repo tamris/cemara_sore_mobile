@@ -270,6 +270,7 @@ class CartController extends GetxController {
         name: s.taxName,
         rate: s.taxRate,
         mode: s.taxMode,
+        takeawayFee: s.takeawayFee,
       );
     } else {
       taxPercent.value = 0.0;
@@ -354,9 +355,14 @@ class CartController extends GetxController {
     discountPercent.value = bill.discount > 0 && bill.subtotal > 0
         ? ((bill.discount / bill.subtotal) * 100).roundToDouble()
         : 0.0;
-    taxPercent.value = bill.tax > 0 && (bill.subtotal - bill.discount) > 0
-        ? ((bill.tax / (bill.subtotal - bill.discount)) * 100).roundToDouble()
-        : 0.0;
+    // Pertahankan tarif pajak aktif toko dari clearCart() kecuali pajak toko nonaktif namun bill memiliki pajak eksplisit
+    final storeTaxEnabled = Get.isRegistered<PosController>() &&
+        Get.find<PosController>().cafeSettings.value.taxEnabled;
+    if (!storeTaxEnabled) {
+      taxPercent.value = bill.tax > 0 && (bill.subtotal - bill.discount) > 0
+          ? ((bill.tax / (bill.subtotal - bill.discount)) * 100).roundToDouble()
+          : 0.0;
+    }
 
     for (var detail in bill.details) {
       // 1. Cari produk berdasarkan ID yang valid
@@ -526,7 +532,8 @@ class CartController extends GetxController {
         final shouldAutoPrintKitchen = cafeSettings?.autoPrintKitchen ?? false;
         final hasBaristaOrKitchenPrinter =
             _printerService.hasPrinterForRole(PrinterRole.barista) ||
-            _printerService.hasPrinterForRole(PrinterRole.kitchen);
+            _printerService.hasPrinterForRole(PrinterRole.kitchen) ||
+            _printerService.hasPrinterForRole(PrinterRole.captain);
         if (shouldAutoPrintKitchen && hasBaristaOrKitchenPrinter) {
           final kitchenPayload = {
             'header': {
@@ -544,6 +551,7 @@ class CartController extends GetxController {
                 .map((e) => {
                       'name': e.product.name,
                       'category_name': e.product.categoryName,
+                      if (e.product.station.isNotEmpty) 'station': e.product.station,
                       'quantity': e.quantity,
                       'notes': e.fullNotesString,
                       'addons': e.addons.map((a) => {'name': a.name}).toList(),
@@ -563,6 +571,12 @@ class CartController extends GetxController {
         return false;
       }
     } catch (e) {
+      // Hanya fallback ke penyimpanan offline jika benar-benar kendala jaringan / koneksi terputus
+      if (!ApiProvider.isNetworkError(e)) {
+        AppSnackbar.danger('Gagal Simpan Bill', ApiProvider.getErrorMessage(e));
+        return false;
+      }
+
       // Fallback offline saat request jaringan gagal
       await _storageService.saveOfflineOpenBill(offlineOpenBill);
       if (billId > 0) {
@@ -615,29 +629,33 @@ class CartController extends GetxController {
     final currentOrderType = orderType.value;
     final currentPaymentMethod = paymentMethod.value;
     final currentPaid = (currentPaymentMethod == 'cash') ? paidAmount.value : grandTotal;
+    final currentVoucherCode = hasVoucher ? appliedVoucherCode.value : null;
+    final attemptNow = DateTime.now();
+    final attemptClientUuid =
+        'CHK-${attemptNow.microsecondsSinceEpoch}-${Random().nextInt(99999).toString().padLeft(5, '0')}';
 
     try {
       final payload = {
+        'client_uuid': attemptClientUuid,
         'order_type': currentOrderType,
         'table_number': savedTable.isNotEmpty ? savedTable : null,
         'customer_name': savedCustomer.isNotEmpty ? savedCustomer : null,
         if (selectedCustomer.value != null) 'customer_id': selectedCustomer.value!.id,
         if (selectedCustomer.value != null) 'customer_phone': selectedCustomer.value!.phone,
-        if (redeemPoints.value > 0) 'redeem_points': redeemPoints.value,
         'payment_method': currentPaymentMethod,
         'discount_percent': discountPercent.value,
         'tax_percent': taxPercent.value,
         if (takeawayFee > 0) 'takeaway_fee': takeawayFee,
         'paid': currentPaid,
         'items': itemsPayload,
-        if (hasVoucher) 'voucher_code': appliedVoucherCode.value,
+        if (currentVoucherCode != null) 'voucher_code': currentVoucherCode,
         if (activeOpenBillId.value != null) 'open_bill_id': activeOpenBillId.value,
       };
 
       final response = await _apiProvider.post(
         ApiConstants.checkout,
         data: payload,
-        options: _apiProvider.fastPosOptions(),
+        options: _apiProvider.checkoutOptions(),
       );
 
       if (response.data != null && response.data['success'] == true) {
@@ -675,6 +693,7 @@ class CartController extends GetxController {
               .map((e) => {
                     'name': e.product.name,
                     'category_name': e.product.categoryName,
+                    if (e.product.station.isNotEmpty) 'station': e.product.station,
                     'quantity': e.quantity,
                     'notes': e.fullNotesString,
                     'addons': e.addons.map((a) => {'name': a.name}).toList(),
@@ -698,7 +717,8 @@ class CartController extends GetxController {
               }
               final hasBaristaOrKitchenPrinter =
                   _printerService.hasPrinterForRole(PrinterRole.barista) ||
-                  _printerService.hasPrinterForRole(PrinterRole.kitchen);
+                  _printerService.hasPrinterForRole(PrinterRole.kitchen) ||
+                  _printerService.hasPrinterForRole(PrinterRole.captain);
               if (shouldAutoPrintKitchen && hasBaristaOrKitchenPrinter) {
                 await _printerService.printBaristaAndKitchenTickets(capturedKitchenPayload);
               }
@@ -737,6 +757,7 @@ class CartController extends GetxController {
         final kitchenItems = items.map((e) => {
           'name': e.product.name,
           'category_name': e.product.categoryName,
+          if (e.product.station.isNotEmpty) 'station': e.product.station,
           'quantity': e.quantity,
           'notes': e.fullNotesString,
           'addons': e.addons.map((a) => {'name': a.name}).toList(),
@@ -762,13 +783,24 @@ class CartController extends GetxController {
           'items': kitchenItems,
         };
 
-        // Tampilkan dialog sukses transaksi
+        // Tampilkan dialog sukses transaksi (gunakan nominal otoritatif dari server jika tersedia)
+        final serverTotal = (txData is Map && txData['total'] != null)
+            ? (double.tryParse(txData['total'].toString()) ?? grandTotal)
+            : grandTotal;
+        final serverPaid = (txData is Map && txData['paid'] != null)
+            ? (double.tryParse(txData['paid'].toString()) ?? currentPaid)
+            : currentPaid;
+        final serverChange = (txData is Map && txData['change'] != null)
+            ? (double.tryParse(txData['change'].toString()) ??
+                ((currentPaymentMethod == 'cash') ? max(0.0, serverPaid - serverTotal) : 0.0))
+            : ((currentPaymentMethod == 'cash') ? max(0.0, serverPaid - serverTotal) : 0.0);
+
         onBeforeShowSuccess?.call();
         PaymentSuccessDialog.show(
           invoiceNumber: txData['invoice_number'] ?? 'INV',
-          total: grandTotal,
-          paid: currentPaid,
-          change: (currentPaymentMethod == 'cash') ? max(0.0, currentPaid - grandTotal) : 0.0,
+          total: serverTotal,
+          paid: serverPaid,
+          change: serverChange,
           paymentMethod: currentPaymentMethod.toUpperCase(),
           isOffline: false,
           receiptPayload: receiptPayload,
@@ -784,18 +816,25 @@ class CartController extends GetxController {
         return false;
       }
     } catch (e) {
-      // Offline fallback: jika error koneksi, simpan ke queue offline
+      // Hanya masuk ke antrean offline jika murni kendala jaringan / timeout (bukan penolakan 401/403/422/500 server!)
+      if (!ApiProvider.isNetworkError(e)) {
+        AppSnackbar.danger('Transaksi Gagal', ApiProvider.getErrorMessage(e));
+        return false;
+      }
+
+      // Offline fallback: jika error koneksi, simpan ke queue offline dengan clientUuid yang sama (idempotent!)
       final activeShiftId = Get.isRegistered<ShiftController>()
           ? Get.find<ShiftController>().currentShift.value?.id
           : _storageService.activeShift?.id;
 
       final offlineId = await _offlineSyncService.enqueueTransaction(
+        clientUuid: attemptClientUuid,
         orderType: currentOrderType,
         tableNumber: savedTable.isNotEmpty ? savedTable : null,
         customerName: savedCustomer.isNotEmpty ? savedCustomer : null,
         customerPhone: selectedCustomer.value?.phone,
         customerId: selectedCustomer.value?.id,
-        redeemPoints: redeemPoints.value > 0 ? redeemPoints.value : null,
+        voucherCode: currentVoucherCode,
         paymentMethod: currentPaymentMethod,
         discountPercent: discountPercent.value,
         taxPercent: taxPercent.value,
@@ -838,6 +877,8 @@ class CartController extends GetxController {
         'customer_name': savedCustomer.isNotEmpty ? savedCustomer : null,
         'items': items.map((e) => {
           'name': e.product.name,
+          'category_name': e.product.categoryName,
+          if (e.product.station.isNotEmpty) 'station': e.product.station,
           'quantity': e.quantity,
           'notes': e.fullNotesString,
           'addons': e.addons.map((a) => {'name': a.name}).toList(),
@@ -937,7 +978,8 @@ class CartController extends GetxController {
             }
             if (offlineAutoPrintKitchen &&
                 (_printerService.hasPrinterForRole(PrinterRole.barista) ||
-                    _printerService.hasPrinterForRole(PrinterRole.kitchen))) {
+                    _printerService.hasPrinterForRole(PrinterRole.kitchen) ||
+                    _printerService.hasPrinterForRole(PrinterRole.captain))) {
               if (offlineAutoPrintReceipt) {
                 await Future.delayed(const Duration(milliseconds: 350));
               }

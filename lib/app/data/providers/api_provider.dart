@@ -178,8 +178,7 @@ class ApiProvider extends getx.GetxService {
     return false;
   }
 
-  /// Opsi timeout cepat untuk operasi kasir interaktif (Checkout, Simpan Bill, Buka/Batal Bill)
-  /// agar kasir tidak pernah menunggu 15 detik saat WiFi tiba-tiba putus atau lemot.
+  /// Opsi timeout cepat untuk operasi kasir interaktif (Simpan Bill, Buka/Batal Bill)
   Options fastPosOptions() {
     if (!isOnline.value) {
       // Saat status sudah terdeteksi offline, probe singkat 1.5 detik saja
@@ -191,6 +190,21 @@ class ApiProvider extends getx.GetxService {
     return Options(
       sendTimeout: const Duration(milliseconds: 4500),
       receiveTimeout: const Duration(milliseconds: 5500),
+    );
+  }
+
+  /// Opsi timeout aman khusus Checkout (cukup ruang bagi commit DB + render ESC/POS server
+  /// agar tidak memicu timeout prematur, tetap instan jika sudah terdeteksi offline).
+  Options checkoutOptions() {
+    if (!isOnline.value) {
+      return Options(
+        sendTimeout: const Duration(milliseconds: 1500),
+        receiveTimeout: const Duration(milliseconds: 2000),
+      );
+    }
+    return Options(
+      sendTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 12),
     );
   }
 

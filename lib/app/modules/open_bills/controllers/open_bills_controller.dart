@@ -359,9 +359,16 @@ class OpenBillsController extends GetxController {
         'items': detailedBill.details
             .map((d) {
               final matchedProduct = posCtrl?.products.firstWhereOrNull((p) => p.id == d.productId);
+              final matchedCat = matchedProduct != null
+                  ? posCtrl?.categories.firstWhereOrNull((c) => c.id == matchedProduct.categoryId)
+                  : null;
+              final resolvedStation = (matchedProduct != null && matchedProduct.station.isNotEmpty)
+                  ? matchedProduct.station
+                  : (matchedCat?.station ?? '');
               return {
                 'name': d.name,
                 'category_name': matchedProduct?.categoryName ?? '',
+                if (resolvedStation.isNotEmpty) 'station': resolvedStation,
                 'quantity': d.quantity,
                 'notes': d.notes ?? '',
                 'addons': d.addons.map((a) => {'name': a.name}).toList(),

@@ -4,6 +4,7 @@ class ProductModel {
   final int id;
   final int categoryId;
   final String categoryName;
+  final String station;
   final String name;
   final String? sku;
   final String? barcode;
@@ -21,6 +22,7 @@ class ProductModel {
     required this.id,
     required this.categoryId,
     required this.categoryName,
+    this.station = '',
     required this.name,
     this.sku,
     this.barcode,
@@ -46,6 +48,10 @@ class ProductModel {
       categoryName:
           json['category_name'] ??
           (json['category'] != null ? json['category']['name'] : 'Menu'),
+      station: (json['station'] ??
+              (json['category'] is Map ? json['category']['station'] : null) ??
+              '')
+          .toString(),
       name: json['name'] ?? '',
       sku: json['sku']?.toString(),
       barcode: json['barcode']?.toString(),
@@ -81,6 +87,7 @@ class ProductModel {
       'id': id,
       'category_id': categoryId,
       'category_name': categoryName,
+      if (station.isNotEmpty) 'station': station,
       'name': name,
       'sku': sku,
       'barcode': barcode,
@@ -100,6 +107,7 @@ class ProductModel {
     int? id,
     int? categoryId,
     String? categoryName,
+    String? station,
     String? name,
     String? sku,
     String? barcode,
@@ -117,6 +125,7 @@ class ProductModel {
       id: id ?? this.id,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
+      station: station ?? this.station,
       name: name ?? this.name,
       sku: sku ?? this.sku,
       barcode: barcode ?? this.barcode,

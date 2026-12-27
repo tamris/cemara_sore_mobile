@@ -138,11 +138,20 @@ class PosController extends GetxController with WidgetsBindingObserver {
       categories.assignAll(parsedCats);
     }
 
-    // 2. Products
+    // 2. Products (sinkronkan station dari CategoryModel jika belum terisi pada cache lama)
     if (data['products'] != null) {
       final List prodList = data['products'];
+      final catStationById = <int, String>{
+        for (final c in categories) c.id: c.station,
+      };
       products.assignAll(
-        prodList.map((e) => ProductModel.fromJson(e)).toList(),
+        prodList.map((e) {
+          final parsed = ProductModel.fromJson(e);
+          if (parsed.station.isEmpty && catStationById.containsKey(parsed.categoryId)) {
+            return parsed.copyWith(station: catStationById[parsed.categoryId]);
+          }
+          return parsed;
+        }).toList(),
       );
     }
 
