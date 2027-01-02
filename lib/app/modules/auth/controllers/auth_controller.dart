@@ -211,11 +211,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
 
   bool _isNetworkError(dynamic e) {
     if (e is DioException) {
-      return e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.sendTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.connectionError ||
-          e.type == DioExceptionType.unknown;
+      return ApiProvider.isNetworkError(e);
     }
     return true;
   }

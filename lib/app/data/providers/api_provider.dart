@@ -35,6 +35,8 @@ class ApiProvider extends getx.GetxService {
   late Dio _dio;
   final StorageService _storageService = getx.Get.find<StorageService>();
   final getx.RxBool isOnline = true.obs;
+  final getx.RxBool isMaintenanceMode = false.obs;
+  bool _maintenanceNoticeShown = false;
 
   @override
   void onInit() {
@@ -76,12 +78,40 @@ class ApiProvider extends getx.GetxService {
           return handler.next(options);
         },
         onResponse: (response, handler) {
+          final wasDisconnected = !isOnline.value || isMaintenanceMode.value;
           isOnline.value = true;
+          if (isMaintenanceMode.value) {
+            isMaintenanceMode.value = false;
+            _maintenanceNoticeShown = false;
+          }
+          if (wasDisconnected) {
+            AppSnackbar.success(
+              'Kembali Online',
+              'Koneksi server telah pulih. Data transaksi otomatis tersinkronisasi.',
+            );
+          }
           return handler.next(response);
         },
         onError: (DioException error, handler) {
-          if (isNetworkError(error)) {
+          if (error.response?.statusCode == 503) {
+            isMaintenanceMode.value = true;
             isOnline.value = false;
+            if (!_maintenanceNoticeShown) {
+              _maintenanceNoticeShown = true;
+              AppSnackbar.warning(
+                'Pemeliharaan Server',
+                'Server sedang dalam pemeliharaan. Seluruh transaksi tetap berjalan normal dalam Mode Offline dan otomatis tersinkronisasi nanti.',
+              );
+            }
+          } else if (isNetworkError(error)) {
+            final wasOnline = isOnline.value;
+            isOnline.value = false;
+            if (wasOnline && !isMaintenanceMode.value) {
+              AppSnackbar.warning(
+                'Mode Offline Aktif',
+                'Koneksi internet terputus. Transaksi tetap berjalan normal secara offline dan otomatis tersinkronisasi nanti.',
+              );
+            }
           }
 
           if (error.response?.statusCode == 401) {
@@ -106,9 +136,15 @@ class ApiProvider extends getx.GetxService {
     );
   }
 
-  /// Deteksi apakah error berkaitan dengan jaringan / offline
+  /// Deteksi apakah error berkaitan dengan jaringan / offline / server maintenance (502/503/504)
   static bool isNetworkError(dynamic error) {
     if (error is DioException) {
+      if (error.type == DioExceptionType.badResponse) {
+        final code = error.response?.statusCode;
+        if (code == 502 || code == 503 || code == 504) {
+          return true;
+        }
+      }
       return error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.sendTimeout ||
           error.type == DioExceptionType.receiveTimeout ||
@@ -121,6 +157,20 @@ class ApiProvider extends getx.GetxService {
   /// Cek cepat konektivitas ke server backend
   Future<bool> checkConnection() async {
     if (_storageService.isOfflineToken) {
+      final reauthed = await ensureAuthenticated();
+      if (reauthed) {
+        final wasDisconnected = !isOnline.value || isMaintenanceMode.value;
+        isMaintenanceMode.value = false;
+        _maintenanceNoticeShown = false;
+        isOnline.value = true;
+        if (wasDisconnected) {
+          AppSnackbar.success(
+            'Kembali Online',
+            'Koneksi server telah pulih. Data transaksi otomatis tersinkronisasi.',
+          );
+        }
+        return true;
+      }
       isOnline.value = false;
       return false;
     }

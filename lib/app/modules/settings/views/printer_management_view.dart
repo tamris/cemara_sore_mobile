@@ -95,30 +95,9 @@ class PrinterManagementView extends StatelessWidget {
 
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: profiles.length + 1,
+          itemCount: profiles.length,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            if (index == profiles.length) {
-              return OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: BorderSide(color: AppColors.border(context)),
-                ),
-                onPressed: () => _showPrinterFormDialog(context),
-                icon: Icon(Icons.add_rounded, color: AppColors.accent(context)),
-                label: Text(
-                  'Tambah Printer Lainnya',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.accent(context),
-                  ),
-                ),
-              );
-            }
-
-            final p = profiles[index];
-            return _buildPrinterCard(context, p);
-          },
+          itemBuilder: (context, index) => _buildPrinterCard(context, profiles[index]),
         );
       }),
     );
@@ -456,6 +435,15 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
     'kassen', 'iware', 'gprinter', 'sunmi', 'bt-',
   ];
 
+  String? _findRoleOwner(bool Function(PrinterProfileModel p) predicate) {
+    final currentId = widget.existing?.id;
+    for (final p in _printerService.profiles) {
+      if (p.id == currentId) continue;
+      if (predicate(p)) return p.name;
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -466,9 +454,11 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
     _connType = e?.connectionType ?? PrinterConnectionType.bluetooth;
     _selectedMac = e?.macAddress;
     _selectedDeviceName = e?.deviceName;
-    _printCustomer = e?.printCustomer ?? (e == null && _printerService.profiles.isEmpty);
+    final customerTaken = _findRoleOwner((p) => p.printCustomer) != null;
+    final kitchenTaken = _findRoleOwner((p) => p.printKitchen) != null;
+    _printCustomer = e?.printCustomer ?? (e == null && !customerTaken && _printerService.profiles.isEmpty);
     _printBarista = e?.printBarista ?? false;
-    _printKitchen = e?.printKitchen ?? (e == null && _printerService.profiles.isNotEmpty);
+    _printKitchen = e?.printKitchen ?? (e == null && !kitchenTaken && _printerService.profiles.isNotEmpty);
     _printCaptain = e?.printCaptain ?? false;
     _openCashDrawer = e?.openCashDrawer ?? false;
   }
@@ -783,85 +773,192 @@ class _PrinterFormDialogState extends State<_PrinterFormDialog> {
                   color: AppColors.textSub(context),
                 ),
               ),
-              const SizedBox(height: 6),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.accentFill(context),
-                title: Text(
-                  'Struk Customer (Kasir)',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
-                ),
-                value: _printCustomer,
-                onChanged: (v) => setState(() => _printCustomer = v ?? false),
-              ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.accentFill(context),
-                title: Text(
-                  'Tiket Barista (Minuman)',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
-                ),
-                value: _printBarista,
-                onChanged: (v) => setState(() => _printBarista = v ?? false),
-              ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.accentFill(context),
-                title: Text(
-                  'Tiket Dapur (Makanan)',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
-                ),
-                value: _printKitchen,
-                onChanged: (v) => setState(() => _printKitchen = v ?? false),
-              ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.accentFill(context),
-                title: Text(
-                  'Captain Order (Pesanan Gabungan)',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
-                ),
-                subtitle: Text(
-                  'Cetak 1 tiket lengkap semua menu (minuman + makanan) untuk runner/checker',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
-                ),
-                value: _printCaptain,
-                onChanged: (v) => setState(() => _printCaptain = v ?? false),
-              ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.accentFill(context),
-                title: Text(
-                  'Terhubung ke Cash Drawer (RJ11)',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMain(context)),
-                ),
-                subtitle: Text(
-                  'Buka laci kas otomatis saat transaksi Tunai selesai',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
-                ),
-                value: _openCashDrawer,
-                onChanged: (v) => setState(() => _openCashDrawer = v ?? false),
-              ),
+              const SizedBox(height: 8),
+              Builder(builder: (context) {
+                final customerOwner = _findRoleOwner((p) => p.printCustomer);
+                final baristaOwner = _findRoleOwner((p) => p.printBarista);
+                final kitchenOwner = _findRoleOwner((p) => p.printKitchen);
+                final captainOwner = _findRoleOwner((p) => p.printCaptain);
+                final drawerOwner = _findRoleOwner((p) => p.openCashDrawer);
+
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildRoleChip(
+                            label: 'Struk Kasir',
+                            icon: Icons.receipt_long_rounded,
+                            selected: _printCustomer,
+                            disabledBy: customerOwner,
+                            onTap: customerOwner != null
+                                ? null
+                                : () => setState(() => _printCustomer = !_printCustomer),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildRoleChip(
+                            label: 'Barista',
+                            icon: Icons.local_cafe_rounded,
+                            selected: _printBarista,
+                            disabledBy: baristaOwner,
+                            onTap: baristaOwner != null
+                                ? null
+                                : () => setState(() => _printBarista = !_printBarista),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildRoleChip(
+                            label: 'Dapur',
+                            icon: Icons.restaurant_rounded,
+                            selected: _printKitchen,
+                            disabledBy: kitchenOwner,
+                            onTap: kitchenOwner != null
+                                ? null
+                                : () => setState(() => _printKitchen = !_printKitchen),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildRoleChip(
+                            label: 'Captain Order',
+                            icon: Icons.checklist_rounded,
+                            selected: _printCaptain,
+                            disabledBy: captainOwner,
+                            onTap: captainOwner != null
+                                ? null
+                                : () => setState(() => _printCaptain = !_printCaptain),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Opacity(
+                      opacity: drawerOwner != null ? 0.5 : 1.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface(context),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border(context)),
+                        ),
+                        child: SwitchListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                          activeThumbColor: Colors.white,
+                          activeTrackColor: AppColors.accentFill(context),
+                          title: Text(
+                            'Buka Laci Kas Otomatis (RJ11)',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textMain(context),
+                            ),
+                          ),
+                          subtitle: Text(
+                            drawerOwner != null
+                                ? 'Sudah dipakai oleh $drawerOwner'
+                                : 'Otomatis terbuka saat transaksi tunai selesai',
+                            style: TextStyle(fontSize: 11, color: AppColors.textSub(context)),
+                          ),
+                          value: drawerOwner != null ? false : _openCashDrawer,
+                          onChanged: drawerOwner != null
+                              ? null
+                              : (v) => setState(() => _openCashDrawer = v),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
 
               const SizedBox(height: 14),
               SizedBox(
-                height: 44,
+                height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accentFill(context),
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                   onPressed: _save,
                   icon: const Icon(Icons.save_rounded, size: 18),
-                  label: Text(widget.existing != null ? 'Simpan Perubahan' : 'Simpan Printer'),
+                  label: Text(
+                    widget.existing != null ? 'Simpan Perubahan' : 'Simpan Printer',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleChip({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    String? disabledBy,
+    VoidCallback? onTap,
+  }) {
+    final isDisabled = disabledBy != null;
+    return Tooltip(
+      message: isDisabled ? 'Sudah dipakai oleh $disabledBy' : label,
+      child: Opacity(
+        opacity: isDisabled ? 0.45 : 1.0,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            decoration: BoxDecoration(
+              color: (!isDisabled && selected)
+                  ? AppColors.accentSoft(context)
+                  : AppColors.surface(context),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: (!isDisabled && selected)
+                    ? AppColors.accent(context)
+                    : AppColors.border(context),
+                width: (!isDisabled && selected) ? 1.4 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  isDisabled
+                      ? Icons.lock_outline_rounded
+                      : (selected ? Icons.check_circle_rounded : icon),
+                  size: 15,
+                  color: isDisabled
+                      ? AppColors.textMuted
+                      : (selected ? AppColors.accent(context) : AppColors.textSub(context)),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: (!isDisabled && selected) ? FontWeight.w700 : FontWeight.w500,
+                      color: isDisabled
+                          ? AppColors.textMuted
+                          : (selected ? AppColors.accent(context) : AppColors.textMain(context)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

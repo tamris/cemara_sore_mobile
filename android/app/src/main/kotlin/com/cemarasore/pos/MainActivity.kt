@@ -36,6 +36,17 @@ class MainActivity : FlutterActivity() {
                         startActivity(intent)
                         result.success(true)
                     }
+                    "openUrl" -> {
+                        val url = call.argument<String>("url")?.trim()
+                        if (url.isNullOrEmpty() || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+                            result.error("INVALID_URL", "URL tidak valid", null)
+                        } else {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                            result.success(true)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -1649,23 +1649,24 @@ class EscPosPrinterService extends GetxService {
     // 3. TIPE PESANAN & MEJA
     buffer.write('--------------------------------\n');
     buffer.write(alignCenter);
-    String orderTypeStr = orderType;
     if (orderType.contains('DINE')) {
       if (tableNumber != null && tableNumber.isNotEmpty) {
         final cleanTable = tableNumber
             .toUpperCase()
             .replaceAll('MEJA', '')
             .trim();
-        orderTypeStr = 'DINE IN (MEJA $cleanTable)';
+        buffer.write('DINE IN\n');
+        buffer.write('\x1b!\x28MEJA $cleanTable$fontNormal$resetBold\n');
       } else {
-        orderTypeStr = 'DINE IN';
+        buffer.write('DINE IN\n');
       }
     } else if (orderType.contains('TAKE')) {
-      orderTypeStr = 'TAKE AWAY (BUNGKUS)';
+      buffer.write('TAKE AWAY (BUNGKUS)\n');
     } else if (orderType.contains('DELIVERY')) {
-      orderTypeStr = 'DELIVERY (KIRIM)';
+      buffer.write('DELIVERY (KIRIM)\n');
+    } else {
+      buffer.write('$orderType\n');
     }
-    buffer.write('$orderTypeStr\n');
 
     if (customer != null && customer.isNotEmpty) {
       buffer.write('Pelanggan: $customer\n');

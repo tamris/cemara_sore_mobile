@@ -12,8 +12,8 @@ class ReleaseNote {
 
 class AppConstants {
   static const String appName = 'Cemara Sore POS';
-  static const String appVersion = '1.0.6';
-  static const String appBuild = '7';
+  static const String appVersion = '1.0.8';
+  static const String appBuild = '9';
   static const String appReleaseType = 'Stabil';
 
   static String get fullVersion => 'v$appVersion+$appBuild';
@@ -22,6 +22,25 @@ class AppConstants {
 
   /// Catatan pembaruan aplikasi (tambahkan versi baru di paling atas)
   static const List<ReleaseNote> releaseNotes = [
+    ReleaseNote(
+      version: '1.0.8',
+      date: '2 Jan 2027',
+      highlights: [
+        'Penukaran voucher sekarang wajib memilih akun member pemiliknya terlebih dahulu agar lebih aman.',
+        'Perbaikan tampilan popup Sesi Spin Wheel agar tetap rapi saat keyboard muncul di tablet.',
+        'Pesan informasi saat mengecek pembaruan aplikasi dibuat lebih jelas dan mudah dipahami.',
+      ],
+    ),
+    ReleaseNote(
+      version: '1.0.7',
+      date: '2 Jan 2027',
+      highlights: [
+        'Pembaruan aplikasi sekarang bisa dicek dan dipasang langsung dari menu Pengaturan.',
+        'Nomor meja pada struk dan tiket pesanan diperbesar agar lebih mudah dibaca.',
+        'Kasir tetap bisa bertransaksi seperti biasa meski internet terputus atau sistem sedang dalam pemeliharaan, dan data otomatis tersimpan kembali saat normal.',
+        'Pengaturan printer dibuat lebih rapi agar perangkat yang sudah terdaftar tidak muncul ganda.',
+      ],
+    ),
     ReleaseNote(
       version: '1.0.6',
       date: '27 Des 2026',

@@ -43,6 +43,7 @@ class PosController extends GetxController with WidgetsBindingObserver {
   final TextEditingController searchController = TextEditingController();
   Timer? _searchDebounce;
   Timer? _autoSyncTimer;
+  Timer? _connectivityTimer;
   bool _isHandlingAutoLogout = false;
   bool _isFetchingOpenBillsCount = false;
 
@@ -81,6 +82,15 @@ class PosController extends GetxController with WidgetsBindingObserver {
         if (await _checkSessionCutoff()) return;
         fetchBootstrap(isSilent: true);
       });
+      // 4. Heartbeat ringan setiap 12 detik agar transisi Online <-> Offline / Maintenance (artisan down/up) langsung terdeteksi tanpa perlu klik
+      _connectivityTimer = Timer.periodic(const Duration(seconds: 12), (_) async {
+        final wasOffline =
+            !_apiProvider.isOnline.value || _storageService.isOfflineToken;
+        final nowOnline = await _apiProvider.checkConnection();
+        if (wasOffline && nowOnline) {
+          fetchBootstrap(isSilent: true);
+        }
+      });
     });
   }
 
@@ -111,6 +121,7 @@ class PosController extends GetxController with WidgetsBindingObserver {
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     _autoSyncTimer?.cancel();
+    _connectivityTimer?.cancel();
     _searchDebounce?.cancel();
     searchController.dispose();
     super.onClose();
@@ -138,20 +149,11 @@ class PosController extends GetxController with WidgetsBindingObserver {
       categories.assignAll(parsedCats);
     }
 
-    // 2. Products (sinkronkan station dari CategoryModel jika belum terisi pada cache lama)
+    // 2. Products
     if (data['products'] != null) {
       final List prodList = data['products'];
-      final catStationById = <int, String>{
-        for (final c in categories) c.id: c.station,
-      };
       products.assignAll(
-        prodList.map((e) {
-          final parsed = ProductModel.fromJson(e);
-          if (parsed.station.isEmpty && catStationById.containsKey(parsed.categoryId)) {
-            return parsed.copyWith(station: catStationById[parsed.categoryId]);
-          }
-          return parsed;
-        }).toList(),
+        prodList.map((e) => ProductModel.fromJson(e)).toList(),
       );
     }
 

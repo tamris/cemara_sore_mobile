@@ -5,6 +5,7 @@ import '../../../core/services/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/release_notes_dialog.dart';
+import '../../../data/services/app_update_service.dart';
 import 'printer_management_view.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -1536,9 +1537,22 @@ class SettingsView extends GetView<SettingsController> {
             color: AppColors.textSub(context),
           ),
         ),
-        trailing: TextButton(
-          onPressed: () => ReleaseNotesDialog.show(context),
-          child: const Text('Catatan Versi'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              onPressed: () {
+                if (Get.isRegistered<AppUpdateService>()) {
+                  Get.find<AppUpdateService>().checkForUpdate(manual: true);
+                }
+              },
+              child: const Text('Cek Update'),
+            ),
+            TextButton(
+              onPressed: () => ReleaseNotesDialog.show(context),
+              child: const Text('Catatan Versi'),
+            ),
+          ],
         ),
       ),
     );

@@ -410,9 +410,10 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
-                  child: _isSearchingMembers
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 260),
+                    child: _isSearchingMembers
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(20),
@@ -496,13 +497,20 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                                 );
                               },
                             ),
+                  ),
                 ),
               ] else if (_isLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 28),
                   child: Center(child: CircularProgressIndicator()),
                 )
-              else ...[
+              else
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                 if (_errorMessage != null) ...[
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -680,7 +688,10 @@ class _SpinSessionDialogState extends State<SpinSessionDialog> {
                     ),
                   ),
                 ],
-              ],
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
