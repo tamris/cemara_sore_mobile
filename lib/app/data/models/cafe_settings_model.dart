@@ -4,6 +4,8 @@ class CafeSettingsModel {
   final String phone;
   final String? shopLogoUrl;
   final bool showLogoReceipt;
+  final String receiptQrMode;
+  final String feedbackUrl;
   final String receiptFooter;
   final bool autoPrintReceipt;
   final bool autoPrintKitchen;
@@ -22,6 +24,8 @@ class CafeSettingsModel {
     this.phone = '',
     this.shopLogoUrl,
     this.showLogoReceipt = true,
+    this.receiptQrMode = 'loyalty',
+    this.feedbackUrl = '',
     this.receiptFooter = 'Terima kasih atas kunjungannya!',
     this.autoPrintReceipt = true,
     this.autoPrintKitchen = false,
@@ -42,6 +46,10 @@ class CafeSettingsModel {
       phone: json['phone'] ?? '',
       shopLogoUrl: json['shop_logo_url']?.toString(),
       showLogoReceipt: json['show_logo_receipt'] == 1 || json['show_logo_receipt'] == true,
+      receiptQrMode: (json['receipt_qr_mode']?.toString().isNotEmpty == true)
+          ? json['receipt_qr_mode'].toString()
+          : 'loyalty',
+      feedbackUrl: json['feedback_url']?.toString() ?? '',
       receiptFooter: json['receipt_footer'] ?? 'Terima kasih atas kunjungannya!',
       autoPrintReceipt: json['auto_print_receipt'] == 1 || json['auto_print_receipt'] == true,
       autoPrintKitchen: json['auto_print_kitchen'] == 1 || json['auto_print_kitchen'] == true,
@@ -65,6 +73,8 @@ class CafeSettingsModel {
       'phone': phone,
       'shop_logo_url': shopLogoUrl,
       'show_logo_receipt': showLogoReceipt,
+      'receipt_qr_mode': receiptQrMode,
+      'feedback_url': feedbackUrl,
       'receipt_footer': receiptFooter,
       'auto_print_receipt': autoPrintReceipt,
       'auto_print_kitchen': autoPrintKitchen,
